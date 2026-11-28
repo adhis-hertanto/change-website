@@ -19,8 +19,9 @@
     var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
     var cur = -1;
     function update() {
-      var p = (window.scrollY || window.pageYOffset) / Math.max(1, hero.offsetHeight);
-      var o = rm ? (p > .3 ? 1 : 0) : ease(clamp(p / .7, 0, 1));
+      var span = Math.max(1, hero.offsetHeight - st.offsetHeight);
+      var p = (window.scrollY || window.pageYOffset) / span;
+      var o = rm ? 0 : ease(clamp(p, 0, 1));
       if (o === cur) return; cur = o;
       st.style.setProperty('--o', o.toFixed(4));
     }

@@ -1,4 +1,4 @@
-/* Change website: What We Do page. Pillar rows stack (CSS position:sticky, 1024 and up, motion allowed);
+/* Change website: pillar rows (What We Do page and Home). Pillar rows stack (CSS position:sticky, 1024 and up, motion allowed);
    this fills each row's progress segment (--p, 0 to 1) from when the row pins until the next row pins,
    the last row until the stack's end, and keeps it full once passed. */
 (function () {
