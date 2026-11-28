@@ -21,7 +21,7 @@
     function update() {
       var span = Math.max(1, hero.offsetHeight - st.offsetHeight);
       var p = (window.scrollY || window.pageYOffset) / span;
-      var o = rm ? 0 : ease(clamp(p, 0, 1));
+      var o = rm ? 0 : clamp(p, 0, 1);
       if (o === cur) return; cur = o;
       st.style.setProperty('--o', o.toFixed(4));
     }
@@ -104,4 +104,47 @@
       if (px < r.left || px > r.right || py < r.top || py > r.bottom) hide();
     }, { passive: true });
   })();
+
+  /* =====================================================================
+     2. What We Do: tint the cards that sit behind the active one
+     ===================================================================== */
+  (function pillarStack() {
+    var cards = $$('.pg-wwd__card');
+    if (cards.length < 2) return;
+    function update() {
+      var sticky = getComputedStyle(cards[0]).position === 'sticky';
+      /* the cards pin 88 design px apart; that step scales with the viewport, so read it back */
+      var stepPx = sticky ? (parseFloat(getComputedStyle(cards[1]).top) - parseFloat(getComputedStyle(cards[0]).top)) || 88 : 88;
+      cards.forEach(function (c, i) {
+        var behind = 0;
+        if (sticky) {
+          var r = c.getBoundingClientRect();
+          for (var j = i + 1; j < cards.length; j++) {
+            /* a later card covers this one once it has slid up over most of its body */
+            if (cards[j].getBoundingClientRect().top < r.top + stepPx * 128 / 88) behind++;
+          }
+        }
+        if (behind) c.setAttribute('data-behind', Math.min(2, behind)); else c.removeAttribute('data-behind');
+      });
+    }
+    /* cards of different heights would leave the stack at different moments, the last one sliding
+       over the headings above it. Pad each card's bottom margin by its height difference from the
+       last card so they all let go together (see the margins in css/site.css). */
+    function fit() {
+      var last = cards[cards.length - 1].offsetHeight;
+      cards.forEach(function (c, i) {
+        /* may be negative for a taller card, but never below the margin it is added to */
+        var step = (parseFloat(getComputedStyle(cards[1]).top) - parseFloat(getComputedStyle(cards[0]).top)) || 0;
+        var fix = i < cards.length - 1 ? Math.max(-(cards.length - 1 - i) * step, last - c.offsetHeight) : 0;
+        c.style.setProperty('--stack-fix', fix + 'px');
+        if (cards[i + 1]) cards[i + 1].style.setProperty('--stack-fix-prev', fix + 'px');
+      });
+    }
+    var t = 0;
+    window.addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(function () { t = 0; update(); }); }, { passive: true });
+    window.addEventListener('resize', function () { fit(); update(); });
+    window.addEventListener('load', fit);
+    fit(); update();
+  })();
+
 })();

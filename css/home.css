@@ -9,13 +9,13 @@ a{color:inherit}a:hover{color:inherit}
 /* ---------- Hero: looping 3D logo behind the copy; copy and nav fade on scroll (--o, js/home.js) ---------- */
 .pg-hs{position:relative;height:200svh;background:var(--gray-950);color:var(--text-on-dark);--stage-h:100svh}
 .pg-hs__stage{position:sticky;top:0;height:var(--stage-h);overflow:hidden;isolation:isolate;display:flex;flex-direction:column}
-.pg-hs__glass{position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--gray-950);opacity:calc(1 - var(--o) * .7);transform:translateY(calc(var(--o) * 30svh));will-change:transform}
+.pg-hs__glass{position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--gray-950);opacity:calc(1 - var(--o) * .7);transform:translate3d(0,calc(var(--o) * -4%),0) scale(calc(1 + var(--o) * .1));will-change:transform}
 .pg-hs__l{position:absolute;inset:0;opacity:0;will-change:transform,opacity;animation-name:pg-hs-drift,pg-hs-fade;animation-duration:36s,72s;animation-timing-function:ease-in-out,linear;animation-iteration-count:infinite;animation-direction:alternate,normal;animation-delay:var(--dl),var(--dl)}
 .chg-root .pg-hs__l img{position:absolute;max-width:none;width:var(--iw);height:auto;left:calc(50% - var(--fx) * var(--iw));top:calc(50% - var(--fy) * var(--iw) * .83);mix-blend-mode:screen;filter:invert(1) contrast(1.1) brightness(.78) blur(calc(2 * var(--px)))}
 @keyframes pg-hs-drift{from{transform:translate(var(--ax),var(--ay)) rotate(var(--ar)) scale(var(--as))}to{transform:translate(var(--bx),var(--by)) rotate(var(--br)) scale(var(--bs))}}
 @keyframes pg-hs-fade{0%{opacity:0}7%{opacity:1}21%{opacity:1}28%{opacity:0}100%{opacity:0}}
 .pg-hs__scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(3,7,18,.55) 0%,rgba(3,7,18,0) 18%),linear-gradient(0deg,rgba(3,7,18,.97) 0%,rgba(3,7,18,.92) 30%,rgba(3,7,18,.5) 50%,rgba(3,7,18,0) 72%)}
-.pg-hs__hero{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 var(--grid-margin-desktop) var(--space-10);opacity:calc(1 - var(--o));transform:translateY(calc(var(--o) * 12svh));will-change:transform,opacity}
+.pg-hs__hero{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 var(--grid-margin-desktop) var(--space-10);opacity:max(0,calc(1 - var(--o) / .6));transform:translate3d(0,calc(var(--o) * -30svh),0);will-change:transform,opacity}
 .pg-hs__row{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-10)}
 .chg-root .pg-hs__title{max-width:calc(820 * var(--px));margin:0;color:var(--text-on-dark)}
 .pg-hs__right{flex:none;width:calc(360 * var(--px));display:flex;flex-direction:column;gap:var(--space-8)}
@@ -45,6 +45,34 @@ a{color:inherit}a:hover{color:inherit}
 .pg-wwd{position:relative;z-index:2;margin-top:-100svh}
 @media (prefers-reduced-motion:reduce){.pg-hs{height:auto}.pg-hs__stage{position:relative}.pg-wwd{margin-top:0}}
 .pg-wwd{display:block;background:var(--surface);color:var(--text-primary)}
+.chg-root .pg-wwd__label{margin:0 0 calc(40 * var(--px))}
+.pg-wwd__card{position:relative;display:flex;background:var(--surface);border-top:1px solid var(--border);margin-inline:calc(-1 * var(--m));padding:var(--space-8) var(--m) var(--space-12)}
+.pg-wwd__card:last-child{border-bottom:1px solid var(--border)}
+.pg-wwd__inner{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);width:100%;flex:1}
+.pg-wwd__left{grid-column:1 / span 5;display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-8)}
+.chg-root .pg-wwd__title{margin:0;font-size:calc(46 * var(--px-d) + 30 * var(--px-m));transition:transform var(--duration-base) var(--ease-out-expo)}
+.pg-wwd__card:hover .pg-wwd__title{transform:translateX(var(--space-3))}
+.pg-wwd__num{font-size:calc(216 * var(--px-d) + 120 * var(--px-m));line-height:.72;letter-spacing:-0.05em;color:var(--gray-200);font-weight:400}
+.pg-wwd__right{grid-column:7 / span 6;display:flex;flex-direction:column;gap:var(--space-6);max-width:calc(450 * var(--px))}
+.pg-wwd__desc{margin:0}
+.pg-wwd__media{position:relative;aspect-ratio:5 / 3;width:100%;overflow:hidden;background:var(--gray-200)}
+.pg-wwd__media img{position:absolute;inset:var(--space-3);display:block;width:calc(100% - 2 * var(--space-3));height:calc(100% - 2 * var(--space-3));object-fit:contain;filter:invert(1)}
+@property --card-bg{syntax:'<color>';inherits:false;initial-value:#ffffff}
+/* stacking, 1024 and up: each card pins 96 design px below the one before it and the next card slides over it;
+   the margins keep the whole stack letting go at the same moment. js/home.js tints the cards behind. */
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference){
+  .pg-wwd__stack{--stack-step:calc(96 * var(--px));--stack-n:3}
+  .pg-wwd__card{position:sticky;top:calc(96 * var(--px) + var(--i) * var(--stack-step));margin-bottom:calc((var(--stack-n) - 1 - var(--i)) * var(--stack-step) + var(--stack-fix,0px));--card-bg:var(--surface);background:var(--card-bg);transition:--card-bg var(--duration-slow) var(--ease-out-expo)}
+  .pg-wwd__card + .pg-wwd__card{margin-top:calc((var(--i) - var(--stack-n)) * var(--stack-step) - var(--stack-fix-prev,0px))}
+  .pg-wwd__card[data-behind="1"]{--card-bg:var(--gray-100)}
+  .pg-wwd__card[data-behind="2"]{--card-bg:var(--gray-200)}
+}
+@media (max-width:1023px){
+  .pg-wwd__card{padding:var(--space-10) var(--m)}
+  .pg-wwd__inner{display:flex;flex-direction:column;gap:var(--space-6)}
+  .pg-wwd__right{max-width:none}
+  .pg-wwd__num{font-size:120px}
+}
 .pg-wwd__intro{padding-bottom:calc(240 * var(--px))}
 .chg-root .pg-wwd__label{margin:0 0 calc(40 * var(--px))}
 /* sized so the longest title ("Culture Transformation") stays on one line in its column */

@@ -21,15 +21,17 @@
 
 /* ---------- Nav: left glass pill (C. icon, pages, mobile Menu) and right Get in touch pill ---------- */
 .pg-nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding:24px var(--grid-margin-desktop);color:#fff;font-size:calc(14 * var(--px))}
+.pg-nav{transition:transform var(--duration-base) var(--ease-out-expo)}
+.pg-nav.is-hidden{transform:translateY(-100%)}
 .pg-nav__group,.pg-nav__cta{display:inline-flex;align-items:center;height:3.3em;box-sizing:border-box;border:0;border-radius:6px;background:rgba(3,7,18,.72);-webkit-backdrop-filter:blur(var(--blur-glass));backdrop-filter:blur(var(--blur-glass));color:#fff}
-.pg-nav__group{gap:16px;padding:0 14px}
+.pg-nav__group{gap:calc(32 * var(--px));padding:0 24px}
 .pg-nav__logo{display:flex;align-items:center}
 .pg-nav__icon{display:block;max-width:none;flex:none;width:1.75em;height:1.75em;margin:0 -.45em}
 .pg-nav__inline{display:flex;align-items:center;gap:calc(28 * var(--px));list-style:none;margin:0;padding:0}
 .pg-nav__inline a,.pg-nav__cta,.pg-nav__burger{font:400 1em/1 var(--font-sans);letter-spacing:-0.01em;color:inherit;text-decoration:none;white-space:nowrap}
 .pg-nav__inline a{opacity:.72;transition:opacity var(--duration-fast) var(--ease-out-quart)}
 .pg-nav__inline a:hover,.pg-nav__inline a.is-current{opacity:1}
-.pg-nav__cta{padding:0 14px;transition:background var(--duration-fast) var(--ease-out-quart)}
+.pg-nav__cta{padding:0 24px;transition:background var(--duration-fast) var(--ease-out-quart)}
 .pg-nav__cta:hover{background:rgba(255,255,255,.16)}
 .pg-nav a:focus-visible,.pg-nav button:focus-visible{outline:none;box-shadow:0 0 0 2px #030712,0 0 0 4px #fff;border-radius:6px}
 .pg-nav__burger{display:none;align-items:center;gap:var(--space-3);height:100%;padding:0;border:0;background:none;cursor:pointer}
@@ -57,8 +59,8 @@
   .pg-nav{padding:20px}
   .pg-nav__inline{display:none}
   .pg-nav__burger{display:inline-flex}
-  .pg-nav__group{gap:14px;padding:0 12px}
-  .pg-nav__cta{padding:0 12px}
+  .pg-nav__group{gap:22px;padding:0 18px}
+  .pg-nav__cta{padding:0 18px}
 }
 
 /* ---------- Heroes: full bleed, dark, white type; the glass C. fragment drifts behind the copy ---------- */
@@ -142,6 +144,7 @@ html.is-drawer-open{overflow:hidden}
 }
 /* reduced motion: no slide, the panel and scrim simply appear */
 @media (prefers-reduced-motion:reduce){
+  .pg-nav{transition:none}
   .dw,.dw-scrim{transition:none}
   .dw{transform:none}
 }

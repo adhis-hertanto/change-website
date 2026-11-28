@@ -22,6 +22,22 @@
     panel.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   }
 
+  /* ---------- Nav: slides up on scroll down, returns on scroll up ---------- */
+  (function navSlide() {
+    var nav = $('.pg-nav'), lastY = window.pageYOffset || 0, t = 0;
+    if (!nav) return;
+    function update() {
+      t = 0;
+      var y = window.pageYOffset || 0, d = y - lastY;
+      if (Math.abs(d) < 3) return;
+      lastY = y;
+      var open = (menu && menu.getAttribute('aria-expanded') === 'true') || root.classList.contains('is-drawer-open');
+      if (open || y <= 120 || d < 0) nav.classList.remove('is-hidden');
+      else nav.classList.add('is-hidden');
+    }
+    window.addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(update); }, { passive: true });
+  })();
+
   /* ---------- Drawers ----------
      <aside class="dw" data-drawer id="..."> opens from any [data-drawer-open="<id>"] and from #<id> in the URL.
      Esc, the close button or a click on the blurred scrim closes it. Focus moves to the close button and is
