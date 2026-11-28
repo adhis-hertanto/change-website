@@ -3,8 +3,9 @@
    on the board; small UI keeps a readable floor with max(). Side margins follow the grid margin
    (64px desktop and tablet, 20px mobile). */
 
-.chg-root{--grid-margin-desktop:64px}
-@media (max-width:767px){.chg-root{--grid-margin-desktop:20px}}
+/* the theme blocks in change.css redefine the margin, so every themed element gets the mobile value too */
+.chg-root,.chg-root [data-theme]{--grid-margin-desktop:64px}
+@media (max-width:767px){.chg-root,.chg-root [data-theme]{--grid-margin-desktop:20px}}
 
 /* ---------- Eyebrows: [UPPERCASE] inside square brackets (the brackets replace the round marker) ---------- */
 .chg-root .label{gap:0;text-transform:uppercase}
