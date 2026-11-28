@@ -209,12 +209,12 @@
 .h3 { line-height: 1.05; letter-spacing: -0.035em; font-weight: 400; }
 .h4 { line-height: 1.15; letter-spacing: -0.025em; font-weight: 400; }
 .stat { line-height: 1; letter-spacing: -0.045em; font-weight: 400; }
-.body-l { font-size: var(--fluid-body-l); line-height: 1.25; letter-spacing: -0.025em; font-weight: 500; }
-.body { font-size:max(14px, calc(18 * var(--px))); line-height: 1.25; letter-spacing: -0.025em; font-weight: 500; }
-.body-s { font-size:max(12.7px, calc(14 * var(--px))); line-height: 1.3; letter-spacing: -0.02em; font-weight: 500; }
+.body-l { font-size: var(--fluid-body-l); line-height: 1.25; letter-spacing: -0.025em; font-weight: 300; }
+.body { font-size:max(14px, calc(18 * var(--px))); line-height: 1.25; letter-spacing: -0.025em; font-weight: 300; }
+.body-s { font-size:max(12.7px, calc(14 * var(--px))); line-height: 1.3; letter-spacing: -0.02em; font-weight: 300; }
 .label { line-height: 1.3; letter-spacing: 0.08em; font-weight: 600; }
 .button { font-size:max(13px, calc(15 * var(--px))); line-height: 1; letter-spacing: 0; font-weight: 600; }
-.chg-root { font-family: var(--font-sans); font-size:max(14px, calc(18 * var(--px))); line-height: 1.25; letter-spacing: -0.025em; font-weight: 500; color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+.chg-root { font-family: var(--font-sans); font-size:max(14px, calc(18 * var(--px))); line-height: 1.25; letter-spacing: -0.025em; font-weight: 400; color: var(--text-primary); -webkit-font-smoothing: antialiased; }
 .chg-root p { margin: 0; }
 .chg-root img { display: block; max-width: 100%; }
 /* .chg-root is the size container, so its own font-size cannot measure it: set the base size on its children */
@@ -348,7 +348,7 @@
 .chg-sh__label { grid-column: 1 / span 3; padding-top: var(--space-2); color: var(--text-secondary); }
 .chg-sh__statement { grid-column: 4 / -1; max-width: 18ch; }
 .chg-sh__statement.is-wide { max-width: none; }
-.chg-sh__body { grid-column: 4 / span 6; margin-top: var(--space-7); color: var(--text-secondary); font-size:max(14px, calc(18 * var(--px))); line-height: 1.25; font-weight: 500; letter-spacing: -0.025em; }
+.chg-sh__body { grid-column: 4 / span 6; margin-top: var(--space-7); color: var(--text-secondary); font-size:max(14px, calc(18 * var(--px))); line-height: 1.25; font-weight: 300; letter-spacing: -0.025em; }
 @media (max-width:767px) { .chg-sh__label { grid-column: 1 / -1; } .chg-sh__statement { grid-column: 1 / -1; } .chg-sh__body { grid-column: 1 / -1; } }
 .chg-sh .chg-sh__statement + .chg-sh__body { margin-top: 0; }
 
@@ -377,7 +377,7 @@
 .chg-hero--light .chg-scrollcue:hover { background: var(--surface-subtle); }
 .chg-hero--light .chg-hero__photo { margin: 0 var(--grid-margin-desktop) var(--space-14); aspect-ratio: 16 / 7; border-radius: var(--radius-lg); }
 @media (max-width:767px) { .chg-hero--light .chg-hero__photo { margin-inline: var(--grid-margin-mobile); aspect-ratio: 4 / 5; margin-bottom: var(--space-10); } }
-.chg-hero__lead { max-width: 36ch; font-size:max(14px, calc(18 * var(--px))); line-height: 1.25; font-weight: 500; letter-spacing: -0.025em; color: var(--text-on-dark-secondary); }
+.chg-hero__lead { max-width: 36ch; font-size:max(14px, calc(18 * var(--px))); line-height: 1.25; font-weight: 300; letter-spacing: -0.025em; color: var(--text-on-dark-secondary); }
 .chg-hero__row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6); }
 .chg-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .chg-hero--image .chg-photo-bg { position: absolute; inset: 0; z-index: -1; }
@@ -430,7 +430,7 @@
 .chg-pillar.is-open .chg-pillar__panel { grid-template-rows: 1fr; }
 .chg-pillar__panel > div { overflow: hidden; }
 .chg-pillar__inner { display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); column-gap: var(--g); padding-bottom: var(--space-10); }
-.chg-pillar__desc { grid-column: 2 / span 5; color: var(--text-secondary); font-size:max(14px, calc(18 * var(--px))); line-height: 1.25; font-weight: 500; letter-spacing: -0.025em; }
+.chg-pillar__desc { grid-column: 2 / span 5; color: var(--text-secondary); font-size:max(14px, calc(18 * var(--px))); line-height: 1.25; font-weight: 300; letter-spacing: -0.025em; }
 .chg-pillar__work { grid-column: 8 / span 5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); align-content: start; }
 @media (max-width:767px) {
   .chg-pillar__num { grid-column: 1 / span 1; } .chg-pillar__title { grid-column: 2 / span 6; } .chg-pillar__toggle { grid-column: 8 / span 1; }

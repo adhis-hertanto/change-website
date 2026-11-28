@@ -6,8 +6,8 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
-  /* ---------- Nav menu ---------- */
-  var menu = $('.pg-nav__menu'), panel = $('#pg-nav-panel');
+  /* ---------- Nav menu (mobile: the Menu button in the nav pill opens the page list) ---------- */
+  var menu = $('.pg-nav__burger'), panel = $('#pg-nav-panel');
   function setMenu(open) {
     if (!menu || !panel) return;
     menu.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -21,55 +21,6 @@
     });
     panel.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   }
-
-  /* ---------- Sticky menu button ----------
-     The button and its panel move into a fixed dock so they stay at the top of the viewport; a slot
-     stays in the nav to hold the space, and the dock is lined up with it. */
-  (function stickyMenu() {
-    var nav = $('.pg-nav'), host = $('.chg-root');
-    if (!menu || !panel || !nav || !host) return;
-    var slot = document.createElement('span'); slot.className = 'pg-nav__slot'; slot.setAttribute('aria-hidden', 'true');
-    var dock = document.createElement('nav'); dock.className = 'pg-menu-dock';
-    dock.setAttribute('aria-label', 'Menu'); dock.setAttribute('data-theme', 'dark');
-    nav.insertBefore(slot, menu);
-    dock.appendChild(menu); dock.appendChild(panel);
-    host.insertBefore(dock, host.firstChild);
-    function line() {
-      var r = slot.getBoundingClientRect(), h = host.getBoundingClientRect();
-      dock.style.setProperty('--dock-left', (r.left - h.left) + 'px');
-      dock.style.setProperty('--dock-width', r.width + 'px');
-      /* where the slot sits at the top of the page, whatever the current scroll position */
-      dock.style.setProperty('--dock-top', Math.max(0, r.top + (window.scrollY || window.pageYOffset)) + 'px');
-    }
-    /* the footer leaves room for the button above its card. If the footer is taller than the
-       viewport and scrolls, the card can still reach the button, which then steps aside. */
-    var card = $('.pg-contact__card'), t = 0;
-    function away() {
-      t = 0;
-      if (!card) return;
-      var open = menu.getAttribute('aria-expanded') === 'true';
-      dock.classList.toggle('is-away', !open && card.getBoundingClientRect().top < dock.offsetTop + menu.offsetHeight - 1); /* offsets ignore the step-aside shift */
-    }
-    window.addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(away); }, { passive: true });
-    window.addEventListener('resize', function () { line(); away(); });
-    window.addEventListener('load', function () { line(); away(); });
-    line(); away();
-  })();
-
-  /* ---------- Footer reveal ----------
-     Pin the footer under the page only while its content fits in one viewport. */
-  (function footerReveal() {
-    var foot = $('.pg-contact'), pin = foot && $('.pg-contact__pin', foot);
-    if (!pin) return;
-    function fit() {
-      /* measure in normal flow: there the footer is at least one viewport tall, and taller only if its content needs it */
-      foot.classList.remove('is-reveal');
-      if (pin.offsetHeight <= window.innerHeight + 1) foot.classList.add('is-reveal');
-    }
-    window.addEventListener('resize', fit);
-    window.addEventListener('load', fit);
-    fit();
-  })();
 
   /* ---------- Shader gradient backgrounds ----------
      <canvas data-shader-bg data-colors="#a,#b,#c" data-shade="0-1"> draws a slow, flowing three-colour
@@ -150,44 +101,69 @@
     });
   })();
 
-  /* ---------- Contact drawer ---------- */
-  var drawer = $('.dr'), lastFocus = null;
-  function focusables() {
-    return $$('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])', drawer)
-      .filter(function (el) { return el.offsetParent !== null; });
+  /* ---------- Drawers ----------
+     <aside class="dw" data-drawer id="..."> opens from any [data-drawer-open="<id>"] and from #<id> in the URL.
+     Esc, the close button or a click on the blurred scrim closes it. Focus moves to the close button and is
+     trapped inside; the page behind is inert; focus returns to the trigger (or, if that is hidden, to the
+     nav's Get in touch). Other scripts use window.chgDrawer.open(el, trigger) and .close(). */
+  var current = null, lastFocus = null;
+  var behind = function () { return $$('main, .skip'); };
+  function focusables(el) {
+    return $$('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])', el)
+      .filter(function (n) { return n.offsetParent !== null || n === document.activeElement; });
   }
-  function openDrawer(from) {
-    if (!drawer) return;
-    lastFocus = from || document.activeElement;
+  function openDrawer(el, from) {
+    if (!el) return;
+    if (current && current !== el) closeDrawer(true);
+    lastFocus = from || (document.activeElement !== document.body ? document.activeElement : null);
     setMenu(false);
-    root.classList.add('is-contact-open');
-    var close = $('.dr__close', drawer);
-    window.setTimeout(function () { (close || drawer).focus(); }, 60);
+    current = el;
+    el.classList.add('is-open');
+    root.classList.add('is-drawer-open');
+    behind().forEach(function (n) { n.inert = true; n.setAttribute('aria-hidden', 'true'); });
+    var close = $('.dw__close', el), sc = $('.dw__scroll', el);
+    if (sc) sc.scrollTop = 0;
+    window.setTimeout(function () { (close || el).focus({ preventScroll: true }); }, 60);
+    el.dispatchEvent(new CustomEvent('drawer:open', { detail: { trigger: from || null } }));
   }
-  function closeDrawer() {
-    if (!drawer || !root.classList.contains('is-contact-open')) return;
-    root.classList.remove('is-contact-open');
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  function closeDrawer(keepFocus) {
+    if (!current) return;
+    var el = current; current = null;
+    el.classList.remove('is-open');
+    root.classList.remove('is-drawer-open');
+    behind().forEach(function (n) { n.inert = false; n.removeAttribute('aria-hidden'); });
+    var hash = el.getAttribute('data-hash') || el.id;
+    if (location.hash.slice(1) === hash && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    el.dispatchEvent(new CustomEvent('drawer:close'));
+    if (keepFocus === true) return;
+    var back = lastFocus;
+    if (!back || !back.isConnected || back.offsetParent === null) back = $('.pg-nav__cta');
+    if (back && back.focus) back.focus({ preventScroll: true });
   }
+  window.chgDrawer = { open: openDrawer, close: closeDrawer };
   document.addEventListener('click', function (e) {
-    var o = e.target.closest('[data-contact-open]');
-    if (o) { e.preventDefault(); openDrawer(o); return; }
-    if (e.target.closest('[data-contact-close]')) { e.preventDefault(); closeDrawer(); }
+    var o = e.target.closest('[data-drawer-open]');
+    if (o) {
+      var el = document.getElementById(o.getAttribute('data-drawer-open'));
+      if (el) { e.preventDefault(); openDrawer(el, o); }
+      return;
+    }
+    if (current && e.target.closest('[data-drawer-close]')) { e.preventDefault(); closeDrawer(); }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      if (root.classList.contains('is-contact-open')) { closeDrawer(); return; }
+      if (current) { e.preventDefault(); closeDrawer(); return; }
       if (panel && !panel.hidden) { setMenu(false); menu.focus(); }
     }
-    if (e.key === 'Tab' && root.classList.contains('is-contact-open')) {
-      var f = focusables(); if (!f.length) return;
+    if (e.key === 'Tab' && current) {
+      var f = focusables(current); if (!f.length) { e.preventDefault(); return; }
       var first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      if (!current.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      else if (!drawer.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
     }
   });
-  if (location.hash === '#contact') openDrawer();
+  if (location.hash === '#contact') openDrawer($('#contact'));
 
   /* ---------- Contact form ----------
      There is no form backend yet. Valid submissions open the visitor's mail app
@@ -240,7 +216,7 @@
   }
 
   /* ---------- Section statement reveal ---------- */
-  var reveal = $$('.pg-wwd__statement,.pg-cls__line,.pg-exl__lead,.pg-contact__title,.pg-ins__stmt');
+  var reveal = $$('[data-statement]');
   if (!rm && 'IntersectionObserver' in window && reveal.length) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
