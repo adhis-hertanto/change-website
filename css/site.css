@@ -3,6 +3,7 @@
    Loaded last. Page styles live in css/<page>.css, tokens and components in css/change.css. */
 
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:#030712}
 .chg-root{width:100%;overflow-x:clip;background:var(--gray-950);font-family:var(--font-sans)}
 main{display:block;background:var(--surface);color:var(--text-primary)}
@@ -17,15 +18,6 @@ img{max-width:100%}
 .ct-field input,.ct-field textarea,.ct-select select{font-size:max(16px,calc(22 * var(--px)))}
 .ct-fields--compact .ct-field input,.ct-fields--compact .ct-field textarea,.ct-fields--compact .ct-select select{font-size:max(16px,calc(18 * var(--px)))}
 .skip:focus{top:8px}
-
-/* ---- viewport-height stages (boards are fixed at 900 / 844 px) ---- */
-.pg-hs,.pg-wa2{--stage-h:max(100svh,calc(620 * var(--px)))}
-.pg-wa2{--u:min(.514cqw,.822svh)}
-@media (max-width:767px){
-  .pg-wa2{--u:min(1.077cqw,.4975svh)}
-}
-html:not(.js) .pg-wa2--proto{height:auto}
-html:not(.js) .pg-wa2__stage{--t1:1!important;--t2:1!important;--m:1!important}
 
 /* ---- load reveal (hero copy) ---- */
 @keyframes site-rise{from{opacity:0;transform:translateY(calc(24 * var(--px)))}to{opacity:1;transform:none}}

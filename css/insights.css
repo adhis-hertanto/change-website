@@ -1,0 +1,34 @@
+/* Insights: light carousel section, shared by the Home and What We Do pages (behaviour in js/insights.js).
+   Headline (indented first line, 50% wide), [INSIGHTS] eyebrow row with Previous / Next, then the cards:
+   3 in view with the 4th peeking on desktop, one full-width card on mobile.
+   Sizes follow the fluid scale in css/change.css: calc(N * var(--px)), N being the board value;
+   calc(D * var(--px-d) + M * var(--px-m)) where the 1440 (D) and 390 (M) boards differ.
+   The hover image scale and drag state live in css/shared.css. */
+.pg-insh{position:relative;box-sizing:border-box;width:100%;overflow:hidden;background:var(--surface);color:var(--text-primary);padding:var(--fluid-section-xl) 0 var(--fluid-section-xl) var(--grid-margin-desktop)}
+.chg-root .pg-insh__headline{width:calc(720 * var(--px));max-width:none;margin:0 0 var(--space-20);color:var(--text-primary);font-size:calc(40 * var(--px-d) + 26 * var(--px-m));font-weight:400;line-height:1.1;letter-spacing:-0.025em;text-indent:12%}
+.chg-root .pg-insh__headline .chg-soft{color:inherit}
+.pg-insh__head{display:flex;justify-content:space-between;align-items:center;gap:var(--space-6);padding-right:var(--grid-margin-desktop);margin-bottom:var(--space-12)}
+.chg-root .pg-insh__label{margin:0;padding:0;color:var(--text-primary)}
+.pg-insh__nav{display:flex;gap:var(--space-6)}
+.pg-insh__btn{appearance:none;background:none;border:0;padding:calc(4 * var(--px)) 0;font:500 max(14px,calc(16 * var(--px)))/1.4 var(--font-sans),sans-serif;color:var(--text-primary);text-decoration:underline;text-underline-offset:calc(4 * var(--px));cursor:pointer}
+.pg-insh__btn:disabled{color:var(--gray-400);text-decoration:none;cursor:default}
+.pg-insh:focus-visible{outline:none}
+.pg-insh:focus-visible .pg-insh__viewport{outline:2px solid var(--text-primary);outline-offset:4px}
+.pg-insh__btn:focus-visible,.pg-insh__more:focus-visible{outline:2px solid var(--text-primary);outline-offset:4px}
+.pg-insh__viewport{overflow:hidden}
+.pg-insh__track{display:flex;align-items:flex-start;gap:var(--space-6);transition:transform var(--duration-slow) var(--ease-out-expo)}
+.pg-insh__card{flex:0 0 calc((100cqw - var(--grid-margin-desktop) - 3 * var(--space-6)) / 3.3);min-width:0;display:flex;flex-direction:column}
+.pg-insh__img{overflow:hidden;background:var(--gray-200)}
+.pg-insh__card--tall .pg-insh__img{aspect-ratio:5 / 4}
+.pg-insh__card--wide .pg-insh__img{aspect-ratio:16 / 10}
+.pg-insh__img img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.chg-root .pg-insh__meta{display:flex;gap:calc(8 * var(--px));margin:var(--space-5) 0 0;font-size:max(12px,calc(14 * var(--px)));line-height:1.4;color:var(--gray-600);text-transform:uppercase;letter-spacing:.04em}
+.chg-root .pg-insh__title{margin:calc(12 * var(--px)) 0 0;font-size:max(16px,calc(24 * var(--px-d) + 22 * var(--px-m)));font-weight:400;line-height:1.2;color:var(--text-primary)}
+.pg-insh__more{align-self:flex-start;display:inline-flex;align-items:center;gap:.35em;margin-top:var(--space-5);padding-bottom:calc(2 * var(--px));border-bottom:1px solid currentColor;font-size:max(14px,calc(16 * var(--px)));font-weight:500;line-height:1.2;color:var(--text-primary);text-decoration:none}
+@media (max-width:767px){
+  .chg-root .pg-insh__headline{width:auto;margin:0 20px var(--space-12) 0}
+  .pg-insh__head{flex-direction:column;align-items:flex-start;gap:var(--space-5);margin-bottom:var(--space-8)}
+  .pg-insh__viewport{padding-right:20px}
+  .pg-insh__card{flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){.pg-insh__track{transition:none}}

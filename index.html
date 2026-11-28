@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/change.css">
 <link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/insights.css">
 <link rel="stylesheet" href="css/contact-drawer.css">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/shared.css">
@@ -23,8 +24,8 @@
 <main id="main">
 <div style="background: var(--surface); color: var(--text-primary)">
 
-<!-- HERO + WHO WE ARE: hero (looping 3D logo, fades on scroll) and Who We Are as its own sticky section: the 3D logo dissolves in as the section arrives -->
-<section class="pg-hs" data-theme="dark" data-theme-stop="dark" aria-label="Introduction">
+<!-- HERO: looping 3D logo behind the copy, fades on scroll -->
+<section class="pg-hs" data-theme="dark" aria-label="Introduction">
 <div class="pg-hs__stage" style="--o:0">
 <div class="pg-hs__glass" aria-hidden="true">
 <div class="pg-hs__l" style="--fx:0.3;--fy:0.6;--iw:5200px;--dl:-0s;--ax:-40px;--ay:20px;--ar:-3deg;--as:1.0;--bx:50px;--by:-30px;--br:3deg;--bs:1.12"><img src="assets/img/glass-c-01.png" alt=""></div>
@@ -52,91 +53,71 @@
 </div>
 </div>
 </section>
-<section class="pg-wa2 pg-wa2--proto pg-wa2--live" data-theme="dark" data-theme-stop="dark" aria-label="Who we are">
-<div class="pg-wa2__stage" style="--t1:0;--t2:0;--m:0">
-<div class="pg-wa2__shader" aria-hidden="true"><i></i><i></i><i></i></div>
-<canvas class="pg-wa2__bg" data-shader-bg data-colors="#73bfc4,#ff810a,#8da0ce" data-shade="0.42" aria-hidden="true"></canvas>
-<div class="pg-wa2__fig" aria-hidden="true">
-<div class="pg-wa2__glass"><img class="pg-wa2__img" src="assets/img/glass-c-01.png" alt=""><canvas class="pg-wa2__gl"></canvas></div>
-</div>
-<div class="pg-wa2__vig" aria-hidden="true"></div>
-<div class="pg-wa2__text" id="who-we-are">
-<h2 class="h2 pg-wa2__h pg-wa2__h--1">33 years of delivering impactful, insight-driven branding programmes <span class="chg-soft">for local, regional and international clients across multiple industry sectors.</span></h2>
-<h2 class="h2 pg-wa2__h pg-wa2__h--2">Change is a small Singapore studio for brand research, strategy and messaging, <span class="chg-soft">with offices in Singapore, Penang and Saigon.</span> <a class="pg-wa2__link" href="#"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 3v10h15"></path><path d="M14 9l5 4-5 4"></path></svg>Learn More</a></h2>
-</div>
-</div>
-<div class="pg-wa2__fade pg-wa2__fade--in" aria-hidden="true"></div>
-<div class="pg-wa2__fade pg-wa2__fade--out" data-flip data-theme="dark" aria-hidden="true"></div>
-</section>
-<!-- /HERO + WHO WE ARE -->
+<!-- /HERO -->
 
-<!-- WHAT WE DO: intro + sticky stacked pillar cards -->
-<section class="chg-container pg-section pg-wwd" data-theme="light" data-theme-stop="light" data-flip>
+<!-- WHO WE ARE + WHAT WE DO: one white intro (studio line plus the What We Do statement), then the pillar cards as a plain list -->
+<section class="chg-container pg-section pg-wwd" id="who-we-are" aria-label="Who we are and what we do">
 <div class="pg-wwd__intro">
-<div class="pg-wwd__introL"></div>
-<h2 class="h2 pg-wwd__statement">We specialise in brand research, <span class="chg-soft">strategy &amp; messaging</span></h2>
+<h2 class="h2 pg-wwd__statement" data-statement>33 years of delivering impactful, insight-driven branding programmes <span class="chg-soft">for local, regional and international clients across multiple industry sectors.</span> Change is a small Singapore studio for brand research, strategy and messaging, <span class="chg-soft">with offices in Singapore, Penang and Saigon.</span> We specialise in brand research, <span class="chg-soft">strategy &amp; messaging</span> <a class="pg-wwd__link" href="what-we-do.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 3v10h15"></path><path d="M14 9l5 4-5 4"></path></svg>Learn More</a></h2>
 </div>
 <div class="pg-wwd__stack">
-<div class="pg-wwd__stage">
-<article class="pg-wwd__card" style="--i:0">
+<span class="label pg-wwd__label">What We Do</span>
+<article class="pg-wwd__card">
 <div class="pg-wwd__inner">
 <div class="pg-wwd__left"><h3 class="h3 pg-wwd__title">Change Activation</h3><span class="pg-wwd__num" aria-hidden="true">01</span></div>
 <div class="pg-wwd__right">
 <p class="body pg-wwd__desc">We help organisations with their change activation through stakeholder engagement, sprints and workshops, and content creation.</p>
-<div class="pg-wwd__media pg-wwd__media--ico" aria-hidden="true"><img src="assets/icons/pillar-change-activation.svg" alt=""></div>
+<div class="pg-wwd__media" aria-hidden="true"><img src="assets/icons/pillar-change-activation.svg" alt=""></div>
 </div>
 </div>
 </article>
-</div>
-<div class="pg-wwd__stage">
-<article class="pg-wwd__card" style="--i:1">
+<article class="pg-wwd__card">
 <div class="pg-wwd__inner">
 <div class="pg-wwd__left"><h3 class="h3 pg-wwd__title">Culture Transformation</h3><span class="pg-wwd__num" aria-hidden="true">02</span></div>
 <div class="pg-wwd__right">
 <p class="body pg-wwd__desc">We help organisations with their culture transformation through corporate purpose, capability development programmes, employee value proposition, employee experience and journey, and talent attraction, identification and retention.</p>
-<div class="pg-wwd__media pg-wwd__media--ico" aria-hidden="true"><img src="assets/icons/pillar-culture-transformation.svg" alt=""></div>
+<div class="pg-wwd__media" aria-hidden="true"><img src="assets/icons/pillar-culture-transformation.svg" alt=""></div>
 </div>
 </div>
 </article>
-</div>
-<div class="pg-wwd__stage">
-<article class="pg-wwd__card" style="--i:2">
+<article class="pg-wwd__card">
 <div class="pg-wwd__inner">
 <div class="pg-wwd__left"><h3 class="h3 pg-wwd__title">Brand Shared Expression</h3><span class="pg-wwd__num" aria-hidden="true">03</span></div>
 <div class="pg-wwd__right">
 <p class="body pg-wwd__desc">We help organisations with their brand shared expression through organisational language, storytelling for business, and style and tone-of-voice.</p>
-<div class="pg-wwd__media pg-wwd__media--ico" aria-hidden="true"><img src="assets/icons/pillar-brand-shared-expression.svg" alt=""></div>
+<div class="pg-wwd__media" aria-hidden="true"><img src="assets/icons/pillar-brand-shared-expression.svg" alt=""></div>
 </div>
 </div>
 </article>
 </div>
-</div>
 <div class="pg-wwd-cta"><a class="pg-wwd-cta__link" href="what-we-do.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 3v10h15"></path><path d="M14 9l5 4-5 4"></path></svg>Our Capabilities</a></div>
 </section>
 
-<!-- CLIENTS: centred one-liner, then sticky sector drum with progress ticks; logo wall below -->
-<section class="chg-container pg-section pg-clients" data-theme="light" data-theme-stop="light" data-flip>
-<div class="pg-cls__intro"><h2 class="h2 pg-cls__line">We partner with ambitious brands, <span class="chg-soft">big and small.</span></h2></div>
-<div class="pg-drum-run">
-<div class="pg-drum" role="group" aria-label="Sectors"><div class="pg-drum__ticks pg-drum__ticks--l" aria-hidden="true"><i style="--ad:8"></i><i style="--ad:7"></i><i style="--ad:6"></i><i style="--ad:5"></i><i style="--ad:4"></i><i style="--ad:3"></i><i style="--ad:2"></i><i style="--ad:1"></i><i style="--ad:0" class="is-on"></i><i style="--ad:1"></i><i style="--ad:2"></i><i style="--ad:3"></i><i style="--ad:4"></i><i style="--ad:5"></i><i style="--ad:6"></i><i style="--ad:7"></i><i style="--ad:8"></i><i style="--ad:9"></i><i style="--ad:10"></i><i style="--ad:11"></i><i style="--ad:12"></i></div><ul class="pg-drum__list"><li class="pg-drum__item" style="--d:-8;--ad:8"><a href="clients.html?sector=aviation">Aviation</a></li><li class="pg-drum__item" style="--d:-7;--ad:7"><a href="clients.html?sector=conglomerate">Conglomerate</a></li><li class="pg-drum__item" style="--d:-6;--ad:6"><a href="clients.html?sector=construction">Construction</a></li><li class="pg-drum__item" style="--d:-5;--ad:5"><a href="clients.html?sector=education">Education</a></li><li class="pg-drum__item" style="--d:-4;--ad:4"><a href="clients.html?sector=energy">Energy</a></li><li class="pg-drum__item" style="--d:-3;--ad:3"><a href="clients.html?sector=financial">Financial</a></li><li class="pg-drum__item" style="--d:-2;--ad:2"><a href="clients.html?sector=fmcg">FMCG</a></li><li class="pg-drum__item" style="--d:-1;--ad:1"><a href="clients.html?sector=healthcare">Healthcare</a></li><li class="pg-drum__item is-active" style="--d:0;--ad:0"><a href="clients.html?sector=hospitality-leisure" aria-current="true">Hospitality &amp; Leisure</a></li><li class="pg-drum__item" style="--d:1;--ad:1"><a href="clients.html?sector=lifestyle">Lifestyle</a></li><li class="pg-drum__item" style="--d:2;--ad:2"><a href="clients.html?sector=professional-services">Professional Services</a></li><li class="pg-drum__item" style="--d:3;--ad:3"><a href="clients.html?sector=property-branded-residences">Property - Branded Residences</a></li><li class="pg-drum__item" style="--d:4;--ad:4"><a href="clients.html?sector=property-commercial">Property - Commercial</a></li><li class="pg-drum__item" style="--d:5;--ad:5"><a href="clients.html?sector=property-corporate">Property - Corporate</a></li><li class="pg-drum__item" style="--d:6;--ad:6"><a href="clients.html?sector=property-industrial">Property - Industrial</a></li><li class="pg-drum__item" style="--d:7;--ad:7"><a href="clients.html?sector=property-mixed-use">Property - Mixed Use</a></li><li class="pg-drum__item" style="--d:8;--ad:8"><a href="clients.html?sector=property-residential">Property - Residential</a></li><li class="pg-drum__item" style="--d:9;--ad:9"><a href="clients.html?sector=property-retail">Property - Retail</a></li><li class="pg-drum__item" style="--d:10;--ad:10"><a href="clients.html?sector=public-sector">Public Sector</a></li><li class="pg-drum__item" style="--d:11;--ad:11"><a href="clients.html?sector=technology">Technology</a></li><li class="pg-drum__item" style="--d:12;--ad:12"><a href="clients.html?sector=telecommunications">Telecommunications</a></li></ul><div class="pg-drum__ticks pg-drum__ticks--r" aria-hidden="true"><i style="--ad:8"></i><i style="--ad:7"></i><i style="--ad:6"></i><i style="--ad:5"></i><i style="--ad:4"></i><i style="--ad:3"></i><i style="--ad:2"></i><i style="--ad:1"></i><i style="--ad:0" class="is-on"></i><i style="--ad:1"></i><i style="--ad:2"></i><i style="--ad:3"></i><i style="--ad:4"></i><i style="--ad:5"></i><i style="--ad:6"></i><i style="--ad:7"></i><i style="--ad:8"></i><i style="--ad:9"></i><i style="--ad:10"></i><i style="--ad:11"></i><i style="--ad:12"></i></div></div>
-</div>
+<!-- EXPERIENCES: statement with Learn More, then a 4 x 2 hairline grid of client logos; hover or focus shows the one-liner -->
+<section class="chg-container pg-section pg-exg" id="experiences" aria-labelledby="pg-exg-h">
+<div class="pg-exg__head"><h2 class="h2 pg-exg__statement" data-statement>From airlines to energy and education, we shape brand stories for organisations that want to be understood. <span class="chg-soft">Some of the work we are proud of, from insight to words.</span> <a class="pg-wwd__link" href="experiences.html"><span aria-hidden="true">↳</span> Learn More</a></h2><span class="label pg-exg__label" id="pg-exg-h">Experiences</span></div>
+<ul class="pg-exg__grid">
+<li><a class="pg-exg__tile" href="experiences.html#singapore-airlines"><img class="pg-exg__logo" src="assets/logos/singapore-airlines.svg" alt="Singapore Airlines"><svg class="chg-icon pg-exg__arrow" aria-hidden="true"><use href="#i-arrow-ne"></use></svg><span class="pg-exg__one">A three-year investment branding narrative for the world's most awarded airline.</span></a></li>
+<li><a class="pg-exg__tile" href="experiences.html#challs"><img class="pg-exg__logo" src="assets/logos/challs.svg" alt="Challs"><svg class="chg-icon pg-exg__arrow" aria-hidden="true"><use href="#i-arrow-ne"></use></svg><span class="pg-exg__one">Singapore market entry research for a leading household brand.</span></a></li>
+<li><a class="pg-exg__tile" href="experiences.html"><img class="pg-exg__logo" src="assets/logos/acca.svg" alt="ACCA"><svg class="chg-icon pg-exg__arrow" aria-hidden="true"><use href="#i-arrow-ne"></use></svg><span class="pg-exg__one">[Project one-liner]</span></a></li>
+<li><a class="pg-exg__tile" href="experiences.html#sapura"><img class="pg-exg__logo" src="assets/logos/sapura-energy.svg" alt="Sapura"><svg class="chg-icon pg-exg__arrow" aria-hidden="true"><use href="#i-arrow-ne"></use></svg><span class="pg-exg__one">[Project one-liner]</span></a></li>
+<li><a class="pg-exg__tile" href="experiences.html#petrosains"><img class="pg-exg__logo pg-exg__logo--pad" src="assets/logos/petrosains.svg" alt="Petrosains"><svg class="chg-icon pg-exg__arrow" aria-hidden="true"><use href="#i-arrow-ne"></use></svg><span class="pg-exg__one">A new brand narrative and purpose for Malaysia's edutainment experience.</span></a></li>
+<li><a class="pg-exg__tile" href="experiences.html#petronas"><img class="pg-exg__logo" src="assets/logos/petronas-brands.svg" alt="Petronas"><svg class="chg-icon pg-exg__arrow" aria-hidden="true"><use href="#i-arrow-ne"></use></svg><span class="pg-exg__one">[Project one-liner]</span></a></li>
+<li><a class="pg-exg__tile" href="experiences.html#maxis"><img class="pg-exg__logo" src="assets/logos/maxis.svg" alt="Maxis"><svg class="chg-icon pg-exg__arrow" aria-hidden="true"><use href="#i-arrow-ne"></use></svg><span class="pg-exg__one">[Project one-liner]</span></a></li>
+<li><a class="pg-exg__tile" href="experiences.html#caltex"><img class="pg-exg__logo" src="assets/logos/caltex.svg" alt="Caltex"><svg class="chg-icon pg-exg__arrow" aria-hidden="true"><use href="#i-arrow-ne"></use></svg><span class="pg-exg__one">[Project one-liner]</span></a></li>
+</ul>
 </section>
 
-<!-- EXPERIENCES: client names (case-study clients first and linked); the logo card follows the cursor and wipes to the active client's logo -->
-<section class="pg-exl" data-theme="dark" data-theme-stop="dark" data-flip aria-labelledby="pg-exl-h">
-<div class="pg-exl__shader" aria-hidden="true"></div>
-<svg class="pg-exl__grain" aria-hidden="true" focusable="false"><filter id="pg-grain-exl" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="100%" height="100%" filter="url(#pg-grain-exl)"></rect></svg>
-<h2 class="h2 pg-exl__lead" id="pg-exl-lead">The work we do, and the people we help.</h2>
-<div class="chg-sh pg-exl__head">
-<h2 class="label chg-sh__label" id="pg-exl-h">EXPERIENCES</h2>
-</div>
-<p class="pg-exl__list"><a class="pg-exl__name is-active" href="experiences.html" aria-current="true" data-logo="assets/logos/ticker/singapore-airlines.svg">Singapore Airlines<span class="pg-exl__comma" aria-hidden="true">,</span></a> <a class="pg-exl__name" href="experiences.html" data-logo="assets/logos/challs.svg">Challs<span class="pg-exl__comma" aria-hidden="true">,</span></a> <a class="pg-exl__name" href="experiences.html" data-logo="assets/logos/petrosains.svg">Petrosains<span class="pg-exl__comma" aria-hidden="true">,</span></a> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/sapura-energy.svg">Sapura<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/swire.svg">Swire<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/acca.svg">ACCA<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/ticker/universiti-sains-malaysia.svg">USM<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/caltex.svg">Caltex<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/petronas-brands.svg">Petronas<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/maxis.svg">Maxis<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/singtel.svg">Singtel<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/starhub.svg">Starhub<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/ticker/aboitiz.svg">Aboitiz<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/ticker/hong-leong-group.svg">Hong Leong Group<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/dbs.svg">DBS<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/deloitte.svg">Deloitte<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/nestle.svg">Nestlé<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/unilever.svg">Unilever<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/procter-gamble.svg">P&amp;G<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/capitaland.svg">CapitaLand<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/mapletree.svg">Mapletree<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/hongkong-land.svg">Hongkong Land<span class="pg-exl__comma" aria-hidden="true">,</span></span> <span class="pg-exl__name pg-exl__name--plain" data-logo="assets/logos/electrolux.svg">Electrolux</span></p>
-<div class="pg-exl__card" aria-hidden="true"><div class="pg-exl__slide"><img class="pg-exl__logo" src="assets/logos/ticker/singapore-airlines.svg" alt="Singapore Airlines"></div></div>
+<!-- CLIENTS: statement with Learn More, then the 21 sectors as one paragraph; a sector image follows the pointer over the list -->
+<section class="chg-container pg-section pg-exg pg-sec" id="clients" aria-labelledby="pg-sec-h">
+<div class="pg-exg__head"><h2 class="h2 pg-exg__statement" data-statement>We partner with ambitious brands, big and small, <span class="chg-soft">for local, regional and international clients across multiple industry sectors.</span> <a class="pg-wwd__link" href="clients.html"><span aria-hidden="true">↳</span> Learn More</a></h2><span class="label pg-exg__label" id="pg-sec-h">Clients</span></div>
+<p class="pg-sec__flow"><a class="pg-sec__name" href="clients.html?sector=aviation">Aviation<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=conglomerate">Conglomerate<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=construction">Construction<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=education">Education<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=energy">Energy<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=financial">Financial<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=fmcg">FMCG<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=healthcare">Healthcare<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=hospitality-leisure">Hospitality &amp; Leisure<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=lifestyle">Lifestyle<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=professional-services">Professional Services<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=property-branded-residences">Property - Branded Residences<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=property-commercial">Property - Commercial<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=property-corporate">Property - Corporate<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=property-industrial">Property - Industrial<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=property-mixed-use">Property - Mixed Use<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=property-residential">Property - Residential<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=property-retail">Property - Retail<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=public-sector">Public Sector<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=technology">Technology<span class="pg-sec__comma" aria-hidden="true">,</span></a> <a class="pg-sec__name" href="clients.html?sector=telecommunications">Telecommunications</a></p>
+<div class="pg-sec__cursor" aria-hidden="true"><span class="pg-sec__img"><span>[Sector image]</span></span></div>
 </section>
 
-<!-- INSIGHTS: dark carousel, 3 cards in view with the 4th peeking; Previous / Next slide one card -->
-<section class="pg-insh" data-theme="dark" data-theme-stop="dark" data-flip aria-labelledby="pg-insh-h" aria-roledescription="carousel">
-<svg class="pg-exl__grain" aria-hidden="true" focusable="false"><rect width="100%" height="100%" filter="url(#pg-grain-exl)"></rect></svg>
+<!-- INSIGHTS: light carousel, 3 cards in view with the 4th peeking; Previous / Next slide one card (css/insights.css, js/insights.js) -->
+<section class="pg-insh" aria-labelledby="pg-insh-h" aria-roledescription="carousel">
+<h2 class="h2 pg-insh__headline" data-statement>Thinking from the studio on change, culture and brand. <span class="chg-soft">Short reads from our work with organisations.</span></h2>
 <div class="pg-insh__head">
 <h2 class="label chg-sh__label pg-insh__label" id="pg-insh-h">INSIGHTS</h2>
 <div class="pg-insh__nav"><button type="button" class="pg-insh__btn" disabled>Previous</button><button type="button" class="pg-insh__btn">Next</button></div>
@@ -146,36 +127,31 @@
 <div class="pg-insh__img"><img src="assets/img/photo-01.jpg" alt=""></div>
 <p class="pg-insh__meta"><span>Article</span><span aria-hidden="true">·</span><time>14 October 2026</time></p>
 <h3 class="pg-insh__title">Why change activation starts with the people closest to the work</h3>
-<p class="body pg-insh__desc">What we have learned from programmes that began on the front line, not in the boardroom.</p>
-<a class="pg-insh__more" href="#">See more <span aria-hidden="true">↗</span></a>
+<a class="pg-insh__more" href="#"><span aria-hidden="true">↳</span> See more</a>
 </article>
 <article class="pg-insh__card pg-insh__card--wide">
 <div class="pg-insh__img"><img src="assets/img/photo-02.jpg" alt=""></div>
 <p class="pg-insh__meta"><span>Publication</span><span aria-hidden="true">·</span><time>2 September 2026</time></p>
 <h3 class="pg-insh__title">The language of purpose: a field guide to organisational storytelling</h3>
-<p class="body pg-insh__desc">A short guide to finding, testing and using the words that hold an organisation together.</p>
-<a class="pg-insh__more" href="#">See more <span aria-hidden="true">↗</span></a>
+<a class="pg-insh__more" href="#"><span aria-hidden="true">↳</span> See more</a>
 </article>
 <article class="pg-insh__card pg-insh__card--tall">
 <div class="pg-insh__img"><img src="assets/img/photo-03.jpg" alt=""></div>
 <p class="pg-insh__meta"><span>Event</span><span aria-hidden="true">·</span><time>21 August 2026</time></p>
 <h3 class="pg-insh__title">Brand from the inside out: a breakfast session in Singapore</h3>
-<p class="body pg-insh__desc">A morning conversation on employer brand, culture and the stories teams tell about their work.</p>
-<a class="pg-insh__more" href="#">See more <span aria-hidden="true">↗</span></a>
+<a class="pg-insh__more" href="#"><span aria-hidden="true">↳</span> See more</a>
 </article>
 <article class="pg-insh__card pg-insh__card--wide">
 <div class="pg-insh__img"><img src="assets/img/photo-04.jpg" alt=""></div>
 <p class="pg-insh__meta"><span>Article</span><span aria-hidden="true">·</span><time>30 July 2026</time></p>
 <h3 class="pg-insh__title">Five questions to ask before you write an employee value proposition</h3>
-<p class="body pg-insh__desc">A checklist we use with clients before a single line of copy is written.</p>
-<a class="pg-insh__more" href="#">See more <span aria-hidden="true">↗</span></a>
+<a class="pg-insh__more" href="#"><span aria-hidden="true">↳</span> See more</a>
 </article>
 <article class="pg-insh__card pg-insh__card--tall">
 <div class="pg-insh__img"><img src="assets/img/photo-01.jpg" alt=""></div>
 <p class="pg-insh__meta"><span>Publication</span><span aria-hidden="true">·</span><time>12 June 2026</time></p>
 <h3 class="pg-insh__title">Culture in transition: what we learned from three years of programmes</h3>
-<p class="body pg-insh__desc">Notes from three years of culture programmes across Singapore, Malaysia and Vietnam.</p>
-<a class="pg-insh__more" href="#">See more <span aria-hidden="true">↗</span></a>
+<a class="pg-insh__more" href="#"><span aria-hidden="true">↳</span> See more</a>
 </article>
 </div></div>
 </section>
@@ -207,5 +183,6 @@
 </div>
 <script src="js/site.js" defer></script>
 <script src="js/home.js" defer></script>
+<script src="js/insights.js" defer></script>
 </body>
 </html>
