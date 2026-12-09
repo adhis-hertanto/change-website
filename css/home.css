@@ -6,30 +6,6 @@ body{margin:0}
 a{color:inherit}a:hover{color:inherit}
 .pg-section{padding-top:var(--fluid-section-xl)}
 
-/* ---------- Hero: looping 3D logo behind the copy; copy and nav fade on scroll (--o, js/home.js) ---------- */
-.pg-hs{position:relative;height:200svh;background:var(--gray-950);color:var(--text-on-dark);--stage-h:100svh}
-.pg-hs__stage{position:sticky;top:0;height:var(--stage-h);overflow:hidden;isolation:isolate;display:flex;flex-direction:column}
-.pg-hs__glass{position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--gray-950);opacity:calc(1 - var(--o) * .7);transform:translate3d(0,calc(var(--o) * -4%),0) scale(calc(1 + var(--o) * .1));will-change:transform}
-.pg-hs__l{position:absolute;inset:0;opacity:0;will-change:transform,opacity;animation-name:pg-hs-drift,pg-hs-fade;animation-duration:36s,72s;animation-timing-function:ease-in-out,linear;animation-iteration-count:infinite;animation-direction:alternate,normal;animation-delay:var(--dl),var(--dl)}
-.chg-root .pg-hs__l img{position:absolute;max-width:none;width:var(--iw);height:auto;left:calc(50% - var(--fx) * var(--iw));top:calc(50% - var(--fy) * var(--iw) * .83);mix-blend-mode:screen;filter:invert(1) contrast(1.1) brightness(.78) blur(calc(2 * var(--px)))}
-@keyframes pg-hs-drift{from{transform:translate(var(--ax),var(--ay)) rotate(var(--ar)) scale(var(--as))}to{transform:translate(var(--bx),var(--by)) rotate(var(--br)) scale(var(--bs))}}
-@keyframes pg-hs-fade{0%{opacity:0}7%{opacity:1}21%{opacity:1}28%{opacity:0}100%{opacity:0}}
-.pg-hs__scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(3,7,18,.55) 0%,rgba(3,7,18,0) 18%),linear-gradient(0deg,rgba(3,7,18,.97) 0%,rgba(3,7,18,.92) 30%,rgba(3,7,18,.5) 50%,rgba(3,7,18,0) 72%)}
-.pg-hs__hero{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 var(--grid-margin-desktop) var(--space-10);opacity:max(0,calc(1 - var(--o) / .6));transform:translate3d(0,calc(var(--o) * -30svh),0);will-change:transform,opacity}
-.pg-hs__row{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-10)}
-.chg-root .pg-hs__title{max-width:calc(820 * var(--px));margin:0;color:var(--text-on-dark)}
-.pg-hs__right{flex:none;width:calc(360 * var(--px));display:flex;flex-direction:column;gap:var(--space-8)}
-.chg-root .pg-hs__lead{margin:0;max-width:none}
-@media (prefers-reduced-motion:reduce){.pg-hs__l{animation:none}.pg-hs__l:nth-child(n+2){display:none}.pg-hs__l:first-child{opacity:1}}
-@media (max-width:767px){
-  .pg-hs__hero{padding-bottom:var(--space-8)}
-  .pg-hs__row{flex-direction:column;align-items:flex-start;gap:var(--space-6)}
-  .chg-root .pg-hs__title{font-size:calc(34 * var(--px))}
-  .pg-hs__right{width:100%;gap:var(--space-6)}
-  .chg-root .pg-hs__lead{font-size:max(13.3px,calc(16 * var(--px)))}
-  .pg-hs__scrim{background:linear-gradient(180deg,rgba(3,7,18,.55) 0%,rgba(3,7,18,0) 14%),linear-gradient(0deg,rgba(3,7,18,.97) 0%,rgba(3,7,18,.94) 50%,rgba(3,7,18,.6) 64%,rgba(3,7,18,0) 84%)}
-}
-
 /* ---------- Section statements (Who We Are + What We Do, Experiences, Clients): a left-aligned paragraph
    with the first line indented 12%, 40px (26px mobile), ending in an underlined Learn More link ---------- */
 .chg-root :is(.pg-wwd__statement,.pg-exg__statement){max-width:none;margin:0;color:var(--text-primary);font-size:calc(40 * var(--px-d) + 26 * var(--px-m));font-weight:400;line-height:1.1;letter-spacing:-0.025em;text-indent:12%}
@@ -41,9 +17,7 @@ a{color:inherit}a:hover{color:inherit}
 
 /* ---------- Who We Are + What We Do: one white intro, then the three pillar cards as a plain list ---------- */
 .chg-root .pg-wwd.pg-section{--m:var(--grid-margin-desktop);padding:var(--space-20) var(--grid-margin-desktop) 0}
-/* the white intro slides up over the pinned hero */
-.pg-wwd{position:relative;z-index:2;margin-top:-100svh}
-@media (prefers-reduced-motion:reduce){.pg-hs{height:auto}.pg-hs__stage{position:relative}.pg-wwd{margin-top:0}}
+.pg-wwd{position:relative;z-index:2}
 .pg-wwd{display:block;background:var(--surface);color:var(--text-primary)}
 .chg-root .pg-wwd__label{margin:0 0 calc(40 * var(--px))}
 .pg-wwd__card{position:relative;display:flex;background:var(--surface);border-top:1px solid var(--border);margin-inline:calc(-1 * var(--m));padding:var(--space-8) var(--m) var(--space-12)}

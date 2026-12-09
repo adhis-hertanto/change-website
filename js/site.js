@@ -1,4 +1,4 @@
-/* Change website: shared behaviour (nav menu, contact drawer, page transition, reveals). */
+/* Change website: shared behaviour (nav menu, hero headline reveal, line transition, drawers, contact form, page transition). */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -6,7 +6,7 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
-  /* ---------- Nav menu (mobile: the Menu button in the nav pill opens the page list) ---------- */
+  /* ---------- Nav menu (mobile: the hamburger button in the nav pill opens the page list) ---------- */
   var menu = $('.pg-nav__burger'), panel = $('#pg-nav-panel');
   function setMenu(open) {
     if (!menu || !panel) return;
@@ -22,20 +22,58 @@
     panel.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   }
 
-  /* ---------- Nav: slides up on scroll down, returns on scroll up ---------- */
-  (function navSlide() {
-    var nav = $('.pg-nav'), lastY = window.pageYOffset || 0, t = 0;
-    if (!nav) return;
-    function update() {
-      t = 0;
-      var y = window.pageYOffset || 0, d = y - lastY;
-      if (Math.abs(d) < 3) return;
-      lastY = y;
-      var open = (menu && menu.getAttribute('aria-expanded') === 'true') || root.classList.contains('is-drawer-open');
-      if (open || y <= 120 || d < 0) nav.classList.remove('is-hidden');
-      else nav.classList.add('is-hidden');
+  /* ---------- Hero headline: line reveal on load ----------
+     Each word of .pg-hs__title is wrapped in <span class="w"><span>, the line each word sits on goes into --l,
+     and once the web font is ready the lines rise one after the other (css/shared.css).
+     The line numbers are re-measured when the width changes. Reduced motion: the text is simply visible. */
+  (function heroTitle() {
+    var h = $('.pg-hs__title');
+    if (!h || rm) return;
+    var words = [];
+    (function split(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          n.nodeValue.split(/(\s+)/).forEach(function (t) {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(' ')); return; }
+            var w = document.createElement('span'), i = document.createElement('span');
+            w.className = 'w'; i.textContent = t; w.appendChild(i); frag.appendChild(w); words.push(w);
+          });
+          node.replaceChild(frag, n);
+        } else if (n.nodeType === 1) split(n);
+      });
+    })(h);
+    h.classList.add('is-split');
+    function lines() {
+      var top = null, l = -1;
+      words.forEach(function (w) {
+        var y = w.offsetTop;
+        if (top === null || Math.abs(y - top) > 2) { l++; top = y; }
+        w.style.setProperty('--l', l);
+      });
     }
-    window.addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(update); }, { passive: true });
+    lines();
+    var go = function () { lines(); h.classList.add('is-in'); go = function () {}; };
+    var timer = window.setTimeout(function () { go(); }, 1500);
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { window.clearTimeout(timer); window.requestAnimationFrame(function () { go(); }); });
+    var rt = 0, lastW = window.innerWidth;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth === lastW) return;
+      lastW = window.innerWidth;
+      window.clearTimeout(rt); rt = window.setTimeout(lines, 150);
+    });
+  })();
+
+  /* ---------- Line transition: [data-ln] strips close up when they scroll into view (css/shared.css) ---------- */
+  (function lineTransitions() {
+    var els = $$('[data-ln]');
+    if (!els.length) return;
+    if (rm || !('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('is-in'); }); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+    }, { threshold: 0.35 });
+    els.forEach(function (el) { io.observe(el); });
   })();
 
   /* ---------- Drawers ----------
@@ -44,7 +82,7 @@
      trapped inside; the page behind is inert; focus returns to the trigger (or, if that is hidden, to the
      nav's Get in touch). Other scripts use window.chgDrawer.open(el, trigger) and .close(). */
   var current = null, lastFocus = null;
-  var behind = function () { return $$('main, .skip'); };
+  var behind = function () { return $$('main, .pg-hs, .skip'); };
   function focusables(el) {
     return $$('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])', el)
       .filter(function (n) { return n.offsetParent !== null || n === document.activeElement; });

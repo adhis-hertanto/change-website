@@ -14,7 +14,7 @@ then open http://localhost:8000.
 
 | File | Page | Source board |
 | --- | --- | --- |
-| `index.html` | Home | Home / Dark hero |
+| `index.html` | Home | Home (light header) |
 | `what-we-do.html` | What We Do | What We Do / Dark hero, plus Rows, stacked |
 | `clients.html` | Our Clients | Clients / Dark hero, plus Filter active and Filter sheet open |
 | `experiences.html` | Experiences, with the experience detail drawer | Experiences / Dark header, plus Detail drawer |
@@ -29,9 +29,9 @@ css/<page>.css            Page styles
 css/insights.css          Insights carousel section (Home and What We Do)
 css/contact-drawer.css    Contact drawer content and form
 css/site.css              Live-site layer: load reveal, page transition
-css/shared.css            Nav, heroes, [EYEBROW] labels, type weights, footer, drawers (loaded last)
-js/site.js                Shared: mobile nav menu, drawers (open, close, focus trap), contact form, statement reveal, page transition
-js/home.js                Hero fade, Experiences tiles (touch), sector cursor image
+css/shared.css            Eyebrow chip, type weights, nav, light hero header, section padding, line transition, footer, drawers (loaded last)
+js/site.js                Shared: mobile nav menu, hero headline line reveal, line transition, drawers (open, close, focus trap), contact form, statement reveal, page transition
+js/home.js                Experiences tiles (touch), sector cursor image
 js/insights.js            Insights carousel (Previous / Next, drag, arrow keys)
 js/what-we-do.js          Pillar rows: sticky stacking progress
 js/clients.js             Sector tab filter, mobile Filters bottom sheet
@@ -40,6 +40,15 @@ assets/                   Brand marks, client logos, pillar icons, images
 ```
 
 Each page is one responsive document; the 1440 and 390 boards are the same markup at two widths.
+
+## Shared components (css/shared.css, js/site.js)
+
+- **Nav** `.pg-nav`: static at the top of the hero header. Wordmark `.pg-nav__wordmark`, links in the light grey pill `.pg-nav__group` (`.pg-nav__inline`), black `.pg-nav__cta` (opens the contact drawer). 36px bar (34px mobile) with 12px above and below. Mobile: the pill holds only the hamburger `.pg-nav__burger`, which opens `.pg-nav__panel`.
+- **Light hero header** `<header class="pg-hs" data-theme="light">`: nav, `.pg-hs__hero` (`.pg-hs__title` heading left, `.pg-hs__right` with `.pg-hs__lead` right, 400px), then `.pg-hs__img` (640px, 380px mobile) with the page's own crop (`assets/img/hero-<page>.jpg`). The heading reveals line by line on load (JS wraps the words; reduced motion shows it at once). The header sits before `<main id="main">`.
+- **Eyebrow chip** `.label`: outlined, fully rounded, 14px Regular, sentence case; works on light and dark.
+- **Section padding** `.pg-pad` (and the existing `.pg-section`, `.pg-wr`, `.xg`, `.pg-insh`, `.pg-cx`): top and bottom double the side margin (128px desktop, 40px mobile). `--sp` and `--sp2` hold the two values.
+- **Line transition** `.pg-ln`: `<div class="pg-ln" aria-hidden="true" data-ln><i></i><i></i><i></i><i></i><i></i></div>` at the top of the section that follows a dark band (dark strips thin out into white, about 100px). `.pg-ln--rev` flips it (white above, dark below; used at the top of the footer), `.pg-ln--sm` makes it about 90px. The strips close up when it scrolls into view; reduced motion shows it static. `--ln-c` and `--ln-g` set the strip and ground colours.
+- **Footer** `.pg-contact`: opens with a `.pg-ln--rev.pg-ln--sm` strip, then Navigation, Addresses and Email, the base row and the faded wordmark.
 
 ## Drawers
 
@@ -81,4 +90,4 @@ Also open:
 - Contact form backend. The form validates and then opens the visitor's mail app (see `sendForm()` in `js/site.js`).
 - Link targets that have no page yet: Insights items, LinkedIn, Privacy Policy and Terms of Use point to `#`.
 - A cropped Petrosains logo (the current file is a full page, scaled up and set to black).
-- Hero 3D logo video. The Home hero cross-fades five stills as a stand-in.
+- Hero image motion. The hero images are still crops of the 3D logo behind fluted glass; the design has the logo turning slowly behind the ribs (a WebGL shader).

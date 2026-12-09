@@ -1,38 +1,15 @@
 /* Change website: Home page behaviour.
-   1. Hero: copy and nav fade out over the first part of the scroll
-   2. Experiences grid: on touch, a first tap shows the tile state and a second tap opens the link
-   3. Clients sector list: with a mouse, a sector image replaces the cursor and follows the pointer
+   1. Experiences grid: on touch, a first tap shows the tile state and a second tap opens the link
+   2. Clients sector list: with a mouse, a sector image replaces the cursor and follows the pointer
    The Insights carousel is in js/insights.js (shared with the What We Do page). */
 (function () {
   'use strict';
   var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
 
   /* =====================================================================
-     1. Hero fade: --o runs 0 to 1 over the first 70% of the hero's height
-     ===================================================================== */
-  (function heroFade() {
-    var hero = $('.pg-hs'), st = hero && $('.pg-hs__stage', hero);
-    if (!st) return;
-    var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-    var cur = -1;
-    function update() {
-      var span = Math.max(1, hero.offsetHeight - st.offsetHeight);
-      var p = (window.scrollY || window.pageYOffset) / span;
-      var o = rm ? 0 : clamp(p, 0, 1);
-      if (o === cur) return; cur = o;
-      st.style.setProperty('--o', o.toFixed(4));
-    }
-    var t = 0;
-    window.addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(function () { t = 0; update(); }); }, { passive: true });
-    window.addEventListener('resize', update);
-    update();
-  })();
-
-  /* =====================================================================
-     2. Experiences grid: touch shows the hover state on the first tap
+     1. Experiences grid: touch shows the hover state on the first tap
      ===================================================================== */
   (function experienceTiles() {
     var tiles = $$('.pg-exg__tile');
@@ -54,7 +31,7 @@
   })();
 
   /* =====================================================================
-     3. Clients: sector image cursor (mouse only, not with reduced motion)
+     2. Clients: sector image cursor (mouse only, not with reduced motion)
      ===================================================================== */
   (function sectorCursor() {
     var flow = $('.pg-sec__flow'), cur = $('.pg-sec__cursor');

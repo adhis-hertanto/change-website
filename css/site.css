@@ -10,26 +10,18 @@ main{display:block;background:var(--surface);color:var(--text-primary)}
 img{max-width:100%}
 .skip{position:absolute;left:8px;top:-60px;z-index:200;padding:12px 16px;background:#fff;color:#030712;font:500 16px/1 var(--font-sans)}
 
-/* ---- overlays keep a usable size when the desktop board is scaled down ---- */
-@media (min-width:768px){
-  .pg-nav__panel{width:min(max(320px,calc(440 * var(--px))),calc(100% - 2 * var(--grid-margin-desktop)))}
-}
 /* form controls never drop below 16px (smaller sizes make iOS zoom the page on focus) */
 .ct-field input,.ct-field textarea,.ct-select select{font-size:max(16px,calc(22 * var(--px)))}
 .ct-fields--compact .ct-field input,.ct-fields--compact .ct-field textarea,.ct-fields--compact .ct-select select{font-size:max(16px,calc(18 * var(--px)))}
 .skip:focus{top:8px}
 
-/* ---- load reveal (hero copy) ---- */
+/* ---- load reveal: the hero heading reveals line by line (js/site.js, css/shared.css); the intro line rises ---- */
 @keyframes site-rise{from{opacity:0;transform:translateY(calc(24 * var(--px)))}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:no-preference){
-  .pg-hs__title,.pg-hs__right,.pg-dh__title,.pg-dh__lead{animation:site-rise var(--duration-slow) var(--ease-out-expo) both}
-  .pg-hs__right,.pg-dh__lead{animation-delay:120ms}
+  .pg-hs__right{animation:site-rise var(--duration-slow) var(--ease-out-expo) 160ms both}
   .js [data-reveal]{opacity:0;transform:translateY(calc(24 * var(--px)));transition:opacity var(--duration-slow) var(--ease-out-expo),transform var(--duration-slow) var(--ease-out-expo)}
   .js [data-reveal].is-in{opacity:1;transform:none}
 }
-
-/* ---- nav panel ---- */
-.pg-nav__panel{z-index:10}
 
 /* ---- Page transition: curtain wipes up ---- */
 .curtain{position:fixed;inset:0;z-index:100;background:var(--gray-950);transform:translateY(100%);pointer-events:none}
