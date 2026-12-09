@@ -153,6 +153,43 @@
     update();
   })();
 
+  /* ---------- Smooth scroll (mouse wheel and trackpad) ----------
+     The wheel sets a target and the page eases towards it, a little slower than native scrolling, so the screen glides
+     instead of jumping. The page still scrolls natively (window.scrollTo), so sticky parts and scroll-linked effects work
+     as before. Keyboard, scrollbar, anchors and touch stay native; the wheel stays native inside drawers, the filter sheet
+     and any element marked [data-native-scroll], for horizontal scrolling, pinch zoom, and under reduced motion. */
+  (function smoothScroll() {
+    if (rm || !window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    var EASE = 0.075;   /* share of the remaining distance covered per 60fps frame */
+    var SPEED = 0.9;    /* wheel distance multiplier */
+    var target = window.pageYOffset, cur = target, raf = 0, last = 0;
+    var max = function () { return Math.max(0, document.documentElement.scrollHeight - window.innerHeight); };
+    var to = function (y) { window.scrollTo({ top: y, left: window.pageXOffset, behavior: 'instant' }); };
+    var frame = function (now) {
+      var k = last ? 1 - Math.pow(1 - EASE, (now - last) / 16.7) : EASE;
+      last = now;
+      cur += (target - cur) * k;
+      if (Math.abs(target - cur) < 0.5) { cur = target; to(cur); raf = 0; last = 0; return; }
+      to(cur);
+      raf = window.requestAnimationFrame(frame);
+    };
+    window.addEventListener('wheel', function (e) {
+      if (e.ctrlKey || e.defaultPrevented) return;
+      if (root.classList.contains('is-drawer-open') || root.classList.contains('is-splash')) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (e.target.closest && e.target.closest('.dw, .pg-cxs, [data-native-scroll]')) return;
+      e.preventDefault();
+      var d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
+      if (!raf) { cur = window.pageYOffset; target = cur; }
+      target = Math.max(0, Math.min(max(), target + d * SPEED));
+      if (!raf) raf = window.requestAnimationFrame(frame);
+    }, { passive: false });
+    /* any other scroll (keys, scrollbar, anchor links, find in page) takes over: stop easing */
+    window.addEventListener('scroll', function () {
+      if (raf && Math.abs(window.pageYOffset - Math.round(cur)) > 2) { window.cancelAnimationFrame(raf); raf = 0; last = 0; }
+    }, { passive: true });
+  })();
+
   /* ---------- Splash (first page of a visit, css/site.css) ----------
      The head script adds .is-splash. The count runs 0 to 100%, following how much of the page has loaded (images, fonts,
      the load event) but never faster than about 1.6s; at 100% the count fades and the tagline rises, holds, then the
