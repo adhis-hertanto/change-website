@@ -1,7 +1,7 @@
 /* Contact drawer content and form (from the "Contact / Drawer open" boards).
    The drawer itself (panel, scrim, close button, motion) is the shared .dw drawer in css/shared.css. */
 .chg-root .dr__h{margin:0 0 var(--space-4);font-size:max(26px,calc(40 * var(--px)));font-weight:400;line-height:1.08;letter-spacing:-0.03em}
-.chg-root .dr__sub{margin:0 0 var(--space-8);font-size:max(15px,calc(17 * var(--px)));font-weight:300;line-height:1.5;color:var(--text-primary)}
+.chg-root .dr__sub{margin:0 0 var(--space-8);font-size:var(--fs-body-l);font-weight:300;line-height:1.5;color:var(--text-primary)}
 
 .ct-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-4);row-gap:var(--space-5)}
 .ct-field{display:grid;gap:var(--space-2);align-content:start}
