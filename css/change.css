@@ -269,7 +269,9 @@
 .lead { font-size: var(--fluid-lead); letter-spacing: -0.04em; line-height: 1.05; margin: 0; }
 
 /* ---------- icons ---------- */
-.chg-icon { width: calc(24 * var(--px)); height: calc(24 * var(--px)); flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* Icons: Material Symbols, Outlined, weight 300 (to sit with Figtree light and regular), 24px grid, viewBox 0 -960 960 960.
+   Every page carries the same <svg> sprite of <symbol id="i-..."> right after <body>; use <svg class="chg-icon"><use href="#i-..."></use></svg>. */
+.chg-icon { width: calc(24 * var(--px)); height: calc(24 * var(--px)); flex: none; fill: currentColor; stroke: none; }
 
 /* ---------- logo (swap by theme) ---------- */
 .chg-logo { display: block; height: calc(28 * var(--px)); width: auto; }

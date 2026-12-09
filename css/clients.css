@@ -66,8 +66,8 @@ html.is-sheet-open{overflow:hidden}
 .pg-cxs__row:has(input:focus-visible){outline:2px solid var(--text-primary);outline-offset:2px}
 .vh-in{position:absolute;opacity:0;pointer-events:none}
 .pg-cxs__box{display:inline-flex;align-items:center;justify-content:center;width:calc(24 * var(--px));height:calc(24 * var(--px));border-radius:4px;background:var(--gray-100);color:var(--text-primary)}
-.pg-cxs__box svg{width:calc(16 * var(--px));height:calc(16 * var(--px));opacity:0}
-.pg-cxs__row input:checked + .pg-cxs__box svg{opacity:1}
+.pg-cxs__box .chg-icon{width:calc(20 * var(--px));height:calc(20 * var(--px));opacity:0}
+.pg-cxs__row input:checked + .pg-cxs__box .chg-icon{opacity:1}
 .pg-cxs__foot{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-5) var(--space-5);border-top:1px solid var(--border)}
 .pg-cxs__clear{height:calc(48 * var(--px));padding:0 var(--space-2);border:0;background:none;font:inherit;font-size:max(12px, calc(12 * var(--px)));font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);cursor:pointer}
 .pg-cxs__apply{flex:1;height:calc(48 * var(--px));border:0;border-radius:6px;background:var(--gray-950);color:#fff;font:inherit;font-size:max(12px, calc(12 * var(--px)));font-weight:500;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}

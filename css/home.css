@@ -9,6 +9,7 @@ a{color:inherit}a:hover{color:inherit}
 
 /* Underlined Learn More link at the end of a statement */
 .pg-link{display:inline-flex;align-items:center;gap:.25em;padding-bottom:.02em;border-bottom:2px solid currentColor;color:inherit;line-height:1;text-decoration:none;white-space:nowrap;transition:opacity var(--duration-fast) var(--ease-in-out)}
+.pg-link .chg-icon{width:1em;height:1em}
 .pg-link:hover{opacity:.62}
 .pg-link:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
 
@@ -60,7 +61,7 @@ a{color:inherit}a:hover{color:inherit}
 }
 .pg-wwd-cta{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);padding-top:var(--space-12)}
 .pg-wwd-cta__link{grid-column:7 / span 6;justify-self:start;display:inline-flex;align-items:center;gap:var(--space-3);padding-bottom:.12em;border-bottom:2px solid currentColor;color:var(--text-primary);text-decoration:none;font-weight:400;font-size:max(16px,calc(34 * var(--px-d) + 24 * var(--px-m)));line-height:1.1;letter-spacing:-0.02em}
-.pg-wwd-cta__link svg{width:1em;height:1em;flex:none}
+.pg-wwd-cta__link .chg-icon{width:1em;height:1em;flex:none}
 .pg-wwd-cta__link:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
 @media (max-width:767px){
   .pg-wwd-cta{padding-top:var(--space-10)}
