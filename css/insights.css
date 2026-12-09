@@ -29,7 +29,14 @@
 .pg-insh__track.is-dragging{transition:none;-webkit-user-select:none;user-select:none}
 .pg-insh__card{flex:0 0 46%;box-sizing:border-box;min-width:0;min-height:calc(340 * var(--px-d) + 300 * var(--px-m));padding:calc(40 * var(--px-d) + 32 * var(--px-m)) calc(36 * var(--px-d) + 20 * var(--px-m));border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-12);color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background var(--duration-fast) var(--ease-out-quart)}
 .pg-insh__card:first-child{padding-left:var(--sp)}
-.pg-insh__card:hover{background:var(--gray-100)}
+/* hover: a black panel slides up from the bottom of the card and the text turns white */
+.pg-insh__card{position:relative;isolation:isolate;overflow:hidden}
+.pg-insh__card::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--gray-950);transform:translateY(101%);transition:transform var(--duration-slow) var(--ease-out-expo)}
+.pg-insh__card:hover::before{transform:none}
+.chg-root .pg-insh__card .pg-insh__meta,.chg-root .pg-insh__card .pg-insh__title,.pg-insh__card .pg-insh__tags li{transition:color var(--duration-base) var(--ease-out-expo),border-color var(--duration-base) var(--ease-out-expo)}
+.chg-root .pg-insh__card:hover .pg-insh__title{color:#fff}
+.chg-root .pg-insh__card:hover .pg-insh__meta{color:var(--gray-300)}
+.pg-insh__card:hover .pg-insh__tags li{color:#fff;border-color:rgba(255,255,255,.32)}
 .pg-insh__card:focus-visible{outline:2px solid var(--text-primary);outline-offset:-4px}
 .chg-root .pg-insh__meta{margin:0;display:flex;flex-wrap:wrap;gap:calc(8 * var(--px));font-size:max(14px,calc(16 * var(--px)));font-weight:400;line-height:1.4;text-transform:none;letter-spacing:0;color:var(--gray-600)}
 .chg-root .pg-insh__title{margin:calc(16 * var(--px)) 0 0;font-size:calc(28 * var(--px-d) + 24 * var(--px-m));font-weight:500;line-height:1.2;letter-spacing:-0.01em;color:var(--text-primary)}
@@ -41,4 +48,4 @@
   .pg-insh__nav{align-self:flex-start}
   .pg-insh__card{flex-basis:84%}
 }
-@media (prefers-reduced-motion:reduce){.pg-insh__track,.pg-insh__card,.pg-insh__btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.pg-insh__track,.pg-insh__card,.pg-insh__btn,.pg-insh__card::before{transition:none}}

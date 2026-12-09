@@ -41,6 +41,11 @@ a{color:inherit}a:hover{color:inherit}
 /* greyscale stepped tile, 5:3 crop */
 .pg-wwd__media{position:relative;aspect-ratio:5 / 3;width:100%;overflow:hidden;background:var(--gray-950)}
 .pg-wwd__media img{display:block;width:100%;height:100%;object-fit:cover}
+/* pillar tones as on What We Do (css/pillars.css): 01 dark, 02 grey, 03 white (no top shade on the dark one) */
+.pg-wwd__card:nth-child(1) .pg-wwd__media--shade::after{display:none}
+.pg-wwd__card:nth-child(1) .pg-wwd__media{filter:brightness(.32) contrast(1.15)}
+.pg-wwd__card:nth-child(2) .pg-wwd__media{filter:contrast(.9)}
+.pg-wwd__card:nth-child(3) .pg-wwd__media{filter:contrast(.35) brightness(1.7)}
 .pg-wwd__media--shade::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,0) 30%);pointer-events:none}
 @property --card-bg{syntax:'<color>';inherits:false;initial-value:#ffffff}
 /* stacking, 1024 and up with a pointer and motion allowed: each card pins one heading strip (96 design px)
