@@ -26,7 +26,9 @@
   var anim = 0;
 
   /* distance kept above the section: 32px, plus the stuck bar on mobile */
-  function offset() { return 32 + (mobile.matches ? rail.offsetHeight : 0); }
+  /* 32 board px, scaled with --px like the CSS (measured from a probe so it follows the viewport) */
+  function gap32() { var d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;width:calc(32 * var(--px))'; document.body.appendChild(d); var w = d.getBoundingClientRect().width; d.remove(); return w || 32; }
+  function offset() { return gap32() + (mobile.matches ? rail.offsetHeight : 0); }
   function setOffset() { page.style.setProperty('--dt-off', offset() + 'px'); }
 
   function setActive(i, fromScroll) {

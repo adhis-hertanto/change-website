@@ -7,8 +7,8 @@
 /* the theme blocks in change.css redefine the margin, so every themed element gets the mobile value too */
 .chg-root,.chg-root [data-theme]{--grid-margin-desktop:64px}
 @media (max-width:767px){.chg-root,.chg-root [data-theme]{--grid-margin-desktop:20px}}
-/* --sp is the side margin, --sp2 the section top and bottom padding (double: 128px desktop, 40px mobile) */
-.chg-root{--sp:var(--grid-margin-desktop);--sp2:calc(var(--sp) * 2)}
+/* --sp is the side margin, --sp2 the section top and bottom padding (double the board margin: 128 desktop, 40 mobile, scaled with --px like every other size) */
+.chg-root{--sp:var(--grid-margin-desktop);--sp2:calc(128 * var(--px-d) + 40 * var(--px-m))}
 
 /* ---------- Eyebrow chip: .label ----------
    Outlined, fully rounded, 8px by 16px, 14px Regular, sentence case, no brackets. The border is 32% of the
@@ -34,9 +34,9 @@
    <section class="pg-who pg-pad" data-theme="dark"><h2 class="pg-who__st" data-statement>... <span class="chg-soft">...</span></h2></section>
    (Home Who We Are, What We Do). */
 .pg-who{position:relative;z-index:2;background:var(--gray-950);color:#fff}
-.chg-root .pg-who__st{margin:0;text-wrap:balance;max-width:none;font-size:clamp(40px,4.6vw,68px);font-weight:400;line-height:1.02;letter-spacing:-0.035em;color:#fff}
+.chg-root .pg-who__st{margin:0;text-wrap:balance;max-width:none;font-size:calc(66.24 * var(--px-d) + 30 * var(--px-m));font-weight:400;line-height:1.02;letter-spacing:-0.035em;color:#fff}
 .chg-root .pg-who__st .chg-soft{color:rgba(255,255,255,.3)}
-@media (max-width:767px){.chg-root .pg-who__st{font-size:30px;line-height:1.1}}
+@media (max-width:767px){.chg-root .pg-who__st{line-height:1.1}}
 
 /* ---------- Nav (every page): wordmark left, links centred in a light grey pill, black Get in touch button right ----------
    Static at the top of the header, not fixed. A 36px bar (34px mobile) with 12px above and below.
@@ -54,28 +54,28 @@
 .pg-nav__cta:hover{background:var(--gray-800)}
 .pg-nav a:focus-visible,.pg-nav button:focus-visible{outline:none;box-shadow:var(--shadow-focus);border-radius:calc(6 * var(--px))}
 .pg-nav__burger{display:none;align-items:center;justify-content:center;height:100%;padding:0;border:0;background:none;cursor:pointer}
-.pg-nav__lines{position:relative;width:20px;height:9px;flex:none}
+.pg-nav__lines{position:relative;width:calc(20 * var(--px));height:calc(9 * var(--px));flex:none}
 .pg-nav__lines i{position:absolute;left:0;right:0;height:1px;background:currentColor;transition:transform var(--duration-base) var(--ease-in-out)}
 .pg-nav__lines i:nth-child(1){top:0}
 .pg-nav__lines i:nth-child(2){bottom:0}
-.pg-nav__burger[aria-expanded="true"] .pg-nav__lines i:nth-child(1){transform:translateY(4px) rotate(45deg)}
-.pg-nav__burger[aria-expanded="true"] .pg-nav__lines i:nth-child(2){transform:translateY(-4px) rotate(-45deg)}
+.pg-nav__burger[aria-expanded="true"] .pg-nav__lines i:nth-child(1){transform:translateY(calc(4 * var(--px))) rotate(45deg)}
+.pg-nav__burger[aria-expanded="true"] .pg-nav__lines i:nth-child(2){transform:translateY(calc(-4 * var(--px))) rotate(-45deg)}
 /* mobile menu: a light card under the bar */
 .pg-nav__panel{position:absolute;z-index:10;top:calc(100% - 4px);left:var(--grid-margin-desktop);right:var(--grid-margin-desktop);box-sizing:border-box;padding:var(--space-2) var(--space-6) var(--space-6);border:1px solid var(--border);border-radius:calc(6 * var(--px));background:#fff;color:var(--gray-950);box-shadow:var(--shadow-lift)}
 .pg-nav__panel[hidden]{display:none}
 .pg-nav__list{list-style:none;margin:0;padding:0}
 .pg-nav__list li + li{border-top:1px solid var(--border)}
-.pg-nav__link{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4) 0;color:inherit;text-decoration:none;font:400 22px/1.15 var(--font-sans);letter-spacing:-0.025em}
-.pg-nav__link.is-current::before{content:"";width:8px;height:8px;background:currentColor;flex:none}
+.pg-nav__link{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4) 0;color:inherit;text-decoration:none;font:400 calc(22 * var(--px))/1.15 var(--font-sans);letter-spacing:-0.025em}
+.pg-nav__link.is-current::before{content:"";width:calc(8 * var(--px));height:calc(8 * var(--px));background:currentColor;flex:none}
 .pg-nav__contact{display:grid;gap:var(--space-3);margin-top:var(--space-6)}
-.pg-nav__contact .pg-nav__link{padding:0;font-size:16px}
-.pg-nav__contact .chg-icon{width:16px;height:16px}
+.pg-nav__contact .pg-nav__link{padding:0;font-size:max(14px,calc(16 * var(--px)))}
+.pg-nav__contact .chg-icon{width:calc(16 * var(--px));height:calc(16 * var(--px))}
 @media (min-width:768px){.pg-nav__panel{display:none!important}}
 @media (max-width:767px){
   .chg-root .pg-nav{grid-template-columns:auto 1fr auto auto;gap:var(--space-2)}
   .pg-nav__inline{display:none}
   .pg-nav__burger{display:inline-flex}
-  .pg-nav__group{grid-column:3;gap:0;padding:0 12px}
+  .pg-nav__group{grid-column:3;gap:0;padding:0 calc(12 * var(--px))}
   .pg-nav__cta{grid-column:4}
 }
 
@@ -91,7 +91,7 @@
    The heading reveals line by line on load (js/site.js adds .is-split and .is-in; reduced motion: visible at once). */
 .pg-hs{position:relative;background:#fff;color:var(--gray-950)}
 .chg-root .pg-hs__hero{display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:var(--space-16);padding:var(--space-20) var(--grid-margin-desktop) var(--space-16)}
-.chg-root .pg-hs__title{flex:1 1 auto;max-width:calc(860 * var(--px));margin:0;font-size:clamp(40px,4.6vw,68px);line-height:1.02;letter-spacing:-0.035em;font-weight:400;color:var(--gray-950)}
+.chg-root .pg-hs__title{flex:1 1 auto;max-width:calc(860 * var(--px));margin:0;font-size:calc(66.24 * var(--px-d) + 40 * var(--px-m));line-height:1.02;letter-spacing:-0.035em;font-weight:400;color:var(--gray-950)}
 .chg-root .pg-hs__title .chg-soft{color:inherit}
 .pg-hs__right{flex:none;width:calc(400 * var(--px));display:flex;flex-direction:column;align-items:flex-start}
 .chg-root .pg-hs__lead{margin:0;max-width:none;font-size:max(14px,calc(17 * var(--px)));line-height:1.5;color:var(--gray-700)}
@@ -149,7 +149,7 @@
 .pg-contact__card{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);padding:calc(40 * var(--px)) var(--grid-margin-desktop) 0;background:none}
 .pg-contact__foot{grid-column:1 / -1;display:grid;grid-template-columns:subgrid;margin:0}
 .pg-contact__cols{grid-column:1 / -1;display:grid;grid-template-columns:subgrid;row-gap:var(--space-10)}
-.chg-root .pg-contact__sub{grid-column:1 / -1;margin:0 0 var(--space-2);font-size:11px;font-weight:400;line-height:1.3;letter-spacing:.04em;text-transform:uppercase;color:var(--gray-400)}
+.chg-root .pg-contact__sub{grid-column:1 / -1;margin:0 0 var(--space-2);font-size:max(10px,calc(11 * var(--px)));font-weight:400;line-height:1.3;letter-spacing:.04em;text-transform:uppercase;color:var(--gray-400)}
 .pg-contact__pages{grid-column:1 / span 6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-6);row-gap:var(--space-4);align-content:start}
 .pg-contact__pages a{width:max-content;font-size:max(20px,calc(28 * var(--px-d) + 22 * var(--px-m)));line-height:1.15;letter-spacing:-0.025em;color:#fff;text-decoration:none;text-decoration-thickness:1px;text-underline-offset:5px}
 .pg-contact__pages a:hover{text-decoration:underline}
@@ -165,8 +165,8 @@
 .pg-contact__legal{grid-column:7 / span 4;display:flex;gap:var(--space-8)}
 .pg-contact__legal a{color:var(--gray-400);text-decoration:none;text-underline-offset:4px;transition:color var(--duration-fast)}
 .pg-contact__social{grid-column:11 / -1;justify-self:end;display:flex}
-.pg-contact__icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-10px;color:var(--gray-400);transition:color var(--duration-fast)}
-.pg-contact__icon .chg-icon{width:22px;height:22px}
+.pg-contact__icon{display:inline-flex;align-items:center;justify-content:center;width:max(44px,calc(44 * var(--px)));height:max(44px,calc(44 * var(--px)));margin-right:calc(-10 * var(--px));color:var(--gray-400);transition:color var(--duration-fast)}
+.pg-contact__icon .chg-icon{width:calc(22 * var(--px));height:calc(22 * var(--px))}
 .pg-contact__legal a:hover,.pg-contact__icon:hover{color:#fff}
 .pg-contact__legal a:hover{text-decoration:underline}
 .pg-contact__foot a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--gray-950),0 0 0 4px #fff}
@@ -177,7 +177,7 @@
   .pg-contact__pages,.pg-contact__offices,.pg-contact__emailbox,.pg-contact__copy,.pg-contact__legal,.pg-contact__social{grid-column:1 / -1}
   .pg-contact__base{row-gap:var(--space-3)}
   .pg-contact__social{justify-self:start}
-  .pg-contact__icon{margin-right:0;margin-left:-10px}
+  .pg-contact__icon{margin-right:0;margin-left:calc(-10 * var(--px))}
   .pg-contact__mark{margin-top:var(--space-10)}
 }
 
@@ -186,15 +186,15 @@
    on mobile. The close button sits on the outer top side of the panel (inside, top right, on mobile).
    js/site.js opens and closes it, traps focus and returns focus to the trigger. */
 .dw-scrim{position:fixed;inset:0;z-index:80;background:rgba(3,7,18,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity var(--duration-slow) var(--ease-out-expo),visibility 0s linear var(--duration-slow)}
-.dw{position:fixed;top:0;right:0;bottom:0;z-index:81;width:min(720px,calc(100vw - 104px));box-sizing:border-box;background:var(--surface);color:var(--text-primary);box-shadow:-24px 0 64px rgba(3,7,18,.3);transform:translateX(100%);visibility:hidden;transition:transform var(--duration-slow) var(--ease-out-expo),visibility 0s linear var(--duration-slow)}
+.dw{position:fixed;top:0;right:0;bottom:0;z-index:81;width:min(calc(720 * var(--px)),calc(100vw - 104px));box-sizing:border-box;background:var(--surface);color:var(--text-primary);box-shadow:-24px 0 64px rgba(3,7,18,.3);transform:translateX(100%);visibility:hidden;transition:transform var(--duration-slow) var(--ease-out-expo),visibility 0s linear var(--duration-slow)}
 .dw:focus{outline:none}
 .is-drawer-open .dw-scrim{opacity:1;visibility:visible;transition-delay:0s}
 .dw.is-open{transform:none;visibility:visible;transition-delay:0s}
 html.is-drawer-open{overflow:hidden}
-.dw__close{position:absolute;top:24px;left:-60px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:var(--surface);color:var(--text-primary);cursor:pointer}
-.dw__close .chg-icon{width:20px;height:20px}
+.dw__close{position:absolute;top:calc(24 * var(--px));left:calc(-60 * var(--px));z-index:3;display:inline-flex;align-items:center;justify-content:center;width:max(44px,calc(44 * var(--px)));height:max(44px,calc(44 * var(--px)));padding:0;border:0;background:var(--surface);color:var(--text-primary);cursor:pointer}
+.dw__close .chg-icon{width:calc(20 * var(--px));height:calc(20 * var(--px))}
 .dw__close:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
-.dw__scroll{height:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:40px 40px 64px}
+.dw__scroll{height:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:calc(40 * var(--px)) calc(40 * var(--px)) calc(64 * var(--px))}
 @media (max-width:767px){
   .dw{top:64px;left:0;width:auto;border-radius:12px 12px 0 0;overflow:hidden;transform:translateY(100%)}
   .dw__close{top:12px;right:12px;left:auto;background:var(--gray-100)}
