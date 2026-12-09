@@ -34,11 +34,12 @@ css/pillars.css           What We Do pillars: list, sticky three-layer image, mo
 css/insights.css          Insights text-card carousel section (Home and What We Do)
 css/contact-drawer.css    Contact drawer content and form
 css/site.css              Live-site layer: load reveal, page transition
-css/shared.css            Eyebrow chip, type weights, intro band, nav, light hero header, section padding, line transition, footer, drawers (loaded last)
+css/shared.css            Eyebrow chip, pillar canvas (fade-in), type weights, intro band, nav, light hero header, section padding, line transition, footer, drawers (loaded last)
 js/site.js                Shared: mobile nav menu, hero headline line reveal, line transition, drawers (open, close, focus trap), contact form, statement reveal, page transition
 js/home.js                Home: pillar card stacking tint, sector list + lens cursor, Experiences logo-circle physics
 js/insights.js            Insights carousel (Previous / Next, counter, drag, arrow keys)
 js/pillars.js             What We Do: scroll-linked wipe between the three pillar images
+js/pillar-art.js          Home and What We Do: the three pillar tiles redrawn on canvas as a seamless looping animation
 js/clients.js             Sector pill filter (All clients, Clear), result count, mobile Filters bottom sheet
 js/experiences.js         Filter bar, pagination
 js/experience-article.js  Experience detail: anchor rail (smooth scroll, active link, hash, mobile bar)
@@ -63,7 +64,7 @@ Each page is one responsive document; the 1440 and 390 boards are the same marku
 
 Order: light header, intro band (`.pg-who`), Pillars (line transition, then the list), Insights, footer.
 
-- **Pillars** `.pg-wp` (css/pillars.css, js/pillars.js): the three pillars are stacked in columns 7 to 12 (hairline rule, number, title, description, capability rows; at least 680px tall each). Columns 1 to 5 hold one 640px image, sticky 40px from the top, made of three layers (`assets/img/pillar-*.png`). js/pillars.js sets `--w2` and `--w3` (0 to 1) on `.pg-wp__frame` from the scroll position; each next layer wipes up over the current one (`clip-path: inset()` from the bottom edge, linear), starting when the next pillar's title is at 90% of the viewport height and finishing when it reaches the top third. Reduced motion: the layers swap (0 or 1) as the title crosses the top third. Below 768px the sticky column is hidden and each pillar shows its own 260px image (`.pg-wp__m`) under its list.
+- **Pillars** `.pg-wp` (css/pillars.css, js/pillars.js): the three pillars are stacked in columns 7 to 12 (hairline rule, number, title, description, capability rows; at least 680px tall each). Columns 1 to 5 hold one 640px image, sticky 40px from the top, made of three layers (`assets/img/pillar-*.png`). js/pillars.js sets `--w2` and `--w3` (0 to 1) on `.pg-wp__frame` from the scroll position; each next layer wipes up over the current one (`clip-path: inset()` from the bottom edge, linear), starting when the next pillar's title is at 90% of the viewport height and finishing when it reaches the top third. Reduced motion: the layers swap (0 or 1) as the title crosses the top third. Below 768px the sticky column is hidden and each pillar shows its own 260px image (`.pg-wp__m`) under its list. Each image holds a `canvas[data-pillar-art]` over the PNG (see Pillar illustrations), so the wipe clips the animated art.
 
 ## Home page
 
@@ -72,6 +73,16 @@ Order: light header, Who We Are (`#who-we-are`, dark band), What We Do (line tra
 - **Pillar cards** stack with `position: sticky` from 1024px up with a pointer and motion allowed (css/home.css); js/home.js tints the cards behind. Below 1024px or with reduced motion they are a plain list.
 - **Clients sector list** is authored once as links in `.sc`; js/home.js adds the second copy for the endless loop and, with a mouse, the lens layer (a clip-path circle over a near-black copy of the list). Reduced motion shows the whole list static.
 - **Experiences pile** `.pg-xp`: 8 circles (`li.pg-xp__c` with `data-d` diameter and `data-x` drop position, in design px of a 1312 x 470 world). js/home.js runs a small 2D circle physics (gravity, walls, collisions, pointer drag and throw); no library. Without script the circles wrap in a row; with reduced motion they are placed at rest and cannot be thrown.
+
+## Pillar illustrations
+
+The three greyscale stepped tiles (`assets/img/pillar-*.png`) loop forever. `js/pillar-art.js` redraws each one on a `<canvas data-pillar-art="activation|culture|brand" aria-hidden="true">` placed right after its `<img>` (Home `.pg-wwd__media`, What We Do layers `.pg-wp__layer` and mobile images `.pg-wp__m`; 9 canvases in all, only the visible ones run).
+
+- **Look**: at the start of every cycle the canvas is the PNG (same step count, proportions and grey ramp; the tile geometry and ramps are the measured values in the script), then the steps flow one slot per cycle and the end state equals the start state, so the loop never jumps. Activation: the arch moves down toward the point, a new step enters at the top (3.6s per step). Culture: the rectangles move from the dark corner toward the light core (3s). Brand: the rings widen out from the dark core, a new ring is born in the core (3s). Linear time.
+- **Frame**: the canvas fills the frame like `object-fit: cover` and reads the `img`'s `object-position` (Change Activation keeps the arch tip in the crop with `center 100%`). Canvas pixels follow the frame size and `devicePixelRatio` (max 2); resize is handled with a ResizeObserver.
+- **Fallback**: the PNG stays underneath as the poster and as the no-script image. The canvas has `opacity: 0` until the first frame is drawn (`.is-drawn`), then fades in (css/shared.css).
+- **Pause**: each canvas only animates while it is on screen (IntersectionObserver, 80px margin), nothing runs while the tab is hidden, and one rAF loop serves all canvases. With prefers-reduced-motion the canvases are hidden and the PNG is the still image (switching the setting live is handled).
+- **Editing the art**: the tables at the top of each draw function hold the numbers (`ARCH` step tops and lefts, `CULTURE_C` / `BRAND_C` grey ramps, `*_G` rectangle steps). If a tile PNG is replaced, re-measure them, or drop the canvas to keep a static image.
 
 ## Clients page
 

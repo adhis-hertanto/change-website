@@ -27,7 +27,7 @@
 .pg-wp__layer--1 img,.pg-wp__item:first-child .pg-wp__m img{object-position:center 100%}
 
 /* per-pillar image: mobile only */
-.pg-wp__m{display:none;height:calc(260 * var(--px));overflow:hidden;background:var(--gray-950)}
+.pg-wp__m{position:relative;display:none;height:calc(260 * var(--px));overflow:hidden;background:var(--gray-950)}
 
 @media (max-width:767px){
   .pg-wp__media{display:none}

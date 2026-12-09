@@ -196,6 +196,11 @@ html.is-drawer-open{overflow:hidden}
   .dw__close{top:12px;right:12px;left:auto;background:var(--gray-100)}
   .dw__scroll{padding:72px 20px 0}
 }
+/* Pillar illustrations (js/pillar-art.js): a canvas over the PNG, same frame and crop; it fades in once drawn */
+canvas[data-pillar-art]{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity .6s linear;pointer-events:none}
+canvas[data-pillar-art].is-drawn{opacity:1}
+@media (prefers-reduced-motion:reduce){canvas[data-pillar-art]{display:none}}
+
 /* reduced motion: no slide, the panel and scrim simply appear */
 @media (prefers-reduced-motion:reduce){
   .dw,.dw-scrim{transition:none}
