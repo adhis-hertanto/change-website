@@ -41,54 +41,36 @@
 <div style="background: var(--surface); color: var(--text-primary)">
 
 
-<!-- WHAT WE DO: intro statement, then numbered pillar rows (hairline progress, sticky stacking at 1024 and up) -->
-<section class="pg-wr" aria-labelledby="pg-wr-head">
-<div class="pg-wr__intro"><h2 class="label" id="pg-wr-head">What we do</h2><h2 class="h2 pg-wr__stmt" data-statement>Change is a small Singapore studio for brand research, strategy and messaging, <span class="chg-soft">with offices in Singapore, Penang and Saigon.</span></h2></div>
-<div class="pg-wr__stack">
-<article class="pg-wr__row" style="--i:0" aria-labelledby="pg-wr-1"><span class="pg-wr__rule" aria-hidden="true"><i></i></span><span class="pg-wr__num" aria-hidden="true">01</span><div class="pg-wr__main"><h3 class="h3 pg-wr__title" id="pg-wr-1">Change Activation</h3><ul class="pg-wr__list"><li>Stakeholder engagement</li><li>Sprints and workshops</li><li>Content creation</li></ul></div><p class="body pg-wr__desc">We help organisations with their change activation through stakeholder engagement, sprints and workshops, and content creation.</p></article>
-<article class="pg-wr__row" style="--i:1" aria-labelledby="pg-wr-2"><span class="pg-wr__rule" aria-hidden="true"><i></i></span><span class="pg-wr__num" aria-hidden="true">02</span><div class="pg-wr__main"><h3 class="h3 pg-wr__title" id="pg-wr-2">Culture Transformation</h3><ul class="pg-wr__list"><li>Corporate purpose</li><li>Capability development programmes</li><li>Employee value proposition</li><li>Employee experience and journey</li><li>Talent attraction, identification and retention</li></ul></div><p class="body pg-wr__desc">We help organisations with their culture transformation through corporate purpose, capability development programmes, employee value proposition, employee experience and journey, and talent attraction, identification and retention.</p></article>
-<article class="pg-wr__row" style="--i:2" aria-labelledby="pg-wr-3"><span class="pg-wr__rule" aria-hidden="true"><i></i></span><span class="pg-wr__num" aria-hidden="true">03</span><div class="pg-wr__main"><h3 class="h3 pg-wr__title" id="pg-wr-3">Brand Shared Expression</h3><ul class="pg-wr__list"><li>Organisational language</li><li>Storytelling for business</li><li>Style and tone-of-voice</li></ul></div><p class="body pg-wr__desc">We help organisations with their brand shared expression through organisational language, storytelling for business, and style and tone-of-voice.</p></article>
+<!-- INTRO: dark band under the hero image (shared .pg-who), no eyebrow -->
+<section class="pg-who pg-pad" data-theme="dark" aria-label="What we do">
+<h2 class="pg-who__st" data-statement>Change is a small Singapore studio for brand research, strategy and messaging, <span class="chg-soft">with offices in Singapore, Penang and Saigon.</span></h2>
+</section>
+
+<!-- PILLARS: line transition, then the pillars (right) beside one sticky image of three layers (left, js/pillars.js) -->
+<section class="pg-wp" data-theme="light" aria-label="Capabilities">
+<div class="pg-ln" aria-hidden="true" data-ln><i></i><i></i><i></i><i></i><i></i></div>
+<div class="pg-wp__body"><div class="pg-wp__grid">
+<div class="pg-wp__list">
+<article class="pg-wp__item" aria-labelledby="pg-wp-1"><span class="pg-wp__num" aria-hidden="true">01</span><h3 class="pg-wp__title" id="pg-wp-1">Change Activation</h3><p class="pg-wp__desc">We help organisations with their change activation through stakeholder engagement, sprints and workshops, and content creation.</p><ul class="pg-wp__tags"><li>Stakeholder engagement</li><li>Sprints and workshops</li><li>Content creation</li></ul><div class="pg-wp__m" aria-hidden="true"><img src="assets/img/pillar-change-activation.png" alt="" loading="lazy"></div></article>
+<article class="pg-wp__item" aria-labelledby="pg-wp-2"><span class="pg-wp__num" aria-hidden="true">02</span><h3 class="pg-wp__title" id="pg-wp-2">Culture Transformation</h3><p class="pg-wp__desc">We help organisations with their culture transformation through corporate purpose, capability development programmes, employee value proposition, employee experience and journey, and talent attraction, identification and retention.</p><ul class="pg-wp__tags"><li>Corporate purpose</li><li>Capability development programmes</li><li>Employee value proposition</li><li>Employee experience and journey</li><li>Talent attraction, identification and retention</li></ul><div class="pg-wp__m" aria-hidden="true"><img src="assets/img/pillar-culture-transformation.png" alt="" loading="lazy"></div></article>
+<article class="pg-wp__item" aria-labelledby="pg-wp-3"><span class="pg-wp__num" aria-hidden="true">03</span><h3 class="pg-wp__title" id="pg-wp-3">Brand Shared Expression</h3><p class="pg-wp__desc">We help organisations with their brand shared expression through organisational language, storytelling for business, and style and tone-of-voice.</p><ul class="pg-wp__tags"><li>Organisational language</li><li>Storytelling for business</li><li>Style and tone-of-voice</li></ul><div class="pg-wp__m" aria-hidden="true"><img src="assets/img/pillar-brand-shared-expression.png" alt="" loading="lazy"></div></article>
 </div>
+<div class="pg-wp__media" aria-hidden="true"><div class="pg-wp__frame"><div class="pg-wp__layer pg-wp__layer--1"><img src="assets/img/pillar-change-activation.png" alt=""></div><div class="pg-wp__layer pg-wp__layer--2"><img src="assets/img/pillar-culture-transformation.png" alt=""></div><div class="pg-wp__layer pg-wp__layer--3"><img src="assets/img/pillar-brand-shared-expression.png" alt=""></div></div></div>
+</div></div>
 </section>
 
 <!-- INSIGHTS: same section as Home (styles css/insights.css, carousel js/insights.js) -->
 <section class="pg-insh" aria-labelledby="pg-insh-h" aria-roledescription="carousel">
-<h2 class="h2 pg-insh__headline" data-statement>Thinking from the studio on change, culture and brand. <span class="chg-soft">Short reads from our work with organisations.</span></h2>
-<div class="pg-insh__head">
-<h2 class="label chg-sh__label pg-insh__label" id="pg-insh-h">Insights</h2>
-<div class="pg-insh__nav"><button type="button" class="pg-insh__btn" disabled>Previous</button><button type="button" class="pg-insh__btn">Next</button></div>
+<div class="pg-insh__top">
+<div class="pg-insh__lead"><span class="label" id="pg-insh-h">Insights</span><h2 class="pg-insh__headline" data-statement>Thinking from the studio on change, culture and brand. <span class="chg-soft">Short reads from our work with organisations.</span></h2></div>
+<div class="pg-insh__nav"><span class="pg-insh__count" aria-live="polite"><b data-insh-now>01</b> /<span data-insh-total>05</span></span><button type="button" class="pg-insh__btn" aria-label="Previous" disabled><svg class="chg-icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg></button><button type="button" class="pg-insh__btn" aria-label="Next"><svg class="chg-icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button></div>
 </div>
 <div class="pg-insh__viewport"><div class="pg-insh__track">
-<article class="pg-insh__card pg-insh__card--tall">
-<div class="pg-insh__img"><img src="assets/img/photo-01.jpg" alt=""></div>
-<p class="pg-insh__meta"><span>Article</span><span aria-hidden="true">·</span><time>14 October 2026</time></p>
-<h3 class="pg-insh__title">Why change activation starts with the people closest to the work</h3>
-<a class="pg-insh__more" href="#"><span aria-hidden="true">↳</span> See more</a>
-</article>
-<article class="pg-insh__card pg-insh__card--wide">
-<div class="pg-insh__img"><img src="assets/img/photo-02.jpg" alt=""></div>
-<p class="pg-insh__meta"><span>Publication</span><span aria-hidden="true">·</span><time>2 September 2026</time></p>
-<h3 class="pg-insh__title">The language of purpose: a field guide to organisational storytelling</h3>
-<a class="pg-insh__more" href="#"><span aria-hidden="true">↳</span> See more</a>
-</article>
-<article class="pg-insh__card pg-insh__card--tall">
-<div class="pg-insh__img"><img src="assets/img/photo-03.jpg" alt=""></div>
-<p class="pg-insh__meta"><span>Event</span><span aria-hidden="true">·</span><time>21 August 2026</time></p>
-<h3 class="pg-insh__title">Brand from the inside out: a breakfast session in Singapore</h3>
-<a class="pg-insh__more" href="#"><span aria-hidden="true">↳</span> See more</a>
-</article>
-<article class="pg-insh__card pg-insh__card--wide">
-<div class="pg-insh__img"><img src="assets/img/photo-04.jpg" alt=""></div>
-<p class="pg-insh__meta"><span>Article</span><span aria-hidden="true">·</span><time>30 July 2026</time></p>
-<h3 class="pg-insh__title">Five questions to ask before you write an employee value proposition</h3>
-<a class="pg-insh__more" href="#"><span aria-hidden="true">↳</span> See more</a>
-</article>
-<article class="pg-insh__card pg-insh__card--tall">
-<div class="pg-insh__img"><img src="assets/img/photo-01.jpg" alt=""></div>
-<p class="pg-insh__meta"><span>Publication</span><span aria-hidden="true">·</span><time>12 June 2026</time></p>
-<h3 class="pg-insh__title">Culture in transition: what we learned from three years of programmes</h3>
-<a class="pg-insh__more" href="#"><span aria-hidden="true">↳</span> See more</a>
-</article>
+<a class="pg-insh__card" href="#"><div class="pg-insh__body"><p class="pg-insh__meta"><span>Article</span><span aria-hidden="true">·</span><time>14 October 2026</time></p><h3 class="pg-insh__title">Why change activation starts with the people closest to the work</h3></div><ul class="pg-insh__tags" aria-label="Tags"><li>Change Activation</li><li>Public Sector</li></ul></a>
+<a class="pg-insh__card" href="#"><div class="pg-insh__body"><p class="pg-insh__meta"><span>Publication</span><span aria-hidden="true">·</span><time>2 September 2026</time></p><h3 class="pg-insh__title">The language of purpose: a field guide to organisational storytelling</h3></div><ul class="pg-insh__tags" aria-label="Tags"><li>Brand Shared Expression</li><li>Professional Services</li></ul></a>
+<a class="pg-insh__card" href="#"><div class="pg-insh__body"><p class="pg-insh__meta"><span>Event</span><span aria-hidden="true">·</span><time>21 August 2026</time></p><h3 class="pg-insh__title">Brand from the inside out: a breakfast session in Singapore</h3></div><ul class="pg-insh__tags" aria-label="Tags"><li>Brand Shared Expression</li><li>Technology</li></ul></a>
+<a class="pg-insh__card" href="#"><div class="pg-insh__body"><p class="pg-insh__meta"><span>Article</span><span aria-hidden="true">·</span><time>30 July 2026</time></p><h3 class="pg-insh__title">Five questions to ask before you write an employee value proposition</h3></div><ul class="pg-insh__tags" aria-label="Tags"><li>Culture Transformation</li><li>Healthcare</li></ul></a>
+<a class="pg-insh__card" href="#"><div class="pg-insh__body"><p class="pg-insh__meta"><span>Publication</span><span aria-hidden="true">·</span><time>12 June 2026</time></p><h3 class="pg-insh__title">Culture in transition: what we learned from three years of programmes</h3></div><ul class="pg-insh__tags" aria-label="Tags"><li>Culture Transformation</li><li>Change Activation</li></ul></a>
 </div></div>
 </section>
 

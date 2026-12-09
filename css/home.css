@@ -12,11 +12,7 @@ a{color:inherit}a:hover{color:inherit}
 .pg-link:hover{opacity:.62}
 .pg-link:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
 
-/* ---------- Who We Are: dark band directly under the hero image, no eyebrow ---------- */
-.pg-who{position:relative;z-index:2;background:var(--gray-950);color:#fff}
-.chg-root .pg-who__st{margin:0;text-wrap:balance;max-width:none;font-size:clamp(40px,4.6vw,68px);font-weight:400;line-height:1.02;letter-spacing:-0.035em;color:#fff}
-.chg-root .pg-who__st .chg-soft{color:rgba(255,255,255,.3)}
-@media (max-width:767px){.chg-root .pg-who__st{font-size:30px;line-height:1.1;letter-spacing:-0.025em}}
+/* Who We Are band (.pg-who) lives in css/shared.css, shared with What We Do */
 
 /* ---------- What We Do ---------- */
 .pg-wwd{position:relative;z-index:2;background:var(--surface);color:var(--text-primary)}

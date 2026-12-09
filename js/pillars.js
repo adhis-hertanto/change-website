@@ -1,53 +1,42 @@
-/* Change website: pillar rows (What We Do page and Home). Pillar rows stack (CSS position:sticky, 1024 and up, motion allowed);
-   this fills each row's progress segment (--p, 0 to 1) from when the row pins until the next row pins,
-   the last row until the stack's end, and keeps it full once passed. */
+/* Change website: What We Do pillars. The sticky image holds one layer per pillar; this sets --w2 and --w3 (0 to 1)
+   on .pg-wp__frame so the next layer wipes up over the current one (clip-path, see css/pillars.css). Each wipe is
+   linked to the scroll position, linear, and finishes when the next pillar's title reaches the top third of the
+   viewport; it starts 57% of the viewport height earlier. With reduced motion the layers swap without a wipe.
+   Below 768px the image column is hidden and nothing runs. */
 (function () {
   'use strict';
-  var stack = document.querySelector('.pg-wr__stack');
-  if (!stack || !window.matchMedia) return;
-  var rows = Array.prototype.slice.call(stack.querySelectorAll('.pg-wr__row'));
-  if (!rows.length) return;
-  var mq = window.matchMedia('(min-width:1024px) and (prefers-reduced-motion:no-preference)');
-  var starts = [], ends = [], on = false, ticking = false;
+  var frame = document.querySelector('.pg-wp__frame');
+  var titles = Array.prototype.slice.call(document.querySelectorAll('.pg-wp__title'));
+  if (!frame || titles.length < 2 || !window.matchMedia) return;
+  var desktop = window.matchMedia('(min-width:768px)');
+  var reduced = window.matchMedia('(prefers-reduced-motion:reduce)');
+  var END = 0.33, START = 0.9, ticking = false, on = false;
 
-  function measure() {
-    var y = window.pageYOffset;
-    var top = stack.getBoundingClientRect().top + y;
-    var acc = top;
-    starts = rows.map(function (r) {
-      var s = acc - (parseFloat(getComputedStyle(r).top) || 0);
-      acc += r.offsetHeight;
-      return s;
-    });
-    var last = rows[rows.length - 1];
-    var stackEnd = top + stack.offsetHeight - (parseFloat(getComputedStyle(last).top) || 0) - last.offsetHeight;
-    ends = starts.map(function (s, i) { return i < starts.length - 1 ? starts[i + 1] : stackEnd; });
-  }
   function paint() {
     ticking = false;
-    var y = window.pageYOffset;
-    rows.forEach(function (r, i) {
-      var span = ends[i] - starts[i];
-      var p = span > 0 ? (y - starts[i]) / span : (y >= starts[i] ? 1 : 0);
-      r.style.setProperty('--p', Math.min(1, Math.max(0, p)).toFixed(4));
-    });
-  }
-  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }
-  function onResize() { if (on) { measure(); onScroll(); } }
-  function update() {
-    if (mq.matches && !on) {
-      on = true;
-      measure(); paint();
-      window.addEventListener('scroll', onScroll, { passive: true });
-    } else if (!mq.matches && on) {
-      on = false;
-      window.removeEventListener('scroll', onScroll);
-      rows.forEach(function (r) { r.style.removeProperty('--p'); });
+    var vh = window.innerHeight;
+    for (var i = 1; i < titles.length; i++) {
+      var y = titles[i].getBoundingClientRect().top / vh;
+      var p = reduced.matches ? (y <= END ? 1 : 0) : (START - y) / (START - END);
+      frame.style.setProperty('--w' + (i + 1), Math.min(1, Math.max(0, p)).toFixed(4));
     }
   }
-  window.addEventListener('resize', onResize);
-  window.addEventListener('load', onResize);
-  if (mq.addEventListener) mq.addEventListener('change', update); else if (mq.addListener) mq.addListener(update);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize);
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }
+  function update() {
+    if (desktop.matches && !on) {
+      on = true;
+      paint();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+    } else if (!desktop.matches && on) {
+      on = false;
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    }
+  }
+  function listen(mq) { if (mq.addEventListener) mq.addEventListener('change', update); else if (mq.addListener) mq.addListener(update); }
+  function repaint() { if (on) paint(); }
+  listen(desktop);
+  if (reduced.addEventListener) reduced.addEventListener('change', repaint); else if (reduced.addListener) reduced.addListener(repaint);
   update();
 })();

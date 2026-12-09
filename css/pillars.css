@@ -1,38 +1,37 @@
-/* Pillars: numbered rows with sticky stacking, on the What We Do page and on Home. js/pillars.js drives the progress segment. */
-/* ---- What We Do: intro statement and numbered pillar rows ---- */
-.pg-wr{position:relative;background:var(--surface);color:var(--text-primary);padding-top:var(--grid-margin-desktop)}
-.pg-wr__intro{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-8);padding:0 var(--grid-margin-desktop) calc(80 * var(--px-d) + 40 * var(--px-m))}
-.chg-root .pg-wr__intro .label{order:2;flex:none;margin:0 0 .35em}
-.chg-root .pg-wr__stmt{order:1;max-width:56%;margin:0;font-size:calc(40 * var(--px-d) + 26 * var(--px-m));font-weight:400;line-height:1.1;letter-spacing:-0.025em;text-indent:12%}
-.chg-root .pg-wr__stmt .chg-soft{color:inherit}
-.pg-wr__stack{position:relative}
-.pg-wr__row{--p:0;position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);align-items:start;box-sizing:border-box;min-height:calc(560 * var(--px));padding:var(--space-8) var(--grid-margin-desktop) var(--space-20);background:var(--surface)}
-.pg-wr__rule{position:absolute;top:0;left:var(--grid-margin-desktop);right:var(--grid-margin-desktop);height:1px;background:var(--gray-300)}
-.pg-wr__rule i{position:absolute;left:0;top:-.5px;height:2px;width:calc(var(--p) * 100%);background:var(--gray-950)}
-.pg-wr__row:first-child .pg-wr__rule i{display:none}
-.pg-wr__num{grid-column:1 / span 3;margin:0;font-size:calc(216 * var(--px-d) + 120 * var(--px-m));line-height:.72;letter-spacing:-0.05em;font-weight:400;color:var(--gray-200)}
-.pg-wr__main{grid-column:4 / span 5;display:flex;flex-direction:column;gap:var(--space-20)}
-.chg-root .pg-wr__title{margin:0;font-size:calc(56 * var(--px-d) + 32 * var(--px-m));line-height:1.05;letter-spacing:-0.035em;transition:transform var(--duration-base) var(--ease-out-expo)}
-.pg-wr__row:hover .pg-wr__title{transform:translateX(var(--space-3))}
-.pg-wr__list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-1);font-size:max(15px, calc(22 * var(--px-d) + 18 * var(--px-m)));font-weight:300;line-height:1.25;letter-spacing:-0.02em;color:var(--gray-500)}
-.chg-root .pg-wr__desc{grid-column:9 / span 4;margin:var(--space-2) 0 0;max-width:calc(450 * var(--px))}
-/* sticky stacking: each row pins 104 design px below the one before it; the spacer keeps the last row pinned
-   while its progress fills; js/what-we-do.js drives --p */
-@media (min-width:1024px) and (prefers-reduced-motion:no-preference){
-  .pg-wr__row{position:sticky;top:calc(var(--i) * 104 * var(--px))}
-  .pg-wr__stack::after{content:"";display:block;height:calc(456 * var(--px))}
-}
-@media (max-width:1023px){.pg-wr__row{min-height:0}}
-@media (max-width:767px){
-  .pg-wr__intro{flex-direction:column;align-items:flex-start;gap:var(--space-6)}
-  .chg-root .pg-wr__intro .label{order:0;margin:0}
-  .chg-root .pg-wr__stmt{max-width:none}
-  .pg-wr__row{grid-template-columns:minmax(0,1fr);min-height:0;padding:var(--space-6) 20px var(--space-10)}
-  .pg-wr__num{grid-column:1;grid-row:1;line-height:.8}
-  .pg-wr__main{display:contents}
-  .chg-root .pg-wr__title{grid-column:1;grid-row:2;margin-top:var(--space-4);line-height:1.1}
-  .chg-root .pg-wr__desc{grid-column:1;grid-row:3;margin-top:var(--space-4);max-width:none}
-  .pg-wr__list{grid-column:1;grid-row:4;margin-top:var(--space-6)}
-}
-@media (prefers-reduced-motion:reduce){.pg-wr__title{transition:none}}
+/* Pillars (What We Do page): two columns. Right (columns 7 to 12): the three pillars stacked, each a hairline rule,
+   number, title, description and capability list as hairline rows, at least 680px tall. Left (columns 1 to 5): one
+   640px image, sticky 40px from the top, made of three stacked layers; js/pillars.js sets --w2 and --w3 (0 to 1)
+   so the next layer wipes up over the current one from its bottom edge as the reader moves to the next pillar.
+   Mobile: no sticky column; each pillar carries its own 260px image under its list.
+   Sizes: calc(N * var(--px)), N being the board value. */
+.pg-wp__grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);align-items:start}
 
+/* pillars (right) */
+.pg-wp__list{grid-column:7 / -1;grid-row:1}
+.pg-wp__item{display:flex;flex-direction:column;gap:calc(24 * var(--px));box-sizing:border-box;min-height:calc(680 * var(--px));padding:calc(24 * var(--px)) 0 calc(48 * var(--px));border-top:1px solid var(--border)}
+.pg-wp__item:last-child{min-height:0}
+.pg-wp__num{font-size:max(13px,calc(14 * var(--px)));line-height:1;color:var(--gray-500);font-variant-numeric:tabular-nums}
+.chg-root .pg-wp__title{margin:0;font-size:clamp(32px,3.6vw,52px);font-weight:400;line-height:1.05;letter-spacing:-0.03em}
+.chg-root .pg-wp__desc{margin:0;max-width:calc(460 * var(--px));font-size:max(16px,calc(18 * var(--px)));font-weight:300;line-height:1.5;color:var(--gray-600)}
+.pg-wp__tags{list-style:none;margin:calc(16 * var(--px)) 0 0;padding:0;max-width:calc(460 * var(--px));border-top:1px solid var(--border)}
+.pg-wp__tags li{padding:calc(14 * var(--px)) 0;border-bottom:1px solid var(--border);font-size:max(14px,calc(16 * var(--px)));line-height:1.4}
+
+/* sticky image (left): three layers in one frame */
+.pg-wp__media{grid-column:1 / span 5;grid-row:1;position:sticky;top:calc(40 * var(--px));align-self:start}
+.pg-wp__frame{position:relative;height:calc(640 * var(--px));overflow:hidden;background:var(--gray-950)}
+.pg-wp__layer{position:absolute;inset:0}
+.pg-wp__layer--2{clip-path:inset(calc((1 - var(--w2,0)) * 100%) 0 0 0)}
+.pg-wp__layer--3{clip-path:inset(calc((1 - var(--w3,0)) * 100%) 0 0 0)}
+.pg-wp__layer img,.pg-wp__m img{display:block;width:100%;height:100%;object-fit:cover}
+/* the stepped arch narrows to a point at the bottom: keep it in the crop */
+.pg-wp__layer--1 img,.pg-wp__item:first-child .pg-wp__m img{object-position:center 100%}
+
+/* per-pillar image: mobile only */
+.pg-wp__m{display:none;height:calc(260 * var(--px));overflow:hidden;background:var(--gray-950)}
+
+@media (max-width:767px){
+  .pg-wp__media{display:none}
+  .pg-wp__list{grid-column:1 / -1}
+  .pg-wp__item{min-height:0;padding-bottom:var(--space-10)}
+  .pg-wp__m{display:block}
+}

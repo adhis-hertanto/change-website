@@ -27,7 +27,16 @@
    Left and right equal the side margin; top and bottom are double (128px desktop, 40px mobile).
    The same top and bottom padding is applied to the section classes the pages already use. */
 .chg-root .pg-pad{padding:var(--sp2) var(--sp)}
-.chg-root :is(.pg-section,.pg-wr,.xg,.pg-insh,.pg-cx){padding-top:var(--sp2);padding-bottom:var(--sp2)}
+.chg-root :is(.pg-section,.xg,.pg-insh,.pg-cx){padding-top:var(--sp2);padding-bottom:var(--sp2)}
+
+/* ---------- Intro band: .pg-who ----------
+   Dark (gray-950) statement band directly under the hero image, no eyebrow, second half dimmed. Used as
+   <section class="pg-who pg-pad" data-theme="dark"><h2 class="pg-who__st" data-statement>... <span class="chg-soft">...</span></h2></section>
+   (Home Who We Are, What We Do). */
+.pg-who{position:relative;z-index:2;background:var(--gray-950);color:#fff}
+.chg-root .pg-who__st{margin:0;text-wrap:balance;max-width:none;font-size:clamp(40px,4.6vw,68px);font-weight:400;line-height:1.02;letter-spacing:-0.035em;color:#fff}
+.chg-root .pg-who__st .chg-soft{color:rgba(255,255,255,.3)}
+@media (max-width:767px){.chg-root .pg-who__st{font-size:30px;line-height:1.1}}
 
 /* ---------- Nav (every page): wordmark left, links centred in a light grey pill, black Get in touch button right ----------
    Static at the top of the header, not fixed. A 36px bar (34px mobile) with 12px above and below.

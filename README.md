@@ -15,7 +15,7 @@ then open http://localhost:8000.
 | File | Page | Source board |
 | --- | --- | --- |
 | `index.html` | Home | Home (light header) |
-| `what-we-do.html` | What We Do | What We Do / Dark hero, plus Rows, stacked |
+| `what-we-do.html` | What We Do | What We Do (1440 and 390) |
 | `clients.html` | Our Clients | Clients / Dark hero, plus Filter active and Filter sheet open |
 | `experiences.html` | Experiences, with the experience detail drawer | Experiences / Dark header, plus Detail drawer |
 
@@ -26,15 +26,17 @@ The contact drawer (Contact / Drawer open) is on every page and opens from Get i
 ```
 css/change.css            Design system: tokens, type roles, components
 css/<page>.css            Page styles
-css/home.css              Home: Who We Are, What We Do cards, Clients, Experiences pile
+css/home.css              Home: What We Do cards, Clients, Experiences pile
+css/what-we-do.css        What We Do page frame (pillars section)
+css/pillars.css           What We Do pillars: list, sticky three-layer image, mobile images
 css/insights.css          Insights text-card carousel section (Home and What We Do)
 css/contact-drawer.css    Contact drawer content and form
 css/site.css              Live-site layer: load reveal, page transition
-css/shared.css            Eyebrow chip, type weights, nav, light hero header, section padding, line transition, footer, drawers (loaded last)
+css/shared.css            Eyebrow chip, type weights, intro band, nav, light hero header, section padding, line transition, footer, drawers (loaded last)
 js/site.js                Shared: mobile nav menu, hero headline line reveal, line transition, drawers (open, close, focus trap), contact form, statement reveal, page transition
 js/home.js                Home: pillar card stacking tint, sector list + lens cursor, Experiences logo-circle physics
 js/insights.js            Insights carousel (Previous / Next, counter, drag, arrow keys)
-js/what-we-do.js          Pillar rows: sticky stacking progress
+js/pillars.js             What We Do: scroll-linked wipe between the three pillar images
 js/clients.js             Sector tab filter, mobile Filters bottom sheet
 js/experiences.js         Filter bar, pagination, experience detail drawer
 assets/                   Brand marks, client logos, images (hero crops, greyscale pillar tiles, fluted corners)
@@ -45,13 +47,20 @@ Each page is one responsive document; the 1440 and 390 boards are the same marku
 ## Shared components (css/shared.css, js/site.js)
 
 - **Nav** `.pg-nav`: static at the top of the hero header. Wordmark `.pg-nav__wordmark`, links in the light grey pill `.pg-nav__group` (`.pg-nav__inline`), black `.pg-nav__cta` (opens the contact drawer). 36px bar (34px mobile) with 12px above and below. Mobile: the pill holds only the hamburger `.pg-nav__burger`, which opens `.pg-nav__panel`.
+- **Intro band** `.pg-who`: `<section class="pg-who pg-pad" data-theme="dark"><h2 class="pg-who__st" data-statement>... <span class="chg-soft">...</span></h2></section>`. Dark (gray-950) statement under the hero image, clamp(40px, 4.6vw, 68px) (30px on mobile), second half dimmed, no eyebrow. Home Who We Are and What We Do.
 - **Light hero header** `<header class="pg-hs" data-theme="light">`: nav, `.pg-hs__hero` (`.pg-hs__title` heading left, `.pg-hs__right` with `.pg-hs__lead` right, 400px), then `.pg-hs__img` (640px, 380px mobile) with the page's own crop (`assets/img/hero-<page>.jpg`). The heading reveals line by line on load (JS wraps the words; reduced motion shows it at once). The header sits before `<main id="main">`.
 - **Eyebrow chip** `.label`: outlined, fully rounded, 14px Regular, sentence case; works on light and dark.
-- **Section padding** `.pg-pad` (and the existing `.pg-section`, `.pg-wr`, `.xg`, `.pg-insh`, `.pg-cx`): top and bottom double the side margin (128px desktop, 40px mobile). `--sp` and `--sp2` hold the two values.
+- **Section padding** `.pg-pad` (and the existing `.pg-section`, `.xg`, `.pg-insh`, `.pg-cx`): top and bottom double the side margin (128px desktop, 40px mobile). `--sp` and `--sp2` hold the two values.
 - **Line transition** `.pg-ln`: `<div class="pg-ln" aria-hidden="true" data-ln><i></i><i></i><i></i><i></i><i></i></div>` at the top of the section that follows a dark band (dark strips thin out into white, about 100px). `.pg-ln--rev` flips it (white above, dark below; used at the top of the footer), `.pg-ln--sm` makes it about 90px. The strips close up when it scrolls into view; reduced motion shows it static. `--ln-c` and `--ln-g` set the strip and ground colours.
 - **Learn More link** `.pg-link`: underlined `↳ Learn More` at the end of a section statement (Home).
 - **Insights carousel** `.pg-insh` (css/insights.css, js/insights.js): chip, headline and counter with 48px Previous / Next in `.pg-insh__top`, then `.pg-insh__viewport` > `.pg-insh__track` of `a.pg-insh__card` (meta, title, `ul.pg-insh__tags`) in a full bleed ruled strip, 2 cards and a peek (46%) on desktop, 84% on mobile. Counter spans: `data-insh-now`, `data-insh-total`.
 - **Footer** `.pg-contact`: opens with a `.pg-ln--rev.pg-ln--sm` strip, then Navigation, Addresses and Email, the base row and the faded wordmark.
+
+## What We Do page
+
+Order: light header, intro band (`.pg-who`), Pillars (line transition, then the list), Insights, footer.
+
+- **Pillars** `.pg-wp` (css/pillars.css, js/pillars.js): the three pillars are stacked in columns 7 to 12 (hairline rule, number, title, description, capability rows; at least 680px tall each). Columns 1 to 5 hold one 640px image, sticky 40px from the top, made of three layers (`assets/img/pillar-*.png`). js/pillars.js sets `--w2` and `--w3` (0 to 1) on `.pg-wp__frame` from the scroll position; each next layer wipes up over the current one (`clip-path: inset()` from the bottom edge, linear), starting when the next pillar's title is at 90% of the viewport height and finishing when it reaches the top third. Reduced motion: the layers swap (0 or 1) as the title crosses the top third. Below 768px the sticky column is hidden and each pillar shows its own 260px image (`.pg-wp__m`) under its list.
 
 ## Home page
 
@@ -75,7 +84,7 @@ The site scales with the viewport instead of stepping through breakpoints.
 
 - Every size, gap and type size is written as `calc(N * var(--px))`, where `N` is the pixel value on the design board. `--px` (defined at the top of `css/change.css`) is exactly 1px when the viewport matches the board and grows or shrinks with the viewport everywhere else.
 - Side margins do not scale. They stay at the board values (64px on desktop, 20px on mobile, plus the few sections with their own margin), and `--px` is measured from the content width between them.
-- The main layout switch is at 768px: from 768px up the 1440 desktop board is used, below it the 390 mobile board. A tablet step at 1023px is used where the design asks for it: the Experiences grid drops to 2 columns, and the What We Do rows only pin and stack from 1024px up.
+- The main layout switch is at 768px: from 768px up the 1440 desktop board is used, below it the 390 mobile board. A tablet step at 1023px is used where the design asks for it: the Experiences grid drops to 2 columns.
 - There is no upper limit: the desktop board keeps scaling on wide monitors. Only a very wide, short window (an ultrawide) is held back slightly so one screen of content still fits its height.
 - Small type has a readable floor, written as `max(floor, calc(N * var(--px)))`, so body copy and labels do not shrink below roughly 14px and 12px. Form fields stay at 16px or larger.
 - A value that differs between the two boards is written once as `calc(D * var(--px-d) + M * var(--px-m))`: `D` on desktop, `M` on mobile.
