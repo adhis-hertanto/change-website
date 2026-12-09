@@ -109,23 +109,29 @@
 .pg-hs__title.is-split.is-in .w > span{transform:none;transition:transform var(--duration-slow) var(--ease-out-expo);transition-delay:calc(var(--l,0) * var(--stagger-base))}
 
 /* ---------- Line transition: .pg-ln ----------
-   Five dark strips on a white ground, getting thinner while the white gaps get thicker, about 100px tall
-   (.pg-ln--sm about 90px). Place it first inside the section that follows a dark band (strips thin out
+   Five dark strips on a white ground, getting thinner while the white gaps get thicker (board values: strips
+   18, 14, 10, 7, 4 and gaps 2, 4, 7, 11, 16, 93px in all; 80% of that on mobile). Place it first inside the section that follows a dark band (strips thin out
    into white below), or add .pg-ln--rev for white above and dark below (the top of the footer).
      <div class="pg-ln" aria-hidden="true" data-ln><i></i><i></i><i></i><i></i><i></i></div>
-     <div class="pg-ln pg-ln--rev pg-ln--sm" aria-hidden="true" data-ln><i></i><i></i><i></i><i></i><i></i></div>
+     <div class="pg-ln pg-ln--rev" aria-hidden="true" data-ln><i></i><i></i><i></i><i></i><i></i></div>
    The strips close up when it scrolls into view (js/site.js adds .is-in): they slide in from the white side,
    staggered from the dark edge. Reduced motion or no script: static. Colours: --ln-c (strips), --ln-g (ground). */
-.pg-ln{--ln-u:calc((1 * var(--px-d) + .8 * var(--px-m)) * var(--ln-k,1));position:relative;z-index:1;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;background:var(--ln-g,#fff)}
-.pg-ln--sm{--ln-k:.9}
+.pg-ln{--ln-u:calc((1 * var(--px-d) + .8 * var(--px-m)));position:relative;z-index:1;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;background:var(--ln-g,#fff)}
 .pg-ln--rev{flex-direction:column-reverse}
 .pg-ln > i{display:block;flex:none;height:calc(var(--h) * var(--ln-u));margin-bottom:calc(var(--gap) * var(--ln-u));background:var(--ln-c,var(--gray-950))}
 .pg-ln--rev > i{margin-bottom:0;margin-top:calc(var(--gap) * var(--ln-u))}
-.pg-ln > i:nth-child(1){--h:20;--gap:3;--d:0}
-.pg-ln > i:nth-child(2){--h:15;--gap:5;--d:1}
-.pg-ln > i:nth-child(3){--h:11;--gap:8;--d:2}
-.pg-ln > i:nth-child(4){--h:7;--gap:12;--d:3}
-.pg-ln > i:nth-child(5){--h:4;--gap:15;--d:4}
+/* normal: dark strips 18, 14, 10, 7, 4 with white gaps 2, 4, 7, 11, 16 below them (the board's values) */
+.pg-ln > i:nth-child(1){--h:18;--gap:2;--d:0}
+.pg-ln > i:nth-child(2){--h:14;--gap:4;--d:1}
+.pg-ln > i:nth-child(3){--h:10;--gap:7;--d:2}
+.pg-ln > i:nth-child(4){--h:7;--gap:11;--d:3}
+.pg-ln > i:nth-child(5){--h:4;--gap:16;--d:4}
+/* rev (the board's colour swap): from the bottom, dark strips 16, 11, 7, 4, 2 with white gaps 4, 7, 10, 14, 18 above them */
+.pg-ln--rev > i:nth-child(1){--h:16;--gap:4}
+.pg-ln--rev > i:nth-child(2){--h:11;--gap:7}
+.pg-ln--rev > i:nth-child(3){--h:7;--gap:10}
+.pg-ln--rev > i:nth-child(4){--h:4;--gap:14}
+.pg-ln--rev > i:nth-child(5){--h:2;--gap:18}
 @media (prefers-reduced-motion:no-preference){
   .js .pg-ln > i{transition:transform var(--duration-slow) var(--ease-out-expo);transition-delay:calc(var(--d) * var(--stagger-base))}
   .js .pg-ln[data-ln]:not(.is-in) > i{transform:translateY(calc(var(--d) * 30 * var(--ln-u)))}
