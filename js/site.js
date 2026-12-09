@@ -92,6 +92,63 @@
     update();
   })();
 
+  /* ---------- Intro band fill: .pg-who__st (css/shared.css) ----------
+     The statement is split into its rendered lines; each line is grey and fills with white from left to right, one line after
+     another, scrubbed to scroll: from the heading top entering low in the viewport to the heading sitting centred in the
+     full-height band. Lines are re-measured on resize. Reduced motion or no JS: the text is plain white. */
+  (function introFill() {
+    var els = $$('.pg-who__st');
+    if (!els.length || rm) return;
+    var esc = function (t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    var items = els.map(function (el) {
+      el.removeAttribute('data-statement');
+      el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+      return { el: el, words: el.textContent.trim().split(/\s+/), lines: [], w: -1, last: -1 };
+    });
+    var split = function (it) {
+      var el = it.el, w = el.clientWidth;
+      if (w === it.w) return;
+      it.w = w;
+      el.innerHTML = it.words.map(function (t) { return '<span class="w">' + esc(t) + '</span>'; }).join(' ');
+      var rows = [], lastTop = null;
+      $$('.w', el).forEach(function (n) {
+        var t = n.offsetTop;
+        if (lastTop === null || Math.abs(t - lastTop) > 2) { rows.push([]); lastTop = t; }
+        rows[rows.length - 1].push(n.textContent);
+      });
+      el.innerHTML = rows.map(function (r) { return '<span class="pg-who__ln" aria-hidden="true">' + esc(r.join(' ')) + '</span>'; }).join(' ');
+      it.lines = $$('.pg-who__ln', el);
+      it.last = -1;
+      el.classList.add('is-fill');
+    };
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      var vh = window.innerHeight;
+      items.forEach(function (it) {
+        split(it);
+        var r = it.el.getBoundingClientRect();
+        var start = vh * 0.9, end = Math.max(vh * 0.15, (vh - r.height) / 2);
+        var p = Math.min(1, Math.max(0, (start - r.top) / Math.max(1, start - end)));
+        p = Math.round(p * 1000) / 1000;
+        if (p === it.last) return;
+        it.last = p;
+        var n = it.lines.length;
+        it.lines.forEach(function (ln, i) {
+          var f = Math.min(1, Math.max(0, p * n - i));
+          ln.style.setProperty('--f', (f * 100).toFixed(1) + '%');
+        });
+      });
+    };
+    var request = function () { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } };
+    var remeasure = function () { items.forEach(function (it) { it.w = -1; }); request(); };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', remeasure);
+    window.addEventListener('load', remeasure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+    update();
+  })();
+
   /* ---------- Drawers ----------
      <aside class="dw" data-drawer id="..."> opens from any [data-drawer-open="<id>"] and from #<id> in the URL.
      Esc, the close button or a click on the blurred scrim closes it. Focus moves to the close button and is

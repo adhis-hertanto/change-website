@@ -30,12 +30,18 @@
 .chg-root :is(.pg-section,.xg,.pg-insh,.pg-cx){padding-top:var(--sp2);padding-bottom:var(--sp2)}
 
 /* ---------- Intro band: .pg-who ----------
-   Dark (gray-950) statement band directly under the hero image, no eyebrow, second half dimmed. Used as
+   Dark (gray-950) statement band directly under the hero image, no eyebrow, at least one viewport tall with the statement centred.
+   On scroll the statement fills from grey to white line by line (js/site.js). Used as
    <section class="pg-who pg-pad" data-theme="dark"><h2 class="pg-who__st" data-statement>... <span class="chg-soft">...</span></h2></section>
    (Home Who We Are, What We Do). */
 .pg-who{position:relative;z-index:2;background:var(--gray-950);color:#fff}
 .chg-root .pg-who__st{margin:0;text-wrap:balance;max-width:none;font-size:calc(66.24 * var(--px-d) + 30 * var(--px-m));font-weight:400;line-height:1.02;letter-spacing:-0.035em;color:#fff}
-.chg-root .pg-who__st .chg-soft{color:rgba(255,255,255,.3)}
+.chg-root .pg-who{min-height:100svh;display:flex;align-items:center}
+.chg-root .pg-who__st{width:100%}
+.chg-root .pg-who__st .chg-soft{color:inherit}
+/* scroll fill (js/site.js): each rendered line is grey and fills white from left to right, --f 0% to 100% */
+.chg-root .pg-who__st.is-fill .pg-who__ln{color:transparent;-webkit-background-clip:text;background-clip:text;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background-image:linear-gradient(90deg,#fff var(--f,0%),rgba(255,255,255,.3) var(--f,0%))}
 @media (max-width:767px){.chg-root .pg-who__st{line-height:1.1}}
 
 /* ---------- Nav (every page): wordmark left, links centred in a light grey pill, black Get in touch button right ----------
