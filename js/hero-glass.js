@@ -18,7 +18,7 @@
      data-glass-tilt    rib tilt in degrees from vertical, positive leans like "/" (default 40)
      data-glass-frame   which of the five renders the loop starts on, 1..5 (default 1)
      data-glass-lens    how much of the rib width each lens folds away, 0..1 (default 0.62)
-     data-glass-loop    loop length in seconds (default 40)
+     data-glass-loop    loop length in seconds (default 30)
 */
 (function () {
   'use strict';
@@ -27,8 +27,8 @@
   var RIBS = 12;           // ribs across the 2880 wide design frame
   var REFRACTION = 0.9;
   var LENS = 0.62;         // refraction 90% x this: the share of the rib width folded away by each lens (1 = each rib shows a single line of the logo)
-  var BLUR = 70;           // design px of softness added in the shader, on top of PRE_BLUR
-  var PRE_BLUR = 0.05;     // blur baked into each render at load, as a share of its width: the logo reads as a soft mesh gradient
+  var BLUR = 28;           // design px of softness added in the shader, on top of PRE_BLUR
+  var PRE_BLUR = 0.018;     // blur baked into each render at load, as a share of its width: the logo reads soft, like a mesh gradient, but its shape still shows
   var DPR_CAP = 1.5;
   var FPS = 30;
   var REF_W = 2880, REF_H = 1280;   // the still's size: crops are authored against this frame
@@ -83,7 +83,7 @@
     '  float t=a-i-.5;',                              // -0.5 .. 0.5 across the rib
     '  vec2 qs=q-uTilt*(t*uRibW*uRefr);',             // each rib is a lens: it only shows the slice of the logo around its centre line
     '  float v=logo(qs);',
-    '  float g=smoothstep(0.,.8,v*2.2);\n  float L=.085+.012*(-t)+.95*g;',      // near-black field, glass faces light, edges white
+    '  float g=smoothstep(0.,.9,v*1.5);\n  float L=.085+.012*(-t)+.95*g;',      // near-black field, glass faces light, edges white
     '  L*=1.-(.12+.5*g)*smoothstep(-.05,.5,t);',                                  // soft darker fall-off towards one rib edge
     '  float hl=smoothstep(.42,.49,-t)*(1.-smoothstep(.495,.5,-t));',
     '  L+=hl*(.012+.4*g*L);',                                               // thin bright highlight on the other edge
@@ -145,7 +145,7 @@
     this.tilt = num(box, 'tilt', 40) * Math.PI / 180;
     this.frame0 = Math.max(0, Math.min(4, Math.round(num(box, 'frame', 1)) - 1));
     this.lens = Math.min(1, Math.max(0, num(box, 'lens', LENS)));
-    this.loop = Math.max(5, num(box, 'loop', 40));
+    this.loop = Math.max(5, num(box, 'loop', 30));
     this.visible = false;
     this.t = 0;
     this.last = 0;
@@ -310,7 +310,7 @@
     if (!this.init()) return;
     this.tickBound = this.tick.bind(this);
     var small = this.box.clientWidth < 768;
-    loadImages(small ? 512 : 800).then(function (srcs) {
+    loadImages(small ? 768 : 1200).then(function (srcs) {
       if (self.dead) return;
       try {
         self.upload(srcs);
