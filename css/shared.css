@@ -97,6 +97,10 @@
 .chg-root .pg-hs__lead{margin:0;max-width:none;font-size:max(14px,calc(17 * var(--px)));line-height:1.5;color:var(--gray-700)}
 .pg-hs__img{position:relative;overflow:hidden;width:100%;height:calc(640 * var(--px-d) + 380 * var(--px-m));background:var(--gray-950)}
 .chg-root .pg-hs__img img{display:block;width:100%;max-width:none;height:100%;object-fit:cover}
+/* js/hero-glass.js: the fluted-glass WebGL canvas fades in over the still once its first frame is drawn */
+.pg-hs__gl{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity 1.2s var(--ease-out-expo, ease)}
+.pg-hs__img[data-glass=on] .pg-hs__gl{opacity:1}
+@media (prefers-reduced-motion:reduce){.pg-hs__gl{display:none}}
 @media (max-width:767px){
   .chg-root .pg-hs__hero{flex-direction:column;align-items:flex-start;gap:var(--space-6);padding:var(--space-12) var(--grid-margin-desktop) var(--space-10)}
   .pg-hs__right{width:100%}
