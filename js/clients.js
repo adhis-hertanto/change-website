@@ -1,10 +1,10 @@
-/* Change website: Clients page. Sector filter for the client logo grid.
-   Desktop: "All clients" plus sector pills (multi-select toggle buttons) filter the grid live. All clients is on
-   while no sector is; picking a sector turns it off; Clear (or deselecting every sector) returns to it.
+/* Change website: Clients page. Sector and location filters for the client logo grid.
+   Desktop: two rows of multi-select pills filter the grid live: sectors ("All clients" is on while no sector is) and
+   locations ("All locations" likewise). Clear empties both.
+   Within a row a tile matches any selected pill; across the rows it must match both.
    Mobile (below 768px): a sticky Filters button opens a modal bottom sheet of sector checkboxes;
    the selection applies on "Show N clients".
-   Each tile carries data-sector (space-separated sector slugs). An empty selection shows every client;
-   with a selection, a tile shows when any of its sectors is selected. Short last rows are padded with
+   Each tile carries data-sector (space-separated sector slugs) and data-country (one slug). Short last rows are padded with
    white filler cells. ?sector=<slug> (from the Home sector list) preselects a sector; the seven
    property-* slugs map to the single Property tab. */
 (function () {
@@ -16,22 +16,24 @@
   var mqMobile = window.matchMedia('(max-width: 767px)');
   var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var countEl = $('[data-cx-count]'), statusEl = $('[data-cx-status]');
-  var allBtn = $('[data-cx-all]');
-  var pills = $$('.pg-cx__pill[data-sector]'), clearBtn = $('[data-cx-clear]');
+  var allBtn = $('[data-cx-all]'), allLoc = $('[data-cx-all-loc]');
+  var pills = $$('.pg-cx__pill[data-sector]'), locPills = $$('.pg-cx__pill[data-country]'), clearBtn = $('[data-cx-clear]');
   var items = $$('li', grid).map(function (li) {
     var t = $('.pg-cx__tile', li);
     var sectors = (t.getAttribute('data-sector') || '').split(/\s+/).filter(Boolean).map(norm);
-    return { li: li, sectors: sectors };
+    return { li: li, sectors: sectors, country: t.getAttribute('data-country') || '' };
   });
-  var selected = [];
+  var selected = [], places = [];
 
   function norm(slug) { slug = String(slug || '').toLowerCase().trim(); return slug.indexOf('property-') === 0 ? 'property' : slug; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function matches(item, sel) {
-    if (!sel.length) return true;
-    return item.sectors.some(function (s) { return sel.indexOf(s) !== -1; });
+  function matches(item, sel, loc) {
+    loc = loc || places;
+    var okS = !sel.length || item.sectors.some(function (s) { return sel.indexOf(s) !== -1; });
+    var okC = !loc.length || loc.indexOf(item.country) !== -1;
+    return okS && okC;
   }
-  function countFor(sel) { return items.filter(function (it) { return matches(it, sel); }).length; }
+  function countFor(sel, loc) { return items.filter(function (it) { return matches(it, sel, loc); }).length; }
 
   function render() {
     var n = 0;
@@ -48,8 +50,11 @@
     countEl.textContent = (n ? '01' : '00') + ' – ' + pad(n);
     if (statusEl) statusEl.textContent = n + (n === 1 ? ' client' : ' clients');
     pills.forEach(function (p) { p.setAttribute('aria-pressed', selected.indexOf(p.getAttribute('data-sector')) !== -1 ? 'true' : 'false'); });
+    locPills.forEach(function (p) { p.setAttribute('aria-pressed', places.indexOf(p.getAttribute('data-country')) !== -1 ? 'true' : 'false'); });
     if (allBtn) allBtn.setAttribute('aria-pressed', selected.length ? 'false' : 'true');
-    if (clearBtn) { clearBtn.classList.toggle('is-on', selected.length > 0); clearBtn.disabled = !selected.length; }
+    if (allLoc) allLoc.setAttribute('aria-pressed', places.length ? 'false' : 'true');
+    var any = selected.length + places.length > 0;
+    if (clearBtn) { clearBtn.classList.toggle('is-on', any); clearBtn.disabled = !any; }
   }
 
   /* ---- desktop pills ---- */
@@ -60,8 +65,16 @@
       render();
     });
   });
+  locPills.forEach(function (p) {
+    p.addEventListener('click', function () {
+      var c = p.getAttribute('data-country'), i = places.indexOf(c);
+      if (i === -1) places.push(c); else places.splice(i, 1);
+      render();
+    });
+  });
   if (allBtn) allBtn.addEventListener('click', function () { selected = []; render(); });
-  if (clearBtn) clearBtn.addEventListener('click', function () { selected = []; render(); if (allBtn) allBtn.focus({ preventScroll: true }); });
+  if (allLoc) allLoc.addEventListener('click', function () { places = []; render(); });
+  if (clearBtn) clearBtn.addEventListener('click', function () { selected = []; places = []; render(); if (allBtn) allBtn.focus({ preventScroll: true }); });
 
   /* ---- deep link from Home: clients.html?sector=energy ---- */
   try {
@@ -90,10 +103,10 @@
   var behind = function () { return $$('main, .skip'); };
   var isOpen = false, hideTimer = null;
 
-  function draft() { return boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); }
+  function draft(group) { return boxes.filter(function (b) { return b.checked && b.getAttribute('data-group') === group; }).map(function (b) { return b.value; }); }
   function syncSheet() {
     boxes.forEach(function (b) { b.closest('.pg-cxs__row').classList.toggle('is-on', b.checked); });
-    var n = countFor(draft());
+    var n = countFor(draft('sector'), draft('country'));
     apply.textContent = 'Show ' + n + (n === 1 ? ' client' : ' clients');
   }
   function focusables() {
@@ -104,7 +117,7 @@
     if (isOpen) return;
     isOpen = true;
     window.clearTimeout(hideTimer);
-    boxes.forEach(function (b) { b.checked = selected.indexOf(b.value) !== -1; });
+    boxes.forEach(function (b) { b.checked = (b.getAttribute('data-group') === 'country' ? places : selected).indexOf(b.value) !== -1; });
     syncSheet();
     wrap.hidden = false;
     $('.pg-cxs__body', wrap).scrollTop = 0;
@@ -132,7 +145,7 @@
   $$('[data-cx-close]', wrap).forEach(function (el) { el.addEventListener('click', function () { closeSheet(); }); });
   boxes.forEach(function (b) { b.addEventListener('change', syncSheet); });
   $('[data-cx-sheet-clear]', wrap).addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); syncSheet(); });
-  apply.addEventListener('click', function () { selected = draft(); render(); closeSheet(); });
+  apply.addEventListener('click', function () { selected = draft('sector'); places = draft('country'); render(); closeSheet(); });
   document.addEventListener('keydown', function (e) {
     if (!isOpen) return;
     if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
