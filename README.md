@@ -87,6 +87,12 @@ The three greyscale stepped tiles (`assets/img/pillar-*.png`) loop forever. `js/
 - **Pause**: each canvas only animates while it is on screen (IntersectionObserver, 80px margin), nothing runs while the tab is hidden, and one rAF loop serves all canvases. With prefers-reduced-motion the canvases are hidden and the PNG is the still image (switching the setting live is handled).
 - **Editing the art**: the tables at the top of each draw function hold the numbers (`ARCH` step tops and lefts, `CULTURE_C` / `BRAND_C` grey ramps, `*_G` rectangle steps). If a tile PNG is replaced, re-measure them, or drop the canvas to keep a static image.
 
+## Site-wide motion (js/site.js, css/site.css)
+
+- **Splash**: on the first page of a visit (once per session, not after a page transition, not under reduced motion) a gray-950 screen shows a loading count, 0 to 100%, bottom left. The count follows the page load (images, fonts, the load event) but takes at least about 1.6s. At 100% the count fades, the tagline "Change begins with words." rises line by line, holds, and the screen wipes up; the hero heading reveal waits for it. The head script adds `.is-splash` (with a 10s safety timeout); the markup `.splash` sits right after `<body>` on every page.
+- **Appear on scroll**: content blocks below the hero (headings, paragraphs, labels, list items, figures, media, standalone links) get `[data-ap]` and rise and fade in once as they enter, staggered when several enter together; the attribute is removed afterwards. Parts with their own motion are left out: hero, intro band, sector list, logo pile, line transitions, sticky media, statements, footer, drawers. Reduced motion: no effect.
+- **Footer curtain reveal**: the footer's line transition now sits just before `.pg-contact`, as the bottom edge of the page above. While the footer comes into view, its content (`.pg-contact__card`) is held against the bottom of the viewport, so the page above slides away and uncovers it. Only when the footer fits the viewport; reduced motion: normal scrolling.
+
 ## Clients page
 
 Order: light header, intro band (`.pg-who`), Clients (`.pg-cx`: line transition, filter bar, grid), footer.

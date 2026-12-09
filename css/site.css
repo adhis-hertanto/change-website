@@ -27,3 +27,30 @@ img{max-width:100%}
   .is-arriving .curtain{transform:none}
   .is-arrived .curtain{transform:translateY(-100%);transition:transform var(--duration-slower) var(--ease-in-out)}
 }
+
+/* ---- Splash (first page of a visit): gray-950 screen, loading count bottom left, then the tagline rises, then the screen
+   wipes up. The head script adds .is-splash (not under reduced motion, not after a page transition, once per session);
+   js/site.js runs it and removes the class. ---- */
+.splash{display:none}
+.is-splash{overflow:hidden}
+.is-splash .splash{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;justify-content:space-between;padding:calc(40 * var(--px)) var(--grid-margin-desktop);background:var(--gray-950);color:#fff;font-family:var(--font-sans);transition:transform var(--duration-slower) var(--ease-in-out)}
+.splash.is-out{transform:translateY(-100%)}
+.chg-root .splash__tag,.splash__tag{margin:auto 0;font-size:calc(66.24 * var(--px-d) + 40 * var(--px-m));font-weight:400;line-height:1.05;letter-spacing:-0.035em;color:#fff}
+.splash__ln{display:block;overflow:hidden;padding-bottom:.08em}
+.splash__ln > span{display:block;transform:translateY(110%);transition:transform var(--duration-slower) var(--ease-out-expo)}
+.splash__ln + .splash__ln > span{transition-delay:120ms}
+.splash.is-tag .splash__ln > span{transform:none}
+.splash__num{margin:0;font-size:calc(160 * var(--px-d) + 88 * var(--px-m));font-weight:400;line-height:.8;letter-spacing:-0.05em;font-variant-numeric:tabular-nums;color:#fff;transition:opacity var(--duration-base) var(--ease-out-expo),transform var(--duration-base) var(--ease-out-expo)}
+.splash.is-tag .splash__num{opacity:0;transform:translateY(calc(-24 * var(--px)))}
+.is-splash .pg-hs__right{animation-play-state:paused}
+
+/* ---- Appear on scroll: js/site.js tags content blocks with [data-ap]; each rises and fades in once, a short stagger
+   between blocks entering together. The attribute is removed afterwards, so the element's own transitions return. ---- */
+@media (prefers-reduced-motion:no-preference){
+  .js [data-ap]{opacity:0;transform:translateY(calc(32 * var(--px)));transition:opacity 900ms var(--ease-out-expo),transform 900ms var(--ease-out-expo);transition-delay:var(--ap-d,0ms)}
+  .js [data-ap].is-ap{opacity:1;transform:none}
+}
+
+/* ---- Footer curtain reveal: js/site.js holds the footer content (.pg-contact__card) against the bottom of the viewport
+   while the page above scrolls away, so the footer is uncovered from underneath. Only when the footer fits the viewport. ---- */
+.pg-contact__card.is-curtain{will-change:transform}

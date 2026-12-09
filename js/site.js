@@ -55,8 +55,12 @@
     }
     lines();
     var go = function () { lines(); h.classList.add('is-in'); go = function () {}; };
-    var timer = window.setTimeout(function () { go(); }, 1500);
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { window.clearTimeout(timer); window.requestAnimationFrame(function () { go(); }); });
+    var start = function () {
+      var timer = window.setTimeout(function () { go(); }, 1500);
+      (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { window.clearTimeout(timer); window.requestAnimationFrame(function () { go(); }); });
+    };
+    /* behind the splash, wait until it has wiped away */
+    if (root.classList.contains('is-splash')) document.addEventListener('chg:splashdone', start, { once: true }); else start();
     var rt = 0, lastW = window.innerWidth;
     window.addEventListener('resize', function () {
       if (window.innerWidth === lastW) return;
@@ -146,6 +150,106 @@
     window.addEventListener('resize', remeasure);
     window.addEventListener('load', remeasure);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+    update();
+  })();
+
+  /* ---------- Splash (first page of a visit, css/site.css) ----------
+     The head script adds .is-splash. The count runs 0 to 100%, following how much of the page has loaded (images, fonts,
+     the load event) but never faster than about 1.6s; at 100% the count fades and the tagline rises, holds, then the
+     screen wipes up and 'chg:splashdone' fires (the hero heading waits for it). Once per session. */
+  (function splash() {
+    var el = $('.splash');
+    if (!root.classList.contains('is-splash') || !el) return;
+    var num = $('[data-splash-num]', el);
+    var imgs = $$('img').filter(function (im) { return im.loading !== 'lazy'; });
+    var loaded = false, fontsOk = !document.fonts, shown = 0, t0 = performance.now(), MIN = 1600;
+    window.addEventListener('load', function () { loaded = true; });
+    if (document.readyState === 'complete') loaded = true;
+    if (document.fonts) document.fonts.ready.then(function () { fontsOk = true; });
+    var target = function () {
+      var done = imgs.filter(function (im) { return im.complete; }).length;
+      var f = (done / Math.max(1, imgs.length)) * 0.8 + (fontsOk ? 0.1 : 0) + (loaded ? 0.1 : 0);
+      return loaded ? 1 : Math.min(0.99, f);
+    };
+    var finish = function () {
+      try { sessionStorage.setItem('chg-splash', '1'); } catch (e) {}
+      el.classList.add('is-tag');
+      window.setTimeout(function () {
+        el.classList.add('is-out');
+        window.setTimeout(function () {
+          root.classList.remove('is-splash');
+          document.dispatchEvent(new Event('chg:splashdone'));
+        }, 1000);
+      }, 1400);
+    };
+    var tick = function (now) {
+      if (!root.classList.contains('is-splash')) return;           /* the head script's safety timeout already ended it */
+      var cap = Math.min(1, (now - t0) / MIN);
+      var goal = Math.min(target(), cap);
+      shown += (goal - shown) * 0.2;
+      if (goal >= 1 && 1 - shown < 0.01) shown = 1;
+      num.textContent = Math.floor(shown * 100);
+      if (shown >= 1) finish(); else window.requestAnimationFrame(tick);
+    };
+    window.requestAnimationFrame(tick);
+  })();
+
+  /* ---------- Appear on scroll (css/site.css) ----------
+     Content blocks below the hero get [data-ap]: headings, paragraphs, labels, list items, figures, media and links that
+     stand on their own (never a child of a block already tagged). Each rises and fades in once as it enters; blocks
+     entering together are staggered. Parts with their own motion are left alone: the hero, intro band, sector list,
+     logo pile, line transitions, sticky media, statements, footer (it has the curtain reveal), drawers and sheets. */
+  (function appear() {
+    if (rm || !('IntersectionObserver' in window)) return;
+    var SEL = 'main h1, main h2, main h3, main h4, main p, main .label, main li, main figure, main dl, main address, main blockquote, main img, main picture, main .pg-link, main .pg-wwd__media, main .pg-wwd-cta, main form, main button, main .btn, main a[class]';
+    var SKIP = '.pg-hs, .pg-who, .sc, .pg-xp, .pg-ln, .pg-contact, .dw, .pg-cxs, .pg-fab, .dt__rail, .dt__fl, .pg-wp__media, [data-statement], [hidden], [aria-hidden="true"]';
+    var els = [];
+    $$(SEL).forEach(function (el) {
+      if (el.closest(SKIP)) return;
+      if (el.parentElement && el.parentElement.closest('[data-ap]')) return;
+      el.setAttribute('data-ap', '');
+      els.push(el);
+    });
+    if (!els.length) return;
+    var clear = function (el) {
+      el.removeAttribute('data-ap'); el.classList.remove('is-ap'); el.style.removeProperty('--ap-d');
+    };
+    var io = new IntersectionObserver(function (es) {
+      var n = 0;
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        io.unobserve(el);
+        el.style.setProperty('--ap-d', Math.min(n++, 6) * 90 + 'ms');
+        el.classList.add('is-ap');
+        window.setTimeout(function () { clear(el); }, 1000 + Math.min(n, 6) * 90 + 100);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+
+  /* ---------- Footer curtain reveal (css/site.css) ----------
+     While the footer comes into view, its content is held against the bottom of the viewport, so the page above slides
+     away and uncovers it. Only when the footer fits in the viewport; otherwise it scrolls as normal. */
+  (function footerCurtain() {
+    var foot = $('.pg-contact'), card = foot && $('.pg-contact__card', foot);
+    if (!card || rm) return;
+    card.classList.add('is-curtain');
+    var ticking = false, last = null;
+    var update = function () {
+      ticking = false;
+      var vh = window.innerHeight, r = foot.getBoundingClientRect();
+      var d = 0;
+      if (r.height <= vh && r.top < vh && r.bottom > vh) d = Math.max(-r.height, vh - r.bottom);
+      d = Math.abs(d) < 1 ? 0 : Math.round(d * 10) / 10;
+      if (d === last) return;
+      last = d;
+      card.style.transform = d ? 'translate3d(0,' + d + 'px,0)' : '';
+    };
+    var request = function () { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    window.addEventListener('load', request);
     update();
   })();
 
