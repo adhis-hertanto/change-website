@@ -2,18 +2,22 @@
 body{margin:0}
 a{color:inherit}a:hover{color:inherit}
 
-/* ---- Clients section: header row, sector pills, hairline logo grid ---- */
-.pg-cx{padding-top:var(--m);background:var(--surface);color:var(--text-primary)}
-.pg-cx__meta{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-6)}
-.chg-root .pg-cx__meta .label{display:flex;margin:0}
-.pg-cx__count{font-size:max(12px, calc(12 * var(--px)));font-weight:500;line-height:1;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);font-variant-numeric:tabular-nums}
+/* ---- Clients section: line transition, filter bar (pills left, count right), hairline logo grid ---- */
+.pg-cx{position:relative;z-index:2;background:var(--surface);color:var(--text-primary)}
+/* the line transition overlaps the top padding (the board puts the pills 128px below the section top) */
+.pg-cx > .pg-ln{position:absolute;left:0;right:0;top:0}
+.pg-cx__in{position:relative;z-index:2}
 .pg-cx__sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
-.pg-cx__tabs{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:calc(8 * var(--px));max-width:calc(1120 * var(--px));margin:var(--space-6) 0 var(--space-10)}
+.pg-cx__bar{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-6);margin:0 0 var(--space-10)}
+.pg-cx__tabs{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:calc(8 * var(--px));flex:1 1 auto;max-width:calc(1120 * var(--px))}
+/* the count sits level with the first row of pills, not centred on the whole bar */
+.pg-cx__count{flex:none;display:inline-flex;align-items:center;height:max(36px,calc(36 * var(--px)));margin-left:auto;font-size:max(12px, calc(12 * var(--px)));font-weight:500;line-height:1;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pg-cx__pill{display:inline-flex;align-items:center;height:max(36px,calc(36 * var(--px)));padding:0 max(14px,calc(16 * var(--px)));border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text-primary);font:inherit;font-size:max(12px, calc(12 * var(--px)));font-weight:500;line-height:1;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background var(--duration-base) var(--ease-out-expo),color var(--duration-base) var(--ease-out-expo),border-color var(--duration-base) var(--ease-out-expo)}
 .pg-cx__pill:hover{background:var(--gray-100)}
-.pg-cx__pill[aria-pressed="true"]{background:var(--gray-950);border-color:var(--gray-950);color:#fff}
+.pg-cx__pill[aria-pressed="true"],.pg-cx__pill[aria-pressed="true"]:hover{background:var(--gray-950);border-color:var(--gray-950);color:#fff}
 .pg-cx__clear{height:max(36px,calc(36 * var(--px)));padding:0 calc(8 * var(--px));border:0;background:none;color:var(--gray-400);font:inherit;font-size:max(12px, calc(12 * var(--px)));font-weight:500;line-height:1;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:color var(--duration-base) var(--ease-out-expo)}
+.pg-cx__clear:disabled{cursor:default}
 .pg-cx__clear.is-on{color:var(--text-primary)}
 .pg-cx__pill:focus-visible,.pg-cx__clear:focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
 
@@ -22,8 +26,8 @@ a{color:inherit}a:hover{color:inherit}
 .pg-cx__tile{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4 / 3;box-sizing:border-box;padding:var(--space-6);background:var(--surface);color:var(--text-primary);text-decoration:none;overflow:hidden;transition:background var(--duration-base) var(--ease-in-out)}
 .pg-cx__fill{background:var(--surface);aspect-ratio:4 / 3}
 .pg-cx__logo{display:block;width:60%;max-width:calc(200 * var(--px));height:calc(64 * var(--px));object-fit:contain;transition:transform var(--duration-base) var(--ease-out-expo)}
-/* Petrosains: the file is a full page with a small colour logo, so it is scaled up and set to black (stand-in until a cropped file is supplied) */
-.pg-cx__logo.pg-cx__logo--pad{width:calc(555 * var(--px-d) + 300 * var(--px-m));max-width:none;height:calc(392 * var(--px-d) + 212 * var(--px-m));flex:none;filter:brightness(0)}
+/* Petrosains: the file is a full page with a small colour logo, so it is scaled to match the board's rendering (logo about 95px wide on desktop) and set to black (stand-in until a cropped file is supplied) */
+.pg-cx__logo.pg-cx__logo--pad{width:calc(290 * var(--px-d) + 156 * var(--px-m));max-width:none;height:calc(205 * var(--px-d) + 110 * var(--px-m));flex:none;filter:brightness(0)}
 .pg-cx__arrow{position:absolute;top:var(--space-4);right:var(--space-4);width:calc(24 * var(--px));height:calc(24 * var(--px));opacity:0;transition:opacity var(--duration-base) var(--ease-out-expo)}
 .pg-cx__one{position:absolute;left:var(--space-6);right:var(--space-6);bottom:var(--space-5);font-size:max(13px, calc(14 * var(--px)));line-height:1.3;font-weight:400;letter-spacing:-0.01em;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text-primary);opacity:0;transform:translateY(calc(8 * var(--px)));transition:opacity var(--duration-base) var(--ease-out-expo),transform var(--duration-base) var(--ease-out-expo)}
 
@@ -71,7 +75,8 @@ html.is-sheet-open{overflow:hidden}
 
 @media (max-width:767px){
   .pg-cx__tabs{display:none}
-  .pg-cx__meta{margin-bottom:var(--space-6)}
+  .pg-cx__bar{margin:calc(30 * var(--px)) 0 calc(52 * var(--px))}
+  .pg-cx__count{height:auto}
   .pg-cx__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pg-cx__tile{padding:var(--space-4);aspect-ratio:5 / 6}
   .pg-cx__fill{aspect-ratio:5 / 6}

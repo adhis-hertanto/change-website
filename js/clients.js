@@ -1,5 +1,6 @@
 /* Change website: Clients page. Sector filter for the client logo grid.
-   Desktop: sector pills (multi-select toggle buttons) filter the grid live.
+   Desktop: "All clients" plus sector pills (multi-select toggle buttons) filter the grid live. All clients is on
+   while no sector is; picking a sector turns it off; Clear (or deselecting every sector) returns to it.
    Mobile (below 768px): a sticky Filters button opens a modal bottom sheet of sector checkboxes;
    the selection applies on "Show N clients".
    Each tile carries data-sector (space-separated sector slugs). An empty selection shows every client;
@@ -15,7 +16,8 @@
   var mqMobile = window.matchMedia('(max-width: 767px)');
   var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var countEl = $('[data-cx-count]'), statusEl = $('[data-cx-status]');
-  var pills = $$('.pg-cx__pill'), clearBtn = $('[data-cx-clear]');
+  var allBtn = $('[data-cx-all]');
+  var pills = $$('.pg-cx__pill[data-sector]'), clearBtn = $('[data-cx-clear]');
   var items = $$('li', grid).map(function (li) {
     var t = $('.pg-cx__tile', li);
     var sectors = (t.getAttribute('data-sector') || '').split(/\s+/).filter(Boolean).map(norm);
@@ -46,7 +48,8 @@
     countEl.textContent = (n ? '01' : '00') + ' – ' + pad(n);
     if (statusEl) statusEl.textContent = n + (n === 1 ? ' client' : ' clients');
     pills.forEach(function (p) { p.setAttribute('aria-pressed', selected.indexOf(p.getAttribute('data-sector')) !== -1 ? 'true' : 'false'); });
-    if (clearBtn) clearBtn.classList.toggle('is-on', selected.length > 0);
+    if (allBtn) allBtn.setAttribute('aria-pressed', selected.length ? 'false' : 'true');
+    if (clearBtn) { clearBtn.classList.toggle('is-on', selected.length > 0); clearBtn.disabled = !selected.length; }
   }
 
   /* ---- desktop pills ---- */
@@ -57,7 +60,8 @@
       render();
     });
   });
-  if (clearBtn) clearBtn.addEventListener('click', function () { selected = []; render(); });
+  if (allBtn) allBtn.addEventListener('click', function () { selected = []; render(); });
+  if (clearBtn) clearBtn.addEventListener('click', function () { selected = []; render(); if (allBtn) allBtn.focus({ preventScroll: true }); });
 
   /* ---- deep link from Home: clients.html?sector=energy ---- */
   try {

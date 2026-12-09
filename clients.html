@@ -39,11 +39,19 @@
 <div style="background: var(--surface); color: var(--text-primary)">
 
 
-<!-- CLIENTS: hairline logo grid, sector pill filter (desktop), Filters button and bottom sheet (mobile) -->
-<section class="chg-container pg-cx" data-theme="light" aria-labelledby="pg-cx-head">
-<div class="pg-cx__meta"><h2 class="label" id="pg-cx-head">All clients</h2><span class="pg-cx__count" data-cx-count>01 – 20</span></div>
+<!-- INTRO: dark band under the hero image (shared .pg-who), no eyebrow -->
+<section class="pg-who pg-pad" data-theme="dark" aria-label="Our clients">
+<h2 class="pg-who__st" data-statement>From local businesses to international organisations, <span class="chg-soft">we work with clients across more than twenty industry sectors.</span></h2>
+</section>
+
+<!-- CLIENTS: line transition, then the hairline logo grid with the sector pill filter (desktop) and the Filters button and bottom sheet (mobile) -->
+<section class="pg-cx" data-theme="light" aria-label="Clients">
+<div class="pg-ln" aria-hidden="true" data-ln><i></i><i></i><i></i><i></i><i></i></div>
+<div class="chg-container pg-cx__in">
 <p class="pg-cx__sr" role="status" data-cx-status></p>
-<div class="pg-cx__tabs" role="toolbar" aria-label="Filter clients by sector">
+<div class="pg-cx__bar">
+<div class="pg-cx__tabs" role="group" aria-label="Filter clients by sector">
+<button class="pg-cx__pill pg-cx__pill--all" type="button" aria-pressed="true" data-cx-all>All clients</button>
 <button class="pg-cx__pill" type="button" aria-pressed="false" data-sector="aviation">Aviation</button>
 <button class="pg-cx__pill" type="button" aria-pressed="false" data-sector="conglomerate">Conglomerate</button>
 <button class="pg-cx__pill" type="button" aria-pressed="false" data-sector="construction">Construction</button>
@@ -59,7 +67,9 @@
 <button class="pg-cx__pill" type="button" aria-pressed="false" data-sector="public-sector">Public Sector</button>
 <button class="pg-cx__pill" type="button" aria-pressed="false" data-sector="technology">Technology</button>
 <button class="pg-cx__pill" type="button" aria-pressed="false" data-sector="telecommunications">Telecommunications</button>
-<button class="pg-cx__clear" type="button" data-cx-clear>Clear</button>
+<button class="pg-cx__clear" type="button" data-cx-clear disabled>Clear</button>
+</div>
+<span class="pg-cx__count" data-cx-count>01 – 20</span>
 </div>
 <ul class="pg-cx__grid" data-cx-grid>
 <li><a class="pg-cx__tile" href="experiences.html" data-sector=""><img class="pg-cx__logo" src="assets/logos/acca.svg" alt="ACCA"><svg class="chg-icon pg-cx__arrow" aria-hidden="true"><use href="#i-arrow-ne"></use></svg><span class="pg-cx__one">[Project one-liner]</span></a></li>
@@ -84,6 +94,7 @@
 <li><a class="pg-cx__tile pg-cx__tile--plain" href="#" data-sector=""><img class="pg-cx__logo" src="assets/logos/electrolux.svg" alt="Electrolux"></a></li>
 </ul>
 <div class="pg-fab"><button class="pg-fab__btn" type="button" aria-haspopup="dialog" aria-controls="pg-cxs" aria-expanded="false" data-cx-open>Filters<svg class="chg-icon" aria-hidden="true"><use href="#i-plus"></use></svg></button></div>
+</div>
 </section>
 
 <!-- FOOTER: dark, full bleed; navigation, addresses and email, base row, faded wordmark -->

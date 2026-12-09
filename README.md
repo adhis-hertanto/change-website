@@ -37,7 +37,7 @@ js/site.js                Shared: mobile nav menu, hero headline line reveal, li
 js/home.js                Home: pillar card stacking tint, sector list + lens cursor, Experiences logo-circle physics
 js/insights.js            Insights carousel (Previous / Next, counter, drag, arrow keys)
 js/pillars.js             What We Do: scroll-linked wipe between the three pillar images
-js/clients.js             Sector tab filter, mobile Filters bottom sheet
+js/clients.js             Sector pill filter (All clients, Clear), result count, mobile Filters bottom sheet
 js/experiences.js         Filter bar, pagination, experience detail drawer
 assets/                   Brand marks, client logos, images (hero crops, greyscale pillar tiles, fluted corners)
 ```
@@ -69,6 +69,14 @@ Order: light header, Who We Are (`#who-we-are`, dark band), What We Do (line tra
 - **Pillar cards** stack with `position: sticky` from 1024px up with a pointer and motion allowed (css/home.css); js/home.js tints the cards behind. Below 1024px or with reduced motion they are a plain list.
 - **Clients sector list** is authored once as links in `.sc`; js/home.js adds the second copy for the endless loop and, with a mouse, the lens layer (a clip-path circle over a near-black copy of the list). Reduced motion shows the whole list static.
 - **Experiences pile** `.pg-xp`: 8 circles (`li.pg-xp__c` with `data-d` diameter and `data-x` drop position, in design px of a 1312 x 470 world). js/home.js runs a small 2D circle physics (gravity, walls, collisions, pointer drag and throw); no library. Without script the circles wrap in a row; with reduced motion they are placed at rest and cannot be thrown.
+
+## Clients page
+
+Order: light header, intro band (`.pg-who`), Clients (`.pg-cx`: line transition, filter bar, grid), footer.
+
+- **Filter bar** `.pg-cx__bar`: the pills (`.pg-cx__tabs`: All clients, the 15 sectors, Clear) on the left and the result count (`.pg-cx__count`, "01 – 20") on the right, level with the first row of pills. All clients is on while no sector is; sectors toggle (`aria-pressed`) and the grid shows the union; Clear, or turning every sector off, returns to All clients. `?sector=<slug>` preselects a sector.
+- **Grid** `.pg-cx__grid`: 4 columns (2 on mobile) of `.pg-cx__tile` on 1px hairlines; a short last row is padded with white `.pg-cx__fill` cells by js/clients.js. A tile without `.pg-cx__arrow` and `.pg-cx__one` (class `--plain`) only turns gray on hover.
+- **Mobile**: the pills are hidden; `.pg-fab` (sticky 16px above the viewport bottom while the grid is in view, resting at the end of the grid) opens the Filters bottom sheet `.pg-cxs` (own dialog code in js/clients.js: scrim, focus trap, Esc, Show N clients applies).
 
 ## Drawers
 
