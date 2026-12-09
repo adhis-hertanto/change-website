@@ -65,15 +65,31 @@
     });
   })();
 
-  /* ---------- Line transition: [data-ln] strips close up when they scroll into view (css/shared.css) ---------- */
+  /* ---------- Line transition: [data-ln] strips scrubbed to scroll (css/shared.css) ----------
+     One rAF-throttled scroll / resize handler sets --p (0 to 1) on each strip block: 0 when its top edge enters at the bottom of the
+     viewport, 1 when it is at the top third (or, near the end of the page, as high as the page lets it get), held beyond that.
+     Reduced motion: nothing runs and the CSS shows the final state. */
   (function lineTransitions() {
     var els = $$('[data-ln]');
-    if (!els.length) return;
-    if (rm || !('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('is-in'); }); return; }
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-    }, { threshold: 0.35 });
-    els.forEach(function (el) { io.observe(el); });
+    if (!els.length || rm) return;
+    var ticking = false, last = [];
+    var update = function () {
+      ticking = false;
+      var vh = window.innerHeight, y = window.pageYOffset;
+      var maxY = Math.max(0, document.documentElement.scrollHeight - vh);
+      els.forEach(function (el, i) {
+        var top = el.getBoundingClientRect().top;
+        var end = Math.max(vh / 3, Math.min(vh * 0.8, top + y - maxY));
+        var p = Math.min(1, Math.max(0, (vh - top) / Math.max(1, vh - end)));
+        p = Math.round(p * 1000) / 1000;
+        if (last[i] !== p) { last[i] = p; el.style.setProperty('--p', p); }
+      });
+    };
+    var request = function () { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    window.addEventListener('load', request);
+    update();
   })();
 
   /* ---------- Drawers ----------

@@ -110,33 +110,34 @@
 
 /* ---------- Line transition: .pg-ln ----------
    Five dark strips on a white ground, getting thinner while the white gaps get thicker (board values: strips
-   18, 14, 10, 7, 4 and gaps 2, 4, 7, 11, 16, 93px in all; 80% of that on mobile). Place it first inside the section that follows a dark band (strips thin out
-   into white below), or add .pg-ln--rev for white above and dark below (the top of the footer).
+   18, 14, 10, 7, 4 and gaps 2, 4, 7, 11, 16, 93px in all; 80% of that on mobile). Place it first inside the section that follows a dark band
+   (the strips thin out into white below), or add .pg-ln--rev for the board's colour swap (white above, dark strips thickening
+   towards the bottom; the top of the footer).
      <div class="pg-ln" aria-hidden="true" data-ln><i></i><i></i><i></i><i></i><i></i></div>
      <div class="pg-ln pg-ln--rev" aria-hidden="true" data-ln><i></i><i></i><i></i><i></i><i></i></div>
-   The strips close up when it scrolls into view (js/site.js adds .is-in): they slide in from the white side,
-   staggered from the dark edge. Reduced motion or no script: static. Colours: --ln-c (strips), --ln-g (ground). */
-.pg-ln{--ln-u:calc((1 * var(--px-d) + .8 * var(--px-m)));position:relative;z-index:1;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;background:var(--ln-g,#fff)}
-.pg-ln--rev{flex-direction:column-reverse}
-.pg-ln > i{display:block;flex:none;height:calc(var(--h) * var(--ln-u));margin-bottom:calc(var(--gap) * var(--ln-u));background:var(--ln-c,var(--gray-950))}
-.pg-ln--rev > i{margin-bottom:0;margin-top:calc(var(--gap) * var(--ln-u))}
-/* normal: dark strips 18, 14, 10, 7, 4 with white gaps 2, 4, 7, 11, 16 below them (the board's values) */
-.pg-ln > i:nth-child(1){--h:18;--gap:2;--d:0}
-.pg-ln > i:nth-child(2){--h:14;--gap:4;--d:1}
-.pg-ln > i:nth-child(3){--h:10;--gap:7;--d:2}
-.pg-ln > i:nth-child(4){--h:7;--gap:11;--d:3}
-.pg-ln > i:nth-child(5){--h:4;--gap:16;--d:4}
-/* rev (the board's colour swap): from the bottom, dark strips 16, 11, 7, 4, 2 with white gaps 4, 7, 10, 14, 18 above them */
-.pg-ln--rev > i:nth-child(1){--h:16;--gap:4}
-.pg-ln--rev > i:nth-child(2){--h:11;--gap:7}
-.pg-ln--rev > i:nth-child(3){--h:7;--gap:10}
-.pg-ln--rev > i:nth-child(4){--h:4;--gap:14}
-.pg-ln--rev > i:nth-child(5){--h:2;--gap:18}
-@media (prefers-reduced-motion:no-preference){
-  .js .pg-ln > i{transition:transform var(--duration-slow) var(--ease-out-expo);transition-delay:calc(var(--d) * var(--stagger-base))}
-  .js .pg-ln[data-ln]:not(.is-in) > i{transform:translateY(calc(var(--d) * 30 * var(--ln-u)))}
-  .js .pg-ln--rev[data-ln]:not(.is-in) > i{transform:translateY(calc(var(--d) * -30 * var(--ln-u)))}
-}
+   Scrubbed to scroll: js/site.js sets --p (0 to 1) on each [data-ln] (0 as the strip enters at the bottom of the viewport, 1 once it
+   is around the top third, then it holds). Each strip has a slot (--o, --h + --gap) and its own progress --e, delayed by --d
+   (0 = the strip nearest the next section leads). Normal: at --p 0 every strip fills its slot (solid dark, seamless with the band
+   above) and thins to --h. Rev: at --p 0 the strips are flat (solid white, seamless with the section above) and grow to --h.
+   Strips are positioned inside a fixed-height container and animate with transform only, so nothing shifts in the layout.
+   No script or reduced motion: --p stays 1, the board's final state. Colours: --ln-c (strips), --ln-g (ground). */
+.pg-ln{--ln-u:calc((1 * var(--px-d) + .8 * var(--px-m)));--p:1;position:relative;z-index:1;display:block;height:calc(93 * var(--ln-u));overflow:hidden;pointer-events:none;background:var(--ln-g,#fff)}
+.pg-ln > i{--e:clamp(0, calc((var(--p) - var(--d) * .07) / .72), 1);position:absolute;left:0;right:0;display:block;height:calc(var(--h) * var(--ln-u));background:var(--ln-c,var(--gray-950))}
+/* normal: dark strips 18, 14, 10, 7, 4 with white gaps 2, 4, 7, 11, 16 below them (the board's values); each strip anchors at the top of its slot
+   and starts as tall as the whole slot (plus .6 so antialiasing leaves no seam), so the gap opens from below */
+.pg-ln:not(.pg-ln--rev) > i{top:calc(var(--o) * var(--ln-u));transform-origin:50% 0;transform:scaleY(calc(1 + (var(--gap) + .6) / var(--h) * (1 - var(--e))))}
+.pg-ln:not(.pg-ln--rev) > i:nth-child(1){--h:18;--gap:2;--o:0;--d:4}
+.pg-ln:not(.pg-ln--rev) > i:nth-child(2){--h:14;--gap:4;--o:20;--d:3}
+.pg-ln:not(.pg-ln--rev) > i:nth-child(3){--h:10;--gap:7;--o:38;--d:2}
+.pg-ln:not(.pg-ln--rev) > i:nth-child(4){--h:7;--gap:11;--o:55;--d:1}
+.pg-ln:not(.pg-ln--rev) > i:nth-child(5){--h:4;--gap:16;--o:73;--d:0}
+/* rev (the board's colour swap): from the bottom, dark strips 16, 11, 7, 4, 2 with white gaps 4, 7, 10, 14, 18 above them; the strips grow up from the bottom of their slot */
+.pg-ln--rev > i{bottom:calc(var(--o) * var(--ln-u));transform-origin:50% 100%;transform:scaleY(var(--e))}
+.pg-ln--rev > i:nth-child(1){--h:16;--o:0;--d:0}
+.pg-ln--rev > i:nth-child(2){--h:11;--o:20;--d:1}
+.pg-ln--rev > i:nth-child(3){--h:7;--o:38;--d:2}
+.pg-ln--rev > i:nth-child(4){--h:4;--o:55;--d:3}
+.pg-ln--rev > i:nth-child(5){--h:2;--o:73;--d:4}
 
 /* ---------- Footer (every page): solid gray-950, full bleed, no headline; Navigation, Addresses and Email groups,
    the base row and the giant wordmark fading out, clipped at the bottom. It opens with a .pg-ln--rev line transition. ---------- */
