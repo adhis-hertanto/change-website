@@ -124,7 +124,7 @@ Order: nav on the white header (`.pg-hs`, no hero image), then `main.dt` (`css/e
 
 - **Anchor rail** `.dt__rail` (`ol.dt__toc[data-toc]`): the five names, no label or track line, in columns 1 to 3 and sticky 32px from the top. The active link has an 8px square on its left and gray-950 text, the others gray-500 with the square space reserved. Mobile: a horizontal bar of the names stuck to the top of the screen (`position: sticky; top: 0`) that scrolls sideways to keep the active name in view.
 - **Behaviour** (js/experience-article.js): a click or Enter scrolls to the section over 800ms with ease-out-expo (own animation, 32px offset, plus the bar height on mobile; stops on wheel, touch or key; reduced motion jumps) and moves focus to the section heading (`h2[tabindex=-1]`). The active link is the last section whose top has passed 35% of the viewport height; the square fades with CSS. The hash follows the active section through `history.replaceState`, so nothing jumps, and a page opened with `#approach` is placed with the same offset.
-- **Images** sit in the sections as `figure` at 3:2, greyscale, with a caption (`photo-01`, `photo-03`, `photo-04`).
+- **Images**: the SATS sample has none. The `.dt__sec figure` styles (3:2, greyscale, with a caption) stay in the CSS in case the CMS adds them.
 
 ## Drawers
 
@@ -132,7 +132,7 @@ Any `<aside class="dw" data-drawer id="...">` is a drawer: a 720px panel on the 
 
 ## Experience content
 
-Each experience is its own page, `experience-<slug>.html`, copied from `experience-sats.html`: the headline, the credits row, then the five sections, each with free-form content (paragraphs, figures with captions, a quote, a list) as it would come from the CMS. Only SATS has drafted content (`experience-sats.html`); the other cards on the Experiences page have no page yet. Section names are drafted; replace them with the real case study structure. The SATS text is the former drawer copy.
+Each experience is its own page, `experience-<slug>.html`, copied from `experience-sats.html`: the headline, the credits row, then the five sections, each with free-form content (paragraphs or a list; no quotes or images in the sample) as it would come from the CMS. Only SATS has drafted content (`experience-sats.html`); the other cards on the Experiences page have no page yet. Section names are drafted; replace them with the real case study structure. The SATS text is the former drawer copy.
 
 ## Responsiveness
 
