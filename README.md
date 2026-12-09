@@ -102,7 +102,7 @@ All icons are **Material Symbols, Outlined, weight 300** (fill 0, grade 0, 24px 
 
 ## Who We Are page
 
-Order: light header (hero image with its own glass crop), intro band (`.pg-who`), Team (`.pg-tm`: line transition, "Our people" label, two columns of portraits, one on mobile), footer. Each portrait `li.pg-tm__p` is a 4:5 greyscale image with a reversed line transition in white over its bottom 20% (`.pg-tm__ph .pg-ln--rev`, transparent ground, unit from the portrait width via container query units), scrubbed to scroll like every `[data-ln]`, so the photo dissolves into the page; then the name (28) and role (body). Portraits, names and roles are placeholders (`assets/img/portrait-placeholder.svg`, `[Name]`). Every page's Who We Are link points here.
+Order: light header (hero image with its own glass crop), intro band (`.pg-who`), Team (`.pg-tm`: line transition, "Our people" label, the two team members side by side in two columns, one column on mobile), footer. Each portrait `li.pg-tm__p` is a 4:5 greyscale image with a reversed line transition in white over its bottom 20% (`.pg-tm__ph .pg-ln--rev`, transparent ground, unit from the portrait width via container query units), scrubbed to scroll like every `[data-ln]`, so the photo dissolves into the page; then the name (28) and role (body). Portraits, names and roles are placeholders (`assets/img/portrait-placeholder.svg`, `[Name]`). Every page's Who We Are link points here.
 
 ## Clients page
 
