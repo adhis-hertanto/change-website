@@ -125,20 +125,19 @@ a{color:inherit}a:hover{color:inherit}
 .pg-xp{position:relative;margin-top:var(--space-20)}
 .pg-xp__in{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:var(--space-4)}
 .pg-xp__c{width:calc(var(--d) * var(--px) * .7);aspect-ratio:1}
-.pg-xp__c a{display:block;width:100%;height:100%;border-radius:50%;outline:none}
-.pg-xp__disc{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform var(--duration-base) var(--ease-out-expo)}
+.pg-xp__btn{display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:50%;background:none;font:inherit;color:inherit;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+/* default: white circle, black logo; hover: light grey circle; press: the circle bounces up (js/home.js) */
+.pg-xp__disc{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#fff;transition:background-color var(--duration-base) var(--ease-out-expo)}
 .pg-xp__disc img{display:block;width:56%;max-width:none;max-height:38%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none}
-.pg-xp__c--dark .pg-xp__disc{background:var(--gray-950)}
-.pg-xp__c--dark .pg-xp__disc img{filter:invert(1)}
-/* the Petrosains file is a full page with a small logo (a cropped file is needed) */
-.pg-xp__disc img[alt="Petrosains"]{width:88%;max-height:60%}
-.pg-xp__c a:hover .pg-xp__disc{transform:scale(1.03)}
-.pg-xp__c a:focus-visible .pg-xp__disc{box-shadow:0 0 0 2px var(--gray-100),0 0 0 4px var(--gray-950)}
+/* the one full-colour logo is shown in black like the others */
+.pg-xp__disc img[alt="Petrosains"]{width:88%;max-height:60%;filter:grayscale(1) brightness(0)}
+.pg-xp__btn:hover .pg-xp__disc{background:var(--gray-200)}
+.pg-xp__btn:focus-visible .pg-xp__disc{box-shadow:0 0 0 2px var(--gray-100),0 0 0 4px var(--gray-950)}
 .pg-xp.is-physics{aspect-ratio:1312 / 470;overflow:hidden;touch-action:pan-y}
 .pg-xp.is-physics .pg-xp__in{display:block;position:absolute;inset:0}
 .pg-xp.is-physics .pg-xp__c{position:absolute;left:0;top:0;aspect-ratio:auto;will-change:transform}
 .pg-xp.is-physics.is-live .pg-xp__c{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
-.pg-xp.is-physics.is-grabbing .pg-xp__c,.pg-xp.is-physics.is-grabbing .pg-xp__c a{cursor:grabbing}
+.pg-xp.is-physics.is-grabbing .pg-xp__c,.pg-xp.is-physics.is-grabbing .pg-xp__btn{cursor:grabbing}
 .pg-xp__c.is-held{z-index:2}
 @media (max-width:767px){.pg-xp{margin-top:var(--space-12)}}
 @media (prefers-reduced-motion:reduce){.pg-xp__disc{transition:none}}

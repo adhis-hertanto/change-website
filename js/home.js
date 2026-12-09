@@ -127,9 +127,9 @@
      A world of 1312 x 470 design units scaled to the band (the band keeps that aspect ratio). Circles have mass
      proportional to area; gravity, floor and side walls (and a ceiling once a circle has come in), circle against circle
      impulses with a little bounce and friction, then rest. A pointer grabs a circle and drags it (it pushes the others);
-     release throws it. A tap or click with no drag follows the link; Tab and Enter work as on any link.
+     release throws it. A tap or click with no drag (or Enter / Space on a focused circle) bounces the circle up into the others.
      The loop sleeps when everything has settled. Reduced motion: the pile is solved at once, placed at rest and cannot
-     be thrown (a tap still opens the link).
+     be thrown or bounced.
      ===================================================================== */
   (function pile() {
     var band = $('.pg-xp'), ul = band && $('.pg-xp__in', band);
@@ -172,7 +172,7 @@
       var dx = c.x - a.x, dy = c.y - a.y, rr = a.r + c.r, d2 = dx * dx + dy * dy;
       if (d2 >= rr * rr) return;
       var d = Math.sqrt(d2) || .001, nx = dx / d, ny = dy / d, pen = rr - d;
-      var wa = a === held ? 0 : 1 / a.m, wc = c === held ? 0 : 1 / c.m, ws = wa + wc;
+      var wa = a === held || a.push > 0 ? 0 : 1 / a.m, wc = c === held || c.push > 0 ? 0 : 1 / c.m, ws = wa + wc;
       if (!ws) return;
       a.x -= nx * pen * wa / ws; a.y -= ny * pen * wa / ws;
       c.x += nx * pen * wc / ws; c.y += ny * pen * wc / ws;
@@ -193,6 +193,7 @@
           b.vx = vx; b.vy = vy;
         } else { b.vy += G * dt; var damp = 1 - .12 * dt; b.vx *= damp; b.vy *= damp; }
         b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.push > 0) b.push -= dt;
       });
       for (var it = 0; it < 6; it++) {
         for (var i = 0; i < act.length; i++) for (var j = i + 1; j < act.length; j++) pair(act[i], act[j]);
@@ -230,6 +231,16 @@
         return;
       }
       tms = 0; wake();
+    }
+
+    /* ---- bounce: an upward kick sized to the circle (small ones fly higher), a little sideways drift ---- */
+    var kicks = 0;
+    function bounce(b) {
+      kicks++;
+      b.vy = -(1250 + 400 * (1 - Math.min(1, b.r / 160)));
+      b.vx += (kicks % 2 ? 1 : -1) * (120 + (b.i * 53) % 140);
+      b.push = .22;   /* for a moment it shoves the circles in its way instead of being stopped by them */
+      wake();
     }
 
     /* ---- drag and throw ---- */
@@ -272,8 +283,14 @@
       }
       window.addEventListener('pointerup', release);
       window.addEventListener('pointercancel', release);
-      /* a drag must not open the link it ended on; a plain tap does */
-      band.addEventListener('click', function (e) { if (supClick) { e.preventDefault(); e.stopPropagation(); supClick = false; } }, true);
+      /* a press with no drag (mouse, touch, or Enter / Space on the focused circle) bounces it up; the circles it hits on
+         the way up and down are knocked aside by the normal collisions. A drag that ends on a circle does not bounce it. */
+      band.addEventListener('click', function (e) {
+        if (supClick) { e.preventDefault(); e.stopPropagation(); supClick = false; return; }
+        var li = e.target.closest && e.target.closest('.pg-xp__c'); if (!li) return;
+        var b = bodies[items.indexOf(li)]; if (!b || !b.on) return;
+        bounce(b);
+      }, true);
       band.addEventListener('dragstart', function (e) { e.preventDefault(); });
     }
 
