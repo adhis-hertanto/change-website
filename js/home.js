@@ -1,6 +1,6 @@
 /* Change website: Home page behaviour.
    1. What We Do: tint the pillar cards that sit behind the active one while they stack
-   2. Clients: the sector list scrolls forever; with a mouse a lens (a circle of the same list in near-black) follows the pointer
+   2. Clients: the sector list scrolls forever; with a mouse the list is dark grey and a lens (a circle of the same list in white) follows the pointer
    3. Experiences: the logo circles fall in with gravity, can be dragged and thrown (a small 2D circle physics, no library)
    The Insights carousel is in js/insights.js (shared with the What We Do page). */
 (function () {
@@ -54,7 +54,7 @@
   /* =====================================================================
      2. Clients: scrolling sector list and lens cursor
      The list is authored once as plain links. Here it gets a second copy (so the loop never jumps) and, for a mouse,
-     a lens layer: a gray-200 circle (clip-path) holding a copy of the list in near-black, scrolling in sync with the
+     a lens layer: a circle (clip-path) holding a copy of the list in white over the dark grey list, scrolling in sync with the
      real list because both lanes start together. Touch: list only. Reduced motion: static list, lens without easing.
      ===================================================================== */
   (function sectors() {

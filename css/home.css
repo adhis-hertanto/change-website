@@ -17,7 +17,7 @@ a{color:inherit}a:hover{color:inherit}
 /* ---------- What We Do ---------- */
 .pg-wwd{position:relative;z-index:2;background:var(--surface);color:var(--text-primary)}
 /* the line transition runs full bleed at the top; the body below carries the side margin (--m, for the card bleed) */
-.pg-wwd__body{--m:var(--sp);padding:calc(34 * var(--px-d) + 30 * var(--px-m)) var(--sp) var(--sp2)}
+.pg-wwd__body{--m:var(--sp);padding:var(--sp2) var(--sp)} /* same space above (after the line transition) and below */
 /* intro: chip left (columns 1 to 6), statement right (columns 7 to 12), one column on mobile */
 .pg-wwd__intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);align-items:start;padding-bottom:var(--space-12)}
 .chg-root .pg-wwd__label{grid-column:1 / span 6;margin-top:calc(2 * var(--px))}
@@ -32,8 +32,7 @@ a{color:inherit}a:hover{color:inherit}
 .pg-wwd__card:last-child{border-bottom:1px solid var(--border)}
 .pg-wwd__inner{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);width:100%;flex:1}
 .pg-wwd__left{grid-column:1 / span 5;display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-8)}
-.chg-root .pg-wwd__title{margin:0;font-size:calc(56 * var(--px-d) + 32 * var(--px-m));transition:transform var(--duration-base) var(--ease-out-expo)}
-.pg-wwd__card:hover .pg-wwd__title{transform:translateX(var(--space-3))}
+.chg-root .pg-wwd__title{margin:0;font-size:calc(56 * var(--px-d) + 32 * var(--px-m))}
 /* the big number sits bottom left, level with the bottom of the image */
 .pg-wwd__num{font-size:calc(216 * var(--px-d) + 120 * var(--px-m));line-height:.72;letter-spacing:-0.05em;color:var(--gray-200);font-weight:400}
 .pg-wwd__right{grid-column:7 / span 6;display:flex;flex-direction:column;gap:var(--space-6);max-width:calc(450 * var(--px))}
@@ -67,7 +66,6 @@ a{color:inherit}a:hover{color:inherit}
   .pg-wwd-cta{padding-top:var(--space-10)}
   .pg-wwd-cta__link{grid-column:1 / -1}
 }
-@media (prefers-reduced-motion:reduce){.pg-wwd__title{transition:none}}
 
 /* ---------- Clients: dark, statement left, scrolling sector list right; one viewport tall (100svh) ---------- */
 .pg-cl{position:relative;isolation:isolate;overflow:hidden;background:var(--gray-950);color:#fff;padding:var(--sp2) var(--sp);min-height:100svh;display:flex;flex-direction:column;justify-content:center}
@@ -86,8 +84,9 @@ a{color:inherit}a:hover{color:inherit}
 
 /* Sector list. Without script (or with reduced motion) it is a plain list of links. js/home.js adds .is-live: a
    720px window (420px mobile) running off the right edge, the list scrolling up forever (two copies, 60s linear loop),
-   fading out top and bottom. With a mouse it also adds a lens layer: a gray-200 circle that follows the pointer
-   (clip-path on a copy of the list in near-black), growing from 0 on enter. */
+   fading out top and bottom. With a mouse the list turns dark grey (gray-700) and a lens layer follows the pointer:
+   a circle (clip-path on a copy of the list in white) that reveals the sectors under it, growing from 0 on enter.
+   Touch or no script: the list stays white. */
 .sc{--lens-r:0px;grid-column:7 / -1;position:relative;margin-right:calc(-1 * var(--sp));transition:--lens-r var(--duration-base) var(--ease-out-expo)}
 @property --lens-r{syntax:'<length>';inherits:true;initial-value:0px}
 .sc__layer{position:relative;overflow:hidden}
@@ -101,7 +100,9 @@ a{color:inherit}a:hover{color:inherit}
 .sc.is-live .sc__lane{position:absolute;left:0;top:0;width:max-content;animation:sc-up 60s linear infinite}
 .sc.is-live:focus-within .sc__lane{animation-play-state:paused}
 @keyframes sc-up{from{transform:translateY(0)}to{transform:translateY(-50%)}}
-.sc__layer--lens{position:absolute;inset:0;background:var(--gray-200);color:var(--gray-950);pointer-events:none;clip-path:circle(var(--lens-r) at var(--mx,50%) var(--my,50%))}
+.sc.is-lens .sc__layer--base{color:var(--gray-700)}
+.sc.is-lens .sc__layer--base a:focus-visible{color:#fff}
+.sc__layer--lens{position:absolute;inset:0;background:transparent;color:#fff;pointer-events:none;clip-path:circle(var(--lens-r) at var(--mx,50%) var(--my,50%))}
 .sc__ring{position:absolute;z-index:2;left:var(--mx,50%);top:var(--my,50%);width:calc(var(--lens-r) * 2);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(255,255,255,.12);pointer-events:none}
 .sc.is-lens{--lens-r:0px}
 .sc.is-lens.is-lens-on{--lens-r:calc(176 * var(--px-d) + 110 * var(--px-m))}

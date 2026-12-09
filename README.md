@@ -74,7 +74,7 @@ Order: light header, Who We Are (`#who-we-are`, dark band), What We Do (line tra
 
 - **Pillar cards** stack with `position: sticky` from 1024px up with a pointer and motion allowed (css/home.css); js/home.js tints the cards behind. Below 1024px or with reduced motion they are a plain list.
 - **Clients** (Home) is one viewport tall (`100svh`): on desktop the scrolling sector window takes the height left inside the section padding; on mobile the section is at least one viewport with the content centred.
-- **Clients sector list** is authored once as links in `.sc`; js/home.js adds the second copy for the endless loop and, with a mouse, the lens layer (a clip-path circle over a near-black copy of the list). Reduced motion shows the whole list static.
+- **Clients sector list** is authored once as links in `.sc`; js/home.js adds the second copy for the endless loop and, with a mouse, turns the list dark grey (gray-700) and adds the lens layer (a clip-path circle over a white copy of the list) that reveals the sectors under the pointer. Touch devices keep the list white. Reduced motion shows the whole list static.
 - **Experiences pile** `.pg-xp`: 8 circles (`li.pg-xp__c` with `data-d` diameter and `data-x` drop position, in design px of a 1312 x 470 world). js/home.js runs a small 2D circle physics (gravity, walls, collisions, pointer drag and throw); no library. Without script the circles wrap in a row; with reduced motion they are placed at rest and cannot be thrown.
 
 ## Pillar illustrations
