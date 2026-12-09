@@ -27,7 +27,8 @@
   var RIBS = 12;           // ribs across the 2880 wide design frame
   var REFRACTION = 0.9;
   var LENS = 0.62;         // refraction 90% x this: the share of the rib width folded away by each lens (1 = each rib shows a single line of the logo)
-  var BLUR = 16;           // design px of softness in the logo before the ribs
+  var BLUR = 70;           // design px of softness added in the shader, on top of PRE_BLUR
+  var PRE_BLUR = 0.05;     // blur baked into each render at load, as a share of its width: the logo reads as a soft mesh gradient
   var DPR_CAP = 1.5;
   var FPS = 30;
   var REF_W = 2880, REF_H = 1280;   // the still's size: crops are authored against this frame
@@ -82,7 +83,7 @@
     '  float t=a-i-.5;',                              // -0.5 .. 0.5 across the rib
     '  vec2 qs=q-uTilt*(t*uRibW*uRefr);',             // each rib is a lens: it only shows the slice of the logo around its centre line
     '  float v=logo(qs);',
-    '  float g=pow(clamp(v*2.4,0.,1.),.8);\n  float L=.085+.012*(-t)+.95*g;',      // near-black field, glass faces light, edges white
+    '  float g=smoothstep(0.,.8,v*2.2);\n  float L=.085+.012*(-t)+.95*g;',      // near-black field, glass faces light, edges white
     '  L*=1.-(.12+.5*g)*smoothstep(-.05,.5,t);',                                  // soft darker fall-off towards one rib edge
     '  float hl=smoothstep(.42,.49,-t)*(1.-smoothstep(.495,.5,-t));',
     '  L+=hl*(.012+.4*g*L);',                                               // thin bright highlight on the other edge
@@ -118,6 +119,8 @@
         var c = document.createElement('canvas');
         c.width = w; c.height = h;
         var x = c.getContext('2d', { willReadFrequently: true });
+        x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);      // white margin, so the blur fades to the dark field after the invert
+        if ('filter' in x) x.filter = 'blur(' + Math.round(w * PRE_BLUR) + 'px)';
         x.drawImage(im, 0, 0, w, h);
         return c;
       });
@@ -307,7 +310,7 @@
     if (!this.init()) return;
     this.tickBound = this.tick.bind(this);
     var small = this.box.clientWidth < 768;
-    loadImages(small ? 1024 : 1600).then(function (srcs) {
+    loadImages(small ? 512 : 800).then(function (srcs) {
       if (self.dead) return;
       try {
         self.upload(srcs);
