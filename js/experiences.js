@@ -1,6 +1,6 @@
 /* Experiences page: filter bar (search, sector, country, year, sort), pagination and the experience detail drawer.
    Cards carry data-sector, data-country and data-year; the sector and country options are read from them.
-   Each card links to experiences.html#<slug>; the matching <template data-experience="<slug>"> fills the drawer. */
+   Each card carries data-experience="<slug>"; the matching <template data-experience="<slug>"> still fills the drawer when the page opens with #<slug>. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -65,13 +65,30 @@
     prev.setAttribute('aria-disabled', String(state.page <= 1));
     next.setAttribute('aria-disabled', String(state.page >= pages));
     nums.textContent = '';
-    for (var p = 1; p <= pages; p++) {
+    function num(p) {
       var li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.className = 'ex-pager__num'; b.textContent = String(p);
       b.setAttribute('data-page', String(p)); b.setAttribute('aria-label', 'Page ' + p);
       if (p === state.page) b.setAttribute('aria-current', 'page');
       li.appendChild(b); nums.appendChild(li);
     }
+    function gap() {
+      var li = document.createElement('li'), s = document.createElement('span');
+      s.className = 'ex-pager__gap'; s.setAttribute('aria-hidden', 'true'); s.textContent = '\u2026';
+      li.appendChild(s); nums.appendChild(li);
+    }
+    /* First, last and the current page with its neighbours; 1 2 3 at the start (as on the board), the last three at the end */
+    var want = {}, cur = state.page;
+    [1, pages, cur - 1, cur, cur + 1].forEach(function (p) { want[p] = true; });
+    if (cur <= 2) { want[2] = true; want[3] = true; }
+    if (cur >= pages - 1) { want[pages - 1] = true; want[pages - 2] = true; }
+    var list = Object.keys(want).map(Number).filter(function (p) { return p >= 1 && p <= pages; }).sort(function (a, b) { return a - b; });
+    list.forEach(function (p, i) {
+      var prevP = list[i - 1];
+      if (prevP && p - prevP === 2) num(prevP + 1);
+      else if (prevP && p - prevP > 2) gap();
+      num(p);
+    });
   }
   if (pager) pager.addEventListener('click', function (e) {
     var b = e.target.closest('[data-page]');
@@ -170,7 +187,7 @@
     slug = String(slug || '').replace(/[^a-z0-9-]/gi, '');
     return slug ? $('template[data-experience="' + slug + '"]') : null;
   }
-  function cardFor(slug) { return $('.xg__card[data-experience-open="' + slug + '"]', section); }
+  function cardFor(slug) { return $('.xg__card[data-experience="' + slug + '"]', section); }
   function openExperience(slug, trigger) {
     slug = String(slug || '').replace(/[^a-z0-9-]/gi, '');
     var tpl = template(slug);
@@ -182,10 +199,10 @@
     if (location.hash.slice(1) !== slug && history.replaceState) history.replaceState(null, '', location.pathname + location.search + '#' + slug);
     return true;
   }
+  /* Cards are plain links (SATS opens experience-sats.html); the others have no page yet (href="#"), so do nothing. */
   grid.addEventListener('click', function (e) {
     var card = e.target.closest('.xg__card');
-    if (!card || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (openExperience(card.getAttribute('data-experience-open'), card)) e.preventDefault();
+    if (card && card.getAttribute('href') === '#') e.preventDefault();
   });
   function fromHash() {
     var slug = decodeURIComponent(location.hash.slice(1));

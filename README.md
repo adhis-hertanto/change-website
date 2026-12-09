@@ -19,7 +19,7 @@ then open http://localhost:8000.
 | `clients.html` | Our Clients | Clients / Dark hero, plus Filter active and Filter sheet open |
 | `experiences.html` | Experiences, with the experience detail drawer | Experiences / Dark header, plus Detail drawer |
 
-The contact drawer (Contact / Drawer open) is on every page and opens from Get in touch in the nav and the footer. An experience opens in a drawer over the Experiences page; link to one with `experiences.html#<slug>` (for example `#sats`).
+The contact drawer (Contact / Drawer open) is on every page and opens from Get in touch in the nav and the footer. Experience cards on the Experiences page are plain links: SATS goes to `experience-sats.html`, the others are `href="#"` with `data-experience="<slug>"` until their pages exist.
 
 ## Structure
 
@@ -38,7 +38,7 @@ js/home.js                Home: pillar card stacking tint, sector list + lens cu
 js/insights.js            Insights carousel (Previous / Next, counter, drag, arrow keys)
 js/pillars.js             What We Do: scroll-linked wipe between the three pillar images
 js/clients.js             Sector pill filter (All clients, Clear), result count, mobile Filters bottom sheet
-js/experiences.js         Filter bar, pagination, experience detail drawer
+js/experiences.js         Filter bar, pagination (experience detail drawer code still present until the detail page lands)
 assets/                   Brand marks, client logos, images (hero crops, greyscale pillar tiles, fluted corners)
 ```
 
@@ -77,6 +77,10 @@ Order: light header, intro band (`.pg-who`), Clients (`.pg-cx`: line transition,
 - **Filter bar** `.pg-cx__bar`: the pills (`.pg-cx__tabs`: All clients, the 15 sectors, Clear) on the left and the result count (`.pg-cx__count`, "01 – 20") on the right, level with the first row of pills. All clients is on while no sector is; sectors toggle (`aria-pressed`) and the grid shows the union; Clear, or turning every sector off, returns to All clients. `?sector=<slug>` preselects a sector.
 - **Grid** `.pg-cx__grid`: 4 columns (2 on mobile) of `.pg-cx__tile` on 1px hairlines; a short last row is padded with white `.pg-cx__fill` cells by js/clients.js. A tile without `.pg-cx__arrow` and `.pg-cx__one` (class `--plain`) only turns gray on hover.
 - **Mobile**: the pills are hidden; `.pg-fab` (sticky 16px above the viewport bottom while the grid is in view, resting at the end of the grid) opens the Filters bottom sheet `.pg-cxs` (own dialog code in js/clients.js: scrim, focus trap, Esc, Show N clients applies).
+
+## Experiences page
+
+Order: light header, Experiences (`.xg`: filter bar, 3 column card grid, pagination), footer. The filter bar `.xg__bar` has the search field, Sector / Country / Year dropdowns and Latest / Oldest sort (all from `data-sector`, `data-country`, `data-year` on each card) and the result count on the right. Cards `a.xg__card` (2 columns below 1024px, 1 on mobile) show a greyscale glass shade (`assets/img/glass-c-0N.png`, tinted per card), the client logo in a white tile (SATS has none, as on the board), name and chips. Pagination `.ex-pager` is built by js/experiences.js (9 per page; first, last and neighbouring pages with an ellipsis); with the current 9 cards there is a single page.
 
 ## Drawers
 
