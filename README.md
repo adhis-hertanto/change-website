@@ -26,17 +26,18 @@ The contact drawer (Contact / Drawer open) is on every page and opens from Get i
 ```
 css/change.css            Design system: tokens, type roles, components
 css/<page>.css            Page styles
-css/insights.css          Insights carousel section (Home and What We Do)
+css/home.css              Home: Who We Are, What We Do cards, Clients, Experiences pile
+css/insights.css          Insights text-card carousel section (Home and What We Do)
 css/contact-drawer.css    Contact drawer content and form
 css/site.css              Live-site layer: load reveal, page transition
 css/shared.css            Eyebrow chip, type weights, nav, light hero header, section padding, line transition, footer, drawers (loaded last)
 js/site.js                Shared: mobile nav menu, hero headline line reveal, line transition, drawers (open, close, focus trap), contact form, statement reveal, page transition
-js/home.js                Experiences tiles (touch), sector cursor image
-js/insights.js            Insights carousel (Previous / Next, drag, arrow keys)
+js/home.js                Home: pillar card stacking tint, sector list + lens cursor, Experiences logo-circle physics
+js/insights.js            Insights carousel (Previous / Next, counter, drag, arrow keys)
 js/what-we-do.js          Pillar rows: sticky stacking progress
 js/clients.js             Sector tab filter, mobile Filters bottom sheet
 js/experiences.js         Filter bar, pagination, experience detail drawer
-assets/                   Brand marks, client logos, pillar icons, images
+assets/                   Brand marks, client logos, images (hero crops, greyscale pillar tiles, fluted corners)
 ```
 
 Each page is one responsive document; the 1440 and 390 boards are the same markup at two widths.
@@ -48,7 +49,17 @@ Each page is one responsive document; the 1440 and 390 boards are the same marku
 - **Eyebrow chip** `.label`: outlined, fully rounded, 14px Regular, sentence case; works on light and dark.
 - **Section padding** `.pg-pad` (and the existing `.pg-section`, `.pg-wr`, `.xg`, `.pg-insh`, `.pg-cx`): top and bottom double the side margin (128px desktop, 40px mobile). `--sp` and `--sp2` hold the two values.
 - **Line transition** `.pg-ln`: `<div class="pg-ln" aria-hidden="true" data-ln><i></i><i></i><i></i><i></i><i></i></div>` at the top of the section that follows a dark band (dark strips thin out into white, about 100px). `.pg-ln--rev` flips it (white above, dark below; used at the top of the footer), `.pg-ln--sm` makes it about 90px. The strips close up when it scrolls into view; reduced motion shows it static. `--ln-c` and `--ln-g` set the strip and ground colours.
+- **Learn More link** `.pg-link`: underlined `↳ Learn More` at the end of a section statement (Home).
+- **Insights carousel** `.pg-insh` (css/insights.css, js/insights.js): chip, headline and counter with 48px Previous / Next in `.pg-insh__top`, then `.pg-insh__viewport` > `.pg-insh__track` of `a.pg-insh__card` (meta, title, `ul.pg-insh__tags`) in a full bleed ruled strip, 2 cards and a peek (46%) on desktop, 84% on mobile. Counter spans: `data-insh-now`, `data-insh-total`.
 - **Footer** `.pg-contact`: opens with a `.pg-ln--rev.pg-ln--sm` strip, then Navigation, Addresses and Email, the base row and the faded wordmark.
+
+## Home page
+
+Order: light header, Who We Are (`#who-we-are`, dark band), What We Do (line transition, intro, three pillar cards), Clients (dark), Experiences (gray-100), Insights, footer.
+
+- **Pillar cards** stack with `position: sticky` from 1024px up with a pointer and motion allowed (css/home.css); js/home.js tints the cards behind. Below 1024px or with reduced motion they are a plain list.
+- **Clients sector list** is authored once as links in `.sc`; js/home.js adds the second copy for the endless loop and, with a mouse, the lens layer (a clip-path circle over a near-black copy of the list). Reduced motion shows the whole list static.
+- **Experiences pile** `.pg-xp`: 8 circles (`li.pg-xp__c` with `data-d` diameter and `data-x` drop position, in design px of a 1312 x 470 world). js/home.js runs a small 2D circle physics (gravity, walls, collisions, pointer drag and throw); no library. Without script the circles wrap in a row; with reduced motion they are placed at rest and cannot be thrown.
 
 ## Drawers
 
@@ -75,19 +86,18 @@ When adding styles, use the board value with `var(--px)` rather than a plain `px
 
 Copy in [square brackets] is a placeholder from the design and needs real content:
 
-- [Project one-liner] on the Home Experiences tiles, the Clients hover and the experience drawers (only Singapore Airlines, Challs and Petrosains have drafted lines).
+- [Project one-liner] on the Clients hover and the experience drawers (only Singapore Airlines, Challs and Petrosains have drafted lines).
 - [Street address] and [Postal code] for Singapore, Penang and Saigon in the footer.
 - [Case study content] in every experience drawer except SATS; [Client logo], [Image caption], [Pull quote from the client] and [Result metric to confirm] in the SATS drawer.
 - [Sector], [Country] and [Client] on the Experiences cards still marked as placeholders (Challs sector, Caltex country, the last card).
-- [Sector image] in the Home sector cursor.
 
-Drafted copy to confirm: the hero intro lines on Clients, What We Do and Experiences; the Home Experiences heading and one-liners; the Insights headline and items; the SATS drawer article.
+Drafted copy to confirm: the hero intro lines on Clients, What We Do and Experiences; the Home Experiences heading; the Insights headline, items and tags (stand-ins); the SATS drawer article.
 
 Also open:
 
 - Client to sector mapping. The Clients tabs read `data-sector` on each tile; only Energy (Caltex, Petronas, Sapura) is set, so the other tabs show no clients yet. Which clients have no case study (Swire, Nestle, Hongkong Land and Electrolux turn grey only) is a stand-in.
 - Experience years. The All years filter reads `data-year` on each card; none is set.
 - Contact form backend. The form validates and then opens the visitor's mail app (see `sendForm()` in `js/site.js`).
-- Link targets that have no page yet: Insights items, LinkedIn, Privacy Policy and Terms of Use point to `#`.
+- Link targets that have no page yet: the Home Experiences circles all open `experiences.html` for now (the drawer opens with `experiences.html#<slug>` once the detail pages exist; each circle carries `data-experience`), Insights items, LinkedIn, Privacy Policy and Terms of Use point to `#`.
 - A cropped Petrosains logo (the current file is a full page, scaled up and set to black).
 - Hero image motion. The hero images are still crops of the 3D logo behind fluted glass; the design has the logo turning slowly behind the ribs (a WebGL shader).

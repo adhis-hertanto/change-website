@@ -1,5 +1,5 @@
 /* Shared layer, used on every page and loaded last: eyebrow chip, type weights, top nav, light hero header,
-   section padding, line transition, footer, drawers and the Insights carousel.
+   section padding, line transition, footer and drawers.
    Sizes follow the fluid scale in css/change.css: calc(N * var(--px)), N being the value on the board;
    small UI keeps a readable floor with max(). Side margins follow the grid margin (64px desktop and
    tablet, 20px mobile). */
@@ -185,11 +185,3 @@ html.is-drawer-open{overflow:hidden}
   .dw,.dw-scrim{transition:none}
   .dw{transform:none}
 }
-
-/* ---------- Insights carousel (Home and What We Do) ---------- */
-.pg-insh__viewport{touch-action:pan-y}
-.pg-insh__track.is-dragging{transition:none}
-.pg-insh__card{cursor:pointer}
-.pg-insh__img{overflow:hidden}
-.pg-insh__img img{transition:transform var(--duration-slow) var(--ease-out-expo)}
-.pg-insh__card:hover .pg-insh__img img{transform:scale(1.03)}

@@ -1,39 +1,55 @@
 /* Change Research & Strategy: Home page styles (Main 1440 and MainMobile 390 boards).
    Sizes follow the fluid scale in css/change.css: calc(N * var(--px)), N being the board value;
    calc(D * var(--px-d) + M * var(--px-m)) where the 1440 (D) and 390 (M) boards differ.
-   The Insights section lives in css/insights.css (shared with the What We Do page). */
+   Section padding (--sp side margin, --sp2 top and bottom) comes from css/shared.css.
+   The Insights section lives in css/insights.css (shared with the What We Do page).
+   Order: Who We Are, What We Do, Clients, Experiences. */
 body{margin:0}
 a{color:inherit}a:hover{color:inherit}
-.pg-section{padding-top:var(--fluid-section-xl)}
 
-/* ---------- Section statements (Who We Are + What We Do, Experiences, Clients): a left-aligned paragraph
-   with the first line indented 12%, 40px (26px mobile), ending in an underlined Learn More link ---------- */
-.chg-root :is(.pg-wwd__statement,.pg-exg__statement){max-width:none;margin:0;color:var(--text-primary);font-size:calc(40 * var(--px-d) + 26 * var(--px-m));font-weight:400;line-height:1.1;letter-spacing:-0.025em;text-indent:12%}
-.chg-root :is(.pg-wwd__statement,.pg-exg__statement) .chg-soft{color:inherit}
-.pg-wwd__link{display:inline-flex;align-items:center;gap:.12em;padding-bottom:.02em;border-bottom:2px solid currentColor;color:var(--text-primary);line-height:1;text-decoration:none;text-indent:0;white-space:nowrap;transition:color var(--duration-fast) var(--ease-in-out)}
-.pg-wwd__link svg{width:.8em;height:.8em;flex:none}
-.pg-wwd__link:hover{color:var(--gray-600)}
-.pg-wwd__link:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
+/* Underlined Learn More link at the end of a statement */
+.pg-link{display:inline-flex;align-items:center;gap:.25em;padding-bottom:.02em;border-bottom:2px solid currentColor;color:inherit;line-height:1;text-decoration:none;white-space:nowrap;transition:opacity var(--duration-fast) var(--ease-in-out)}
+.pg-link:hover{opacity:.62}
+.pg-link:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
 
-/* ---------- Who We Are + What We Do: one white intro, then the three pillar cards as a plain list ---------- */
-.chg-root .pg-wwd.pg-section{--m:var(--grid-margin-desktop);padding:var(--space-20) var(--grid-margin-desktop) 0}
-.pg-wwd{position:relative;z-index:2}
-.pg-wwd{display:block;background:var(--surface);color:var(--text-primary)}
-.chg-root .pg-wwd__label{margin:0 0 calc(40 * var(--px))}
+/* ---------- Who We Are: dark band directly under the hero image, no eyebrow ---------- */
+.pg-who{position:relative;z-index:2;background:var(--gray-950);color:#fff}
+.chg-root .pg-who__st{margin:0;text-wrap:balance;max-width:none;font-size:clamp(40px,4.6vw,68px);font-weight:400;line-height:1.02;letter-spacing:-0.035em;color:#fff}
+.chg-root .pg-who__st .chg-soft{color:rgba(255,255,255,.3)}
+@media (max-width:767px){.chg-root .pg-who__st{font-size:30px;line-height:1.1;letter-spacing:-0.025em}}
+
+/* ---------- What We Do ---------- */
+.pg-wwd{position:relative;z-index:2;background:var(--surface);color:var(--text-primary)}
+/* the line transition runs full bleed at the top; the body below carries the side margin (--m, for the card bleed) */
+.pg-wwd__body{--m:var(--sp);padding:calc(34 * var(--px-d) + 30 * var(--px-m)) var(--sp) var(--sp2)}
+/* intro: chip left (columns 1 to 6), statement right (columns 7 to 12), one column on mobile */
+.pg-wwd__intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);align-items:start;padding-bottom:var(--space-12)}
+.chg-root .pg-wwd__label{grid-column:1 / span 6;margin-top:calc(2 * var(--px))}
+.chg-root .pg-wwd__statement{grid-column:7 / -1;max-width:none;margin:0;text-wrap:balance;font-size:clamp(26px,2.6vw,38px);font-weight:400;line-height:1.1;letter-spacing:-0.025em;color:var(--text-primary)}
+@media (max-width:767px){
+  .pg-wwd__intro{display:flex;flex-direction:column;gap:var(--space-6);padding-bottom:var(--space-6)}
+  .chg-root .pg-wwd__label{margin-top:0}
+}
+
+/* pillar cards */
 .pg-wwd__card{position:relative;display:flex;background:var(--surface);border-top:1px solid var(--border);margin-inline:calc(-1 * var(--m));padding:var(--space-8) var(--m) var(--space-12)}
 .pg-wwd__card:last-child{border-bottom:1px solid var(--border)}
 .pg-wwd__inner{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);width:100%;flex:1}
 .pg-wwd__left{grid-column:1 / span 5;display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-8)}
-.chg-root .pg-wwd__title{margin:0;font-size:calc(46 * var(--px-d) + 30 * var(--px-m));transition:transform var(--duration-base) var(--ease-out-expo)}
+.chg-root .pg-wwd__title{margin:0;font-size:calc(56 * var(--px-d) + 30 * var(--px-m));transition:transform var(--duration-base) var(--ease-out-expo)}
 .pg-wwd__card:hover .pg-wwd__title{transform:translateX(var(--space-3))}
+/* the big number sits bottom left, level with the bottom of the image */
 .pg-wwd__num{font-size:calc(216 * var(--px-d) + 120 * var(--px-m));line-height:.72;letter-spacing:-0.05em;color:var(--gray-200);font-weight:400}
 .pg-wwd__right{grid-column:7 / span 6;display:flex;flex-direction:column;gap:var(--space-6);max-width:calc(450 * var(--px))}
-.pg-wwd__desc{margin:0}
-.pg-wwd__media{position:relative;aspect-ratio:5 / 3;width:100%;overflow:hidden;background:var(--gray-200)}
-.pg-wwd__media img{position:absolute;inset:var(--space-3);display:block;width:calc(100% - 2 * var(--space-3));height:calc(100% - 2 * var(--space-3));object-fit:contain;filter:invert(1)}
+.chg-root .pg-wwd__desc{margin:0}
+/* greyscale stepped tile, 5:3 crop */
+.pg-wwd__media{position:relative;aspect-ratio:5 / 3;width:100%;overflow:hidden;background:var(--gray-950)}
+.pg-wwd__media img{display:block;width:100%;height:100%;object-fit:cover}
+.pg-wwd__media--shade::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,0) 30%);pointer-events:none}
 @property --card-bg{syntax:'<color>';inherits:false;initial-value:#ffffff}
-/* stacking, 1024 and up: each card pins 96 design px below the one before it and the next card slides over it;
-   the margins keep the whole stack letting go at the same moment. js/home.js tints the cards behind. */
+/* stacking, 1024 and up with a pointer and motion allowed: each card pins one heading strip (96 design px)
+   below the one before it and the next card slides over it; the margins keep the whole stack letting go at
+   the same moment. js/home.js tints the cards behind (gray-100, then gray-200). */
 @media (min-width:1024px) and (prefers-reduced-motion:no-preference){
   .pg-wwd__stack{--stack-step:calc(96 * var(--px));--stack-n:3}
   .pg-wwd__card{position:sticky;top:calc(96 * var(--px) + var(--i) * var(--stack-step));margin-bottom:calc((var(--stack-n) - 1 - var(--i)) * var(--stack-step) + var(--stack-fix,0px));--card-bg:var(--surface);background:var(--card-bg);transition:--card-bg var(--duration-slow) var(--ease-out-expo)}
@@ -47,68 +63,84 @@ a{color:inherit}a:hover{color:inherit}
   .pg-wwd__right{max-width:none}
   .pg-wwd__num{font-size:120px}
 }
-.pg-wwd__intro{padding-bottom:calc(240 * var(--px))}
-.chg-root .pg-wwd__label{margin:0 0 calc(40 * var(--px))}
-/* sized so the longest title ("Culture Transformation") stays on one line in its column */
-/* one pillar icon per card on a light grey panel (the icons are white line art, inverted to black) */
 .pg-wwd-cta{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);padding-top:var(--space-12)}
 .pg-wwd-cta__link{grid-column:7 / span 6;justify-self:start;display:inline-flex;align-items:center;gap:var(--space-3);padding-bottom:.12em;border-bottom:2px solid currentColor;color:var(--text-primary);text-decoration:none;font-weight:400;font-size:max(16px,calc(34.56 * var(--px-d) + 24 * var(--px-m)));line-height:1.1;letter-spacing:-0.02em}
 .pg-wwd-cta__link svg{width:1em;height:1em;flex:none}
 .pg-wwd-cta__link:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
 @media (max-width:767px){
-  .chg-root .pg-wwd.pg-section{--m:20px;padding:calc(20 * var(--px)) 20px 0}
-  .pg-wwd__intro{padding-bottom:calc(60 * var(--px))}
   .pg-wwd-cta{padding-top:var(--space-10)}
   .pg-wwd-cta__link{grid-column:1 / -1}
 }
+@media (prefers-reduced-motion:reduce){.pg-wwd__title{transition:none}}
 
-/* ---------- Experiences and Clients: heading row (statement 70% wide, eyebrow bottom right) ---------- */
-.pg-exg{padding-bottom:var(--fluid-section-xl)}
-.pg-exg__head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-8)}
-.chg-root .pg-exg__statement{width:70%}
-.chg-root .pg-exg__label{display:flex;flex:none;margin:0 0 .35em}
+/* ---------- Clients: dark, statement left, scrolling sector list right ---------- */
+.pg-cl{position:relative;isolation:isolate;overflow:hidden;background:var(--gray-950);color:#fff;padding:var(--sp2) var(--sp)}
+/* fluted corner accent: top right, faded into gray-950 toward the centre and bottom, behind everything, not interactive */
+.pg-fl{position:absolute;z-index:0;top:0;right:0;width:46%;height:62%;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 100% 100% at 100% 0%,#000 28%,transparent 74%);mask-image:radial-gradient(ellipse 100% 100% at 100% 0%,#000 28%,transparent 74%)}
+.chg-root .pg-fl img{display:block;width:100%;max-width:none;height:100%;object-fit:cover;opacity:.85}
+.pg-cl__grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);align-items:stretch}
+.pg-cl__text{grid-column:1 / span 6;display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-10);padding-bottom:var(--space-2)}
+.chg-root .pg-cl__st{text-wrap:balance;width:70%;max-width:none;margin:0;font-size:clamp(26px,2.6vw,38px);font-weight:400;line-height:1.1;letter-spacing:-0.025em;color:#fff}
 @media (max-width:767px){
-  .pg-exg__head{flex-direction:column;align-items:flex-start;gap:var(--space-6)}
-  .chg-root .pg-exg__statement{width:100%}
+  .pg-fl{width:80%;height:34%}
+  .pg-cl__grid{display:flex;flex-direction:column;gap:var(--space-10)}
+  .pg-cl__text{gap:var(--space-6);padding-bottom:0}
+  .chg-root .pg-cl__st{width:auto}
 }
 
-/* Experiences grid: 4 x 2 (2 columns on mobile) on 1px hairlines, 4:3 tiles (5:6 mobile). Hover, focus or a
-   first tap on touch (.is-hover, js/home.js): gray-100 fill, the logo lifts, arrow-ne and the one-liner fade in. */
-.pg-exg__grid{list-style:none;margin:var(--space-20) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border)}
-.pg-exg__grid li{display:flex}
-.pg-exg__tile{position:relative;flex:1;display:flex;align-items:center;justify-content:center;aspect-ratio:4 / 3;box-sizing:border-box;padding:var(--space-6);background:var(--surface);color:var(--text-primary);text-decoration:none;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:background var(--duration-base) var(--ease-in-out)}
-.pg-exg__logo{display:block;width:60%;max-width:calc(200 * var(--px));height:calc(64 * var(--px-d) + 44 * var(--px-m));object-fit:contain;transition:transform var(--duration-base) var(--ease-out-expo)}
-/* the Petrosains file is a full coloured page with a small logo: scaled up and set to black (a cropped file is needed) */
-.chg-root .pg-exg__logo--pad{flex:none;width:calc(555 * var(--px-d) + 300 * var(--px-m));max-width:none;height:calc(392 * var(--px-d) + 212 * var(--px-m));filter:brightness(0)}
-.pg-exg__arrow{position:absolute;top:calc(16 * var(--px-d) + 12 * var(--px-m));right:calc(16 * var(--px-d) + 12 * var(--px-m));width:calc(24 * var(--px));height:calc(24 * var(--px));opacity:0;transition:opacity var(--duration-base) var(--ease-out-expo)}
-.pg-exg__one{position:absolute;left:calc(24 * var(--px-d) + 12 * var(--px-m));right:calc(24 * var(--px-d) + 12 * var(--px-m));bottom:calc(20 * var(--px-d) + 12 * var(--px-m));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:max(12px,calc(14 * var(--px-d) + 12 * var(--px-m)));font-weight:400;line-height:1.3;letter-spacing:-0.01em;text-align:center;opacity:0;transform:translateY(calc(8 * var(--px)));transition:opacity var(--duration-base) var(--ease-out-expo),transform var(--duration-base) var(--ease-out-expo)}
-.pg-exg__tile.is-hover,.pg-exg__tile:focus-visible{background:var(--gray-100)}
-.pg-exg__tile.is-hover .pg-exg__logo,.pg-exg__tile:focus-visible .pg-exg__logo{transform:translateY(calc(-16 * var(--px-d) - 14 * var(--px-m)))}
-.pg-exg__tile.is-hover :is(.pg-exg__arrow,.pg-exg__one),.pg-exg__tile:focus-visible :is(.pg-exg__arrow,.pg-exg__one){opacity:1;transform:none}
-@media (hover:hover){
-  .pg-exg__tile:hover{background:var(--gray-100)}
-  .pg-exg__tile:hover .pg-exg__logo{transform:translateY(calc(-16 * var(--px-d) - 14 * var(--px-m)))}
-  .pg-exg__tile:hover :is(.pg-exg__arrow,.pg-exg__one){opacity:1;transform:none}
-}
-.pg-exg__tile:focus-visible{outline:2px solid var(--text-primary);outline-offset:-2px}
+/* Sector list. Without script (or with reduced motion) it is a plain list of links. js/home.js adds .is-live: a
+   720px window (420px mobile) running off the right edge, the list scrolling up forever (two copies, 60s linear loop),
+   fading out top and bottom. With a mouse it also adds a lens layer: a gray-200 circle that follows the pointer
+   (clip-path on a copy of the list in near-black), growing from 0 on enter. */
+.sc{--lens-r:0px;grid-column:7 / -1;position:relative;margin-right:calc(-1 * var(--sp));transition:--lens-r var(--duration-base) var(--ease-out-expo)}
+@property --lens-r{syntax:'<length>';inherits:true;initial-value:0px}
+.sc__layer{position:relative;overflow:hidden}
+.sc__layer--base{color:#fff}
+.sc__track{list-style:none;margin:0;padding:0;white-space:nowrap}
+.chg-root .sc__track a{display:block;padding:.04em 0;font-size:calc(72 * var(--px-d) + 40 * var(--px-m));line-height:1.12;letter-spacing:-0.04em;font-weight:400;color:inherit;text-decoration:none}
+.sc__track a:focus-visible{outline:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
+.sc.is-live{height:calc(720 * var(--px-d) + 420 * var(--px-m));overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%)}
+.sc.is-live .sc__layer{position:absolute;inset:0}
+.sc.is-live .sc__lane{position:absolute;left:0;top:0;width:max-content;animation:sc-up 60s linear infinite}
+.sc.is-live:focus-within .sc__lane{animation-play-state:paused}
+@keyframes sc-up{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.sc__layer--lens{position:absolute;inset:0;background:var(--gray-200);color:var(--gray-950);pointer-events:none;clip-path:circle(var(--lens-r) at var(--mx,50%) var(--my,50%))}
+.sc__ring{position:absolute;z-index:2;left:var(--mx,50%);top:var(--my,50%);width:calc(var(--lens-r) * 2);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(255,255,255,.12);pointer-events:none}
+.sc.is-lens{--lens-r:0px}
+.sc.is-lens.is-lens-on{--lens-r:calc(176 * var(--px-d) + 110 * var(--px-m))}
+.sc.is-lens,.sc.is-lens a{cursor:none}
+@media (max-width:767px){.sc{margin-right:calc(-1 * var(--sp))}}
+@media (prefers-reduced-motion:reduce){.sc.is-live .sc__lane{animation:none}}
+
+/* ---------- Experiences: gray-100, head, then the logo-circle pile resting on the section floor ---------- */
+.pg-xps{position:relative;overflow:hidden;background:var(--gray-100);color:var(--gray-950);padding:var(--sp2) var(--sp) 0}
+.pg-xps__head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);align-items:start}
+.chg-root .pg-xps__head .label{grid-column:1 / span 4;margin-top:calc(2 * var(--px))}
+.chg-root .pg-xps__st{grid-column:5 / -1;max-width:none;margin:0;text-wrap:balance;font-size:calc(40 * var(--px-d) + 26 * var(--px-m));font-weight:400;line-height:1.1;letter-spacing:-0.025em;color:var(--gray-950)}
+.chg-root .pg-xps__st .chg-soft{color:inherit}
 @media (max-width:767px){
-  .pg-exg__grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:var(--space-10)}
-  .pg-exg__tile{padding:var(--space-4);aspect-ratio:5 / 6}
-  .pg-exg__logo{width:70%}
+  .pg-xps__head{display:flex;flex-direction:column;gap:var(--space-6)}
+  .chg-root .pg-xps__head .label{margin-top:0}
 }
-@media (prefers-reduced-motion:reduce){.pg-exg__tile,.pg-exg__logo,.pg-exg__arrow,.pg-exg__one{transition:none}}
-
-/* Clients: the 21 sectors as one comma-separated paragraph; the hovered or focused name turns black.
-   With a mouse (js/home.js adds .is-cursor) the native cursor is hidden over the list and a 3:2 sector
-   image, centred on the pointer, follows it. Touch, reduced motion and keyboard: plain links. */
-.chg-root .pg-sec__flow{position:relative;margin:var(--space-20) 0 0;font-size:calc(77.76 * var(--px-d) + 36 * var(--px-m));font-weight:400;line-height:1.1;letter-spacing:-0.045em}
-.pg-sec__name{color:var(--gray-300);text-decoration:none;transition:color var(--duration-base) var(--ease-in-out)}
-.pg-sec__name:hover,.pg-sec__name:focus-visible{color:var(--text-primary)}
-.pg-sec__name:focus-visible{outline:none;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
-.pg-sec__flow.is-cursor,.pg-sec__flow.is-cursor .pg-sec__name{cursor:none}
-.pg-sec__cursor{position:fixed;left:0;top:0;z-index:20;pointer-events:none;visibility:hidden;opacity:0;transition:opacity var(--duration-fast) var(--ease-out-expo),visibility 0s linear var(--duration-fast)}
-.pg-sec__cursor.is-on{visibility:visible;opacity:1;transition-delay:0s}
-.pg-sec__img{display:flex;align-items:center;justify-content:center;width:calc(300 * var(--px-d) + 180 * var(--px-m));aspect-ratio:3 / 2;overflow:hidden;background:var(--gray-200);color:var(--gray-600);font-size:max(12px,calc(14 * var(--px)));line-height:1.3;transform:translate(-50%,-50%)}
-.pg-sec__img img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
-@media (max-width:767px){.chg-root .pg-sec__flow{margin-top:var(--space-10)}}
-@media (prefers-reduced-motion:reduce){.pg-sec__name{transition:none}.pg-sec__cursor{display:none}}
+/* the pile: 8 white circles (one black with a white logo) from 110 to 320 design px. Without script they wrap in a row;
+   js/home.js adds .is-physics and runs a small 2D physics world 1312 x 470 design units scaled to the band. */
+.pg-xp{position:relative;margin-top:var(--space-20)}
+.pg-xp__in{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:var(--space-4)}
+.pg-xp__c{width:calc(var(--d) * var(--px) * .7);aspect-ratio:1}
+.pg-xp__c a{display:block;width:100%;height:100%;border-radius:50%;outline:none}
+.pg-xp__disc{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform var(--duration-base) var(--ease-out-expo)}
+.pg-xp__disc img{display:block;width:56%;max-width:none;max-height:38%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.pg-xp__c--dark .pg-xp__disc{background:var(--gray-950)}
+.pg-xp__c--dark .pg-xp__disc img{filter:invert(1)}
+/* the Petrosains file is a full page with a small logo (a cropped file is needed) */
+.pg-xp__disc img[alt="Petrosains"]{width:88%;max-height:60%}
+.pg-xp__c a:hover .pg-xp__disc{transform:scale(1.03)}
+.pg-xp__c a:focus-visible .pg-xp__disc{box-shadow:0 0 0 2px var(--gray-100),0 0 0 4px var(--gray-950)}
+.pg-xp.is-physics{aspect-ratio:1312 / 470;overflow:hidden;touch-action:pan-y}
+.pg-xp.is-physics .pg-xp__in{display:block;position:absolute;inset:0}
+.pg-xp.is-physics .pg-xp__c{position:absolute;left:0;top:0;aspect-ratio:auto;will-change:transform}
+.pg-xp.is-physics.is-live .pg-xp__c{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.pg-xp.is-physics.is-grabbing .pg-xp__c,.pg-xp.is-physics.is-grabbing .pg-xp__c a{cursor:grabbing}
+.pg-xp__c.is-held{z-index:2}
+@media (max-width:767px){.pg-xp{margin-top:var(--space-12)}}
+@media (prefers-reduced-motion:reduce){.pg-xp__disc{transition:none}}
