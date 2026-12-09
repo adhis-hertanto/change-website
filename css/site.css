@@ -28,20 +28,31 @@ img{max-width:100%}
   .is-arrived .curtain{transform:translateY(-100%);transition:transform var(--duration-slower) var(--ease-in-out)}
 }
 
-/* ---- Splash (first page of a visit): gray-950 screen, loading count bottom left, then the tagline rises, then the screen
+/* ---- Splash (first page of a visit): gray-950 screen. Left: "Change" in many languages scrolls up endlessly through
+   a window that fades out top and bottom; right: the loading count. At 100% the scroll slows and lands on the English
+   "Change" in the centre row, the other words fade, and "begins with words." fades in after it; then the screen
    wipes up. The head script adds .is-splash (not under reduced motion, not after a page transition, once per session);
-   js/site.js runs it and removes the class. ---- */
+   js/site.js builds the word list, runs it and removes the class. ---- */
 .splash{display:none}
 .is-splash{overflow:hidden}
-.is-splash .splash{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;justify-content:space-between;padding:calc(40 * var(--px)) var(--grid-margin-desktop);background:var(--gray-950);color:#fff;font-family:var(--font-sans);transition:transform var(--duration-slower) var(--ease-in-out)}
+.is-splash .splash{--sp-fs:calc(66.24 * var(--px-d) + 40 * var(--px-m));--sp-lh:calc(var(--sp-fs) * 1.18);--sp-m:64px;position:fixed;inset:0;z-index:150;display:block;background:var(--gray-950);color:#fff;font-family:var(--font-sans);transition:transform var(--duration-slower) var(--ease-in-out)}
 .splash.is-out{transform:translateY(-100%)}
-.chg-root .splash__tag,.splash__tag{margin:auto 0;font-size:calc(66.24 * var(--px-d) + 40 * var(--px-m));font-weight:400;line-height:1.05;letter-spacing:-0.035em;color:#fff}
-.splash__ln{display:block;overflow:hidden;padding-bottom:.08em}
-.splash__ln > span{display:block;transform:translateY(110%);transition:transform var(--duration-slower) var(--ease-out-expo)}
-.splash__ln + .splash__ln > span{transition-delay:120ms}
-.splash.is-tag .splash__ln > span{transform:none}
-.splash__num{margin:0;font-size:calc(160 * var(--px-d) + 88 * var(--px-m));font-weight:400;line-height:.8;letter-spacing:-0.05em;font-variant-numeric:tabular-nums;color:#fff;transition:opacity var(--duration-base) var(--ease-out-expo),transform var(--duration-base) var(--ease-out-expo)}
-.splash.is-tag .splash__num{opacity:0;transform:translateY(calc(-24 * var(--px)))}
+.splash__words{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 8%,#000 38%,#000 62%,transparent 92%);mask-image:linear-gradient(180deg,transparent 8%,#000 38%,#000 62%,transparent 92%)}
+.splash__track{position:absolute;left:var(--sp-m);top:50%;will-change:transform}
+.splash__w{display:block;width:max-content;height:var(--sp-lh);font-size:var(--sp-fs);font-weight:400;line-height:var(--sp-lh);letter-spacing:-0.035em;white-space:nowrap;color:#fff;transition:opacity 500ms var(--ease-out-expo)}
+.splash.is-land .splash__w:not(.is-hit){opacity:0}
+.splash.is-land .splash__words{-webkit-mask-image:none;mask-image:none}
+.chg-root .splash__rest,.splash__rest{position:absolute;top:50%;left:calc(var(--sp-m) + var(--hit-w,0px) + .26em);margin:0;font-size:var(--sp-fs);font-weight:400;line-height:var(--sp-lh);letter-spacing:-0.035em;white-space:nowrap;color:#fff;opacity:0;transform:translate(calc(16 * var(--px)),-50%);transition:opacity 900ms var(--ease-out-expo),transform 900ms var(--ease-out-expo)}
+.splash.is-tag .splash__rest{opacity:1;transform:translate(0,-50%)}
+.splash__num{position:absolute;right:var(--sp-m);top:50%;margin:0;transform:translateY(-50%);font-size:calc(160 * var(--px-d) + 72 * var(--px-m));font-weight:400;line-height:1;letter-spacing:-0.05em;font-variant-numeric:tabular-nums;color:#fff;transition:opacity var(--duration-base) var(--ease-out-expo)}
+.splash.is-land .splash__num{opacity:0}
+@media (max-width:767px){
+  /* the tagline wraps under the centred word; the count sits bottom right */
+  .is-splash .splash{--sp-m:20px}
+  .chg-root .splash__rest,.splash__rest{left:var(--sp-m);top:calc(50% + var(--sp-lh) / 2);white-space:normal;max-width:calc(100% - 2 * var(--sp-m));transform:translateY(calc(16 * var(--px)))}
+  .splash.is-tag .splash__rest{transform:none}
+  .splash__num{top:auto;bottom:calc(40 * var(--px));transform:none}
+}
 .is-splash .pg-hs__right{animation-play-state:paused}
 
 /* ---- Appear on scroll: js/site.js tags content blocks with [data-ap]; each rises and fades in once, a short stagger

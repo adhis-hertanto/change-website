@@ -191,43 +191,82 @@
   })();
 
   /* ---------- Splash (first page of a visit, css/site.css) ----------
-     The head script adds .is-splash. The count runs 0 to 100%, following how much of the page has loaded (images, fonts,
-     the load event) but never faster than about 1.6s; at 100% the count fades and the tagline rises, holds, then the
-     screen wipes up and 'chg:splashdone' fires (the hero heading waits for it). Once per session. */
+     The head script adds .is-splash. Left: "Change" in many languages scrolls up at a steady speed (a list of two cycles,
+     wrapped, so it never ends). Right: the count runs 0 to 100%, following the page load (images, fonts, the load
+     event) but never faster than about 1.6s. At 100% the word three rows below the centre becomes the English "Change",
+     the scroll eases out so that word stops in the centre row, the other words and the count fade, "begins with words."
+     fades in after it, holds, then the screen wipes up and 'chg:splashdone' fires (the hero heading waits for it).
+     Once per session. */
   (function splash() {
     var el = $('.splash');
     if (!root.classList.contains('is-splash') || !el) return;
-    var num = $('[data-splash-num]', el);
+    var num = $('[data-splash-num]', el), track = $('[data-splash-track]', el);
+    var WORDS = ['Change', 'Perubahan', '改变', 'Thay đổi', 'Pagbabago', '変化', '변화', 'Wandel', 'Changement', 'Cambio',
+      'Mudança', 'Cambiamento', 'Verandering', 'Αλλαγή', 'Değişim', 'Изменение', 'மாற்றம்', 'परिवर्तन', 'تغيير', 'Förändring'];
+    var CYCLE = WORDS.length, SPEED = 8;            /* rows per second while loading */
+    track.innerHTML = '';
+    for (var c = 0; c < 2 * CYCLE + 8; c++) {
+      var w = document.createElement('span');
+      w.className = 'splash__w'; w.textContent = WORDS[c % CYCLE];
+      track.appendChild(w);
+    }
+    var rows = $$('.splash__w', track);
+    var rowH = function () { return rows[0].getBoundingClientRect().height || 1; };
+    var pos = 0;                                        /* scroll position in rows; row k is centred at pos = k */
+    var place = function () { track.style.transform = 'translate3d(0,' + (-(pos + 0.5) * rowH()).toFixed(2) + 'px,0)'; };
+
     var imgs = $$('img').filter(function (im) { return im.loading !== 'lazy'; });
-    var loaded = false, fontsOk = !document.fonts, shown = 0, t0 = performance.now(), MIN = 1600;
+    var loaded = document.readyState === 'complete', fontsOk = !document.fonts, shown = 0, t0 = performance.now(), last = t0, MIN = 1600;
     window.addEventListener('load', function () { loaded = true; });
-    if (document.readyState === 'complete') loaded = true;
     if (document.fonts) document.fonts.ready.then(function () { fontsOk = true; });
     var target = function () {
       var done = imgs.filter(function (im) { return im.complete; }).length;
       var f = (done / Math.max(1, imgs.length)) * 0.8 + (fontsOk ? 0.1 : 0) + (loaded ? 0.1 : 0);
       return loaded ? 1 : Math.min(0.99, f);
     };
+
+    var landing = null;                                 /* { from, to, t0, dur } once the count reaches 100 */
+    var land = function (now) {
+      var k = Math.floor(pos) + 3, hit = rows[k];
+      hit.textContent = 'Change'; hit.classList.add('is-hit');
+      /* ease-out cubic starts at 3 x (distance / duration): pick the duration that keeps the current speed */
+      var dist = k - pos;
+      landing = { from: pos, to: k, t0: now, dur: Math.max(.6, 3 * dist / SPEED) * 1000 };
+    };
     var finish = function () {
       try { sessionStorage.setItem('chg-splash', '1'); } catch (e) {}
-      el.classList.add('is-tag');
+      var hit = $('.is-hit', track);
+      el.style.setProperty('--hit-w', hit.getBoundingClientRect().width + 'px');
+      el.classList.add('is-land');
+      window.setTimeout(function () { el.classList.add('is-tag'); }, 250);
       window.setTimeout(function () {
         el.classList.add('is-out');
         window.setTimeout(function () {
           root.classList.remove('is-splash');
           document.dispatchEvent(new Event('chg:splashdone'));
         }, 1000);
-      }, 1400);
+      }, 1700);
     };
     var tick = function (now) {
       if (!root.classList.contains('is-splash')) return;           /* the head script's safety timeout already ended it */
-      var cap = Math.min(1, (now - t0) / MIN);
-      var goal = Math.min(target(), cap);
-      shown += (goal - shown) * 0.2;
-      if (goal >= 1 && 1 - shown < 0.01) shown = 1;
-      num.textContent = Math.floor(shown * 100);
-      if (shown >= 1) finish(); else window.requestAnimationFrame(tick);
+      var dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (!landing) {
+        pos += SPEED * dt;
+        if (pos >= CYCLE) pos -= CYCLE;                              /* the list repeats, so the wrap is invisible */
+        var goal = Math.min(target(), Math.min(1, (now - t0) / MIN));
+        shown += (goal - shown) * 0.2;
+        if (goal >= 1 && 1 - shown < 0.01) shown = 1;
+        num.textContent = Math.floor(shown * 100);
+        if (shown >= 1) land(now);
+      } else {
+        var k = Math.min(1, (now - landing.t0) / landing.dur), e = 1 - Math.pow(1 - k, 3);
+        pos = landing.from + (landing.to - landing.from) * e;
+        if (k >= 1) { place(); finish(); return; }
+      }
+      place();
+      window.requestAnimationFrame(tick);
     };
+    place();
     window.requestAnimationFrame(tick);
   })();
 
