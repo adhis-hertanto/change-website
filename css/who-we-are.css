@@ -1,0 +1,23 @@
+/* Who We Are page. Order: light header with hero image (shared), dark intro band (.pg-who, css/shared.css),
+   Team (.pg-tm), footer (shared). Sizes follow the fluid scale in css/change.css: calc(N * var(--px)). */
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+
+/* Team: line transition full bleed at the top (dark band above thins into white), then the label and the portraits.
+   Same space above (after the line transition) and below. */
+.pg-tm{position:relative;z-index:2;background:var(--surface);color:var(--text-primary)}
+.pg-tm__head{margin-bottom:calc(64 * var(--px-d) + 32 * var(--px-m))}
+.pg-tm__grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-6);row-gap:calc(96 * var(--px-d) + 48 * var(--px-m))}
+
+/* Portrait (4:5, greyscale). Its bottom 20% carries a reversed line transition in white on a clear ground: white strips
+   grow over the photo as it scrolls into view (js/site.js scrubs [data-ln]), so the picture dissolves into the page.
+   The strip unit is 1/93 of that 20%, from the portrait width (container query units). */
+.pg-tm__ph{position:relative;overflow:hidden;aspect-ratio:4 / 5;background:var(--gray-200);container-type:inline-size}
+.chg-root .pg-tm__ph img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;filter:grayscale(1) contrast(1.04)}
+.chg-root .pg-tm__ph .pg-ln{--ln-u:calc(25cqw / 93);--ln-g:transparent;--ln-c:var(--surface);position:absolute;left:0;right:0;bottom:0;z-index:1}
+.chg-root .pg-tm__name{margin:var(--space-5) 0 0;font-size:calc(28 * var(--px-d) + 22 * var(--px-m));font-weight:400;line-height:1.15;letter-spacing:-0.025em;color:var(--gray-950)}
+.chg-root .pg-tm__role{margin:var(--space-2) 0 0;font-size:var(--fs-body);line-height:1.5;color:var(--gray-600)}
+
+@media (max-width:767px){
+  .pg-tm__grid{grid-template-columns:minmax(0,1fr)}
+}

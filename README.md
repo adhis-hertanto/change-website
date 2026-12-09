@@ -16,6 +16,7 @@ then open http://localhost:8000.
 | --- | --- | --- |
 | `index.html` | Home | Home (light header) |
 | `what-we-do.html` | What We Do | What We Do (1440 and 390) |
+| `who-we-are.html` | Who We Are | No board: built from the shared hero, intro band and line transition |
 | `clients.html` | Our Clients | Clients / Dark hero, plus Filter active and Filter sheet open |
 | `experiences.html` | Experiences | Experiences / Dark header |
 | `experience-sats.html` | Experience detail (Singapore Airport Terminal Services) | Experience detail (1440, 390 and Scrolled) |
@@ -30,6 +31,7 @@ css/<page>.css            Page styles
 css/experience-article.css  Experience detail page: corner graphic, credits row, sections, anchor rail, Next experience row
 css/home.css              Home: What We Do cards, Clients, Experiences pile
 css/what-we-do.css        What We Do page frame (pillars section)
+css/who-we-are.css        Who We Are: team portraits
 css/pillars.css           What We Do pillars: list, sticky three-layer image, mobile images
 css/insights.css          Insights text-card carousel section (Home and What We Do)
 css/contact-drawer.css    Contact drawer content and form
@@ -93,6 +95,10 @@ The three greyscale stepped tiles (`assets/img/pillar-*.png`) loop forever. `js/
 - **Splash**: on the first page of a visit (once per session, not after a page transition, not under reduced motion) a gray-950 screen shows a loading count, 0 to 100%, bottom left. The count follows the page load (images, fonts, the load event) but takes at least about 1.6s. At 100% the count fades, the tagline "Change begins with words." rises line by line, holds, and the screen wipes up; the hero heading reveal waits for it. The head script adds `.is-splash` (with a 10s safety timeout); the markup `.splash` sits right after `<body>` on every page.
 - **Appear on scroll**: content blocks below the hero (headings, paragraphs, labels, list items, figures, media, standalone links) get `[data-ap]` and rise and fade in once as they enter, staggered when several enter together; the attribute is removed afterwards. Parts with their own motion are left out: hero, intro band, sector list, logo pile, line transitions, sticky media, statements, footer, drawers. Reduced motion: no effect.
 - **Footer curtain reveal**: the footer's line transition now sits just before `.pg-contact`, as the bottom edge of the page above. While the footer comes into view, its content (`.pg-contact__card`) is held against the bottom of the viewport, so the page above slides away and uncovers it. Only when the footer fits the viewport; reduced motion: normal scrolling.
+
+## Who We Are page
+
+Order: light header (hero image with its own glass crop), intro band (`.pg-who`), Team (`.pg-tm`: line transition, "Our people" label, two columns of portraits, one on mobile), footer. Each portrait `li.pg-tm__p` is a 4:5 greyscale image with a reversed line transition in white over its bottom 20% (`.pg-tm__ph .pg-ln--rev`, transparent ground, unit from the portrait width via container query units), scrubbed to scroll like every `[data-ln]`, so the photo dissolves into the page; then the name (28) and role (body). Portraits, names and roles are placeholders (`assets/img/portrait-placeholder.svg`, `[Name]`). Every page's Who We Are link points here.
 
 ## Clients page
 
