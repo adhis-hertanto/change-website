@@ -1,6 +1,6 @@
-/* Experiences page: filter bar (search, sector, country, year, sort), pagination and the experience detail drawer.
+/* Experiences page: filter bar (search, sector, country, year, sort) and pagination.
    Cards carry data-sector, data-country and data-year; the sector and country options are read from them.
-   Each card carries data-experience="<slug>"; the matching <template data-experience="<slug>"> still fills the drawer when the page opens with #<slug>. */
+   Each card carries data-experience="<slug>" and links to its experience page. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -181,34 +181,10 @@
 
   apply();
 
-  /* ---------- Detail drawer ---------- */
-  var drawer = $('#experience'), flow = drawer && $('.xd__flow', drawer);
-  function template(slug) {
-    slug = String(slug || '').replace(/[^a-z0-9-]/gi, '');
-    return slug ? $('template[data-experience="' + slug + '"]') : null;
-  }
-  function cardFor(slug) { return $('.xg__card[data-experience="' + slug + '"]', section); }
-  function openExperience(slug, trigger) {
-    slug = String(slug || '').replace(/[^a-z0-9-]/gi, '');
-    var tpl = template(slug);
-    if (!tpl || !flow || !window.chgDrawer) return false;
-    flow.textContent = '';
-    flow.appendChild(tpl.content.cloneNode(true));
-    drawer.setAttribute('data-hash', slug);
-    window.chgDrawer.open(drawer, trigger || cardFor(slug));
-    if (location.hash.slice(1) !== slug && history.replaceState) history.replaceState(null, '', location.pathname + location.search + '#' + slug);
-    return true;
-  }
   /* Cards are plain links (SATS opens experience-sats.html); the others have no page yet (href="#"), so do nothing. */
   grid.addEventListener('click', function (e) {
     var card = e.target.closest('.xg__card');
     if (card && card.getAttribute('href') === '#') e.preventDefault();
   });
-  function fromHash() {
-    var slug = decodeURIComponent(location.hash.slice(1));
-    if (drawer && drawer.classList.contains('is-open') && drawer.getAttribute('data-hash') === slug) return;
-    if (template(slug)) openExperience(slug);
-  }
-  window.addEventListener('hashchange', fromHash);
-  fromHash();
+  /* Old drawer links (experiences.html#sats) are redirected by a small inline script in the page head. */
 })();

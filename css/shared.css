@@ -170,7 +170,7 @@
   .pg-contact__mark{margin-top:var(--space-10)}
 }
 
-/* ---------- Drawers (contact, experience detail) ----------
+/* ---------- Drawers (contact) ----------
    720px panel on the right over a 50% scrim with a 14px blur; a full width sheet with 12px top corners
    on mobile. The close button sits on the outer top side of the panel (inside, top right, on mobile).
    js/site.js opens and closes it, traps focus and returns focus to the trigger. */

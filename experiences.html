@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/contact-drawer.css">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/shared.css">
-<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('chg-curtain'))document.documentElement.classList.add('is-arriving')}catch(e){}</script>
+<script>function r(){if(location.hash==='#sats')location.replace('experience-sats.html')}r();addEventListener('hashchange',r);document.documentElement.classList.add('js');try{if(sessionStorage.getItem('chg-curtain'))document.documentElement.classList.add('is-arriving')}catch(e){}</script>
 </head>
 <body class="page-experiences">
 <a class="skip" href="#main">Skip to content</a>
@@ -39,7 +39,7 @@
 <div style="background: var(--surface); color: var(--text-primary)">
 
 
-<!-- EXPERIENCES GRID: filter bar, 3 column cards with gradient shader image, optional client logo card; each card opens the detail drawer -->
+<!-- EXPERIENCES GRID: filter bar, 3 column cards with gradient shader image, optional client logo card; each card links to its experience page -->
 <section class="xg" aria-label="All experiences" id="all-experiences">
 <div class="xg__bar" role="search" aria-label="Filter experiences"><input class="xg__search" type="search" placeholder="Type anything" aria-label="Search experiences" autocomplete="off"><div class="xg__dd"><button class="xg__sel" type="button" id="xg-sector" aria-haspopup="listbox" aria-expanded="false" aria-controls="xg-sector-list" data-filter="sector"><span class="xg__sr">Sector: </span><span class="xg__val">All sectors</span><svg class="chg-icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button><ul class="xg__menu" id="xg-sector-list" role="listbox" aria-label="Sector" tabindex="-1" hidden><li role="option" tabindex="-1" aria-selected="true" data-value="">All sectors</li></ul></div><div class="xg__dd"><button class="xg__sel" type="button" id="xg-country" aria-haspopup="listbox" aria-expanded="false" aria-controls="xg-country-list" data-filter="country"><span class="xg__sr">Country: </span><span class="xg__val">All countries</span><svg class="chg-icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button><ul class="xg__menu" id="xg-country-list" role="listbox" aria-label="Country" tabindex="-1" hidden><li role="option" tabindex="-1" aria-selected="true" data-value="">All countries</li></ul></div><div class="xg__dd"><button class="xg__sel" type="button" id="xg-year" aria-haspopup="listbox" aria-expanded="false" aria-controls="xg-year-list" data-filter="year"><span class="xg__sr">Year: </span><span class="xg__val">All years</span><svg class="chg-icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button><ul class="xg__menu" id="xg-year-list" role="listbox" aria-label="Year" tabindex="-1" hidden><li role="option" tabindex="-1" aria-selected="true" data-value="">All years</li></ul></div><div class="xg__dd"><button class="xg__sel" type="button" id="xg-sort" aria-haspopup="listbox" aria-expanded="false" aria-controls="xg-sort-list" data-filter="sort"><span class="xg__sr">Sort: </span><span class="xg__val">Latest</span><svg class="chg-icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button><ul class="xg__menu" id="xg-sort-list" role="listbox" aria-label="Sort" tabindex="-1" hidden><li role="option" tabindex="-1" aria-selected="true" data-value="latest">Latest</li><li role="option" tabindex="-1" aria-selected="false" data-value="oldest">Oldest</li></ul></div><span class="xg__count" role="status" aria-live="polite">09 experiences</span></div>
 <ul class="xg__grid">
@@ -80,86 +80,6 @@
 </main>
 <div class="dw-scrim" data-drawer-close aria-hidden="true"></div>
 <aside class="dw dr" id="contact" data-drawer role="dialog" aria-modal="true" aria-labelledby="dr-h" tabindex="-1"><button class="dw__close" type="button" data-drawer-close aria-label="Close"><svg class="chg-icon" aria-hidden="true"><use href="#i-close"></use></svg></button><div class="dw__scroll"><h2 class="dr__h" id="dr-h">Let's create great things.</h2><p class="dr__sub">Got a project in mind, a wild idea, or just want to say hey? We’re all ears.</p><form class="ct-fields ct-fields--compact" aria-label="Contact form" data-contact-form novalidate><div class="ct-field"><label for="d-fn">First name<span aria-hidden="true">*</span></label><input id="d-fn" name="first_name" type="text" placeholder="First name" required aria-required="true"></div><div class="ct-field"><label for="d-ln">Last name<span aria-hidden="true">*</span></label><input id="d-ln" name="last_name" type="text" placeholder="Last name" required aria-required="true"></div><div class="ct-field ct-field--full"><label for="d-em">Email<span aria-hidden="true">*</span></label><input id="d-em" name="email" type="email" placeholder="name@company.com" required aria-required="true"></div><div class="ct-field"><label for="d-rg">Location<span aria-hidden="true">*</span></label><div class="ct-select"><select id="d-rg" name="location" required aria-required="true"><option value="">Select a location</option><option>Singapore</option><option>Penang</option><option>Saigon</option></select><svg class="chg-icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></div></div><div class="ct-field"><label for="d-sb">Subject<span aria-hidden="true">*</span></label><div class="ct-select"><select id="d-sb" name="subject" required aria-required="true"><option value="">Select a subject</option><option>Subject</option></select><svg class="chg-icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></div></div><div class="ct-field ct-field--full"><label for="d-msg">Message<span aria-hidden="true">*</span></label><textarea id="d-msg" name="message" rows="3" placeholder="Your message" required aria-required="true"></textarea></div><div class="ct-submit"><p class="ct-req"><span aria-hidden="true">*</span>Mandatory field</p><button class="ct-btn" type="submit"><svg class="chg-icon" aria-hidden="true"><use href="#i-return"></use></svg>Send message</button></div></form></div></aside>
-<!-- EXPERIENCE DETAIL DRAWER: js/experiences.js fills .xd__flow from the matching template below -->
-<aside class="dw xd" data-drawer id="experience" role="dialog" aria-modal="true" aria-labelledby="xd-h" tabindex="-1"><button class="dw__close" type="button" data-drawer-close aria-label="Close"><svg class="chg-icon" aria-hidden="true"><use href="#i-close"></use></svg></button><div class="dw__scroll"><div class="xd__flow"></div></div></aside>
-<!-- Experience content (CMS): one template per card slug; the header holds the logo, name and chips, .xd__cms is free text -->
-<template data-experience="sats">
-<header class="xd__head"><div class="xd__logo">[Client logo]</div><div class="xd__id"><h2 class="xd__name" id="xd-h">Singapore Airport Terminal Services</h2><div class="xg__chips"><span class="xg__chip">Aviation</span><span class="xg__chip">Singapore</span></div></div></header>
-<div class="xd__cms">
-<h2>Creating a purpose-driven brand narrative and integrated talent attraction campaign for Asia's gateway and food service provider.</h2>
-<p>SATS is Asia's gateway and food service provider, keeping airports, airlines and kitchens running across the region. As the business grew, the story it told prospective employees had not kept pace with the work itself.</p>
-<p>We worked with SATS to define a purpose-driven brand narrative and bring it to life in an integrated talent attraction campaign, from research and narrative development through to the touchpoints candidates meet first.</p>
-<figure><img src="assets/img/photo-01.jpg" alt="" loading="lazy"><figcaption>[Image caption]</figcaption></figure>
-<h3>The brief</h3>
-<p>SATS needed to attract and keep talent in a tight market, where frontline roles compete with every other service industry. Candidates knew the name but not the work, and the roles they saw rarely showed the scale and craft behind them.</p>
-<h3>Our approach</h3>
-<p>We started by listening. Interviews and workshops with leaders and frontline teams across ground handling, cargo and food solutions surfaced what people valued most about the work: the pride of keeping Asia connected and fed.</p>
-<blockquote>[Pull quote from the client]</blockquote>
-<figure><img src="assets/img/photo-03.jpg" alt="" loading="lazy"><figcaption>Workshops with frontline teams shaped the narrative.</figcaption></figure>
-<h3>What we delivered</h3>
-<ul><li>A brand narrative and messaging framework</li><li>An employee value proposition</li><li>A campaign toolkit for the careers site, social, recruitment events and on-site environments</li></ul>
-<figure><img src="assets/img/photo-04.jpg" alt="" loading="lazy"><figcaption>Campaign touchpoints across the careers site and recruitment events.</figcaption></figure>
-<h3>The result</h3>
-<p>The narrative now anchors how SATS describes itself to candidates and to its own people, giving recruitment and internal communications one shared story to work from.</p>
-<p>[Result metric to confirm]</p>
-</div>
-</template>
-<template data-experience="singapore-airlines">
-<header class="xd__head"><div class="xd__logo"><img src="assets/logos/singapore-airlines.svg" alt="Singapore Airlines logo"></div><div class="xd__id"><h2 class="xd__name" id="xd-h">Singapore Airlines</h2><div class="xg__chips"><span class="xg__chip">Aviation</span><span class="xg__chip">Singapore</span></div></div></header>
-<div class="xd__cms">
-<p>A three-year investment branding narrative for the world's most awarded airline.</p>
-<p>[Case study content]</p>
-</div>
-</template>
-<template data-experience="challs">
-<header class="xd__head"><div class="xd__logo"><img src="assets/logos/challs.svg" alt="Challs logo"></div><div class="xd__id"><h2 class="xd__name" id="xd-h">Challs</h2><div class="xg__chips"><span class="xg__chip">[Sector]</span><span class="xg__chip">Singapore</span></div></div></header>
-<div class="xd__cms">
-<p>Singapore market entry research for a leading household brand.</p>
-<p>[Case study content]</p>
-</div>
-</template>
-<template data-experience="petrosains">
-<header class="xd__head"><div class="xd__logo"><img class="xd__limg--pad" src="assets/logos/petrosains.svg" alt="Petrosains logo"></div><div class="xd__id"><h2 class="xd__name" id="xd-h">Petrosains</h2><div class="xg__chips"><span class="xg__chip">Education</span><span class="xg__chip">Malaysia</span></div></div></header>
-<div class="xd__cms">
-<p>A new brand narrative and purpose for Malaysia's edutainment experience.</p>
-<p>[Case study content]</p>
-</div>
-</template>
-<template data-experience="petronas">
-<header class="xd__head"><div class="xd__logo"><img src="assets/logos/petronas-brands.svg" alt="Petronas logo"></div><div class="xd__id"><h2 class="xd__name" id="xd-h">Petronas</h2><div class="xg__chips"><span class="xg__chip">Energy</span><span class="xg__chip">Malaysia</span></div></div></header>
-<div class="xd__cms">
-<p>[Project one-liner]</p>
-<p>[Case study content]</p>
-</div>
-</template>
-<template data-experience="maxis">
-<header class="xd__head"><div class="xd__logo"><img src="assets/logos/maxis.svg" alt="Maxis logo"></div><div class="xd__id"><h2 class="xd__name" id="xd-h">Maxis</h2><div class="xg__chips"><span class="xg__chip">Telecommunications</span><span class="xg__chip">Malaysia</span></div></div></header>
-<div class="xd__cms">
-<p>[Project one-liner]</p>
-<p>[Case study content]</p>
-</div>
-</template>
-<template data-experience="sapura">
-<header class="xd__head"><div class="xd__logo"><img src="assets/logos/sapura-energy.svg" alt="Sapura logo"></div><div class="xd__id"><h2 class="xd__name" id="xd-h">Sapura</h2><div class="xg__chips"><span class="xg__chip">Energy</span><span class="xg__chip">Malaysia</span></div></div></header>
-<div class="xd__cms">
-<p>[Project one-liner]</p>
-<p>[Case study content]</p>
-</div>
-</template>
-<template data-experience="caltex">
-<header class="xd__head"><div class="xd__logo"><img src="assets/logos/caltex.svg" alt="Caltex logo"></div><div class="xd__id"><h2 class="xd__name" id="xd-h">Caltex</h2><div class="xg__chips"><span class="xg__chip">Energy</span><span class="xg__chip">[Country]</span></div></div></header>
-<div class="xd__cms">
-<p>[Project one-liner]</p>
-<p>[Case study content]</p>
-</div>
-</template>
-<template data-experience="client">
-<header class="xd__head"><div class="xd__logo">[Client logo]</div><div class="xd__id"><h2 class="xd__name" id="xd-h">[Client]</h2><div class="xg__chips"><span class="xg__chip">[Sector]</span><span class="xg__chip">[Country]</span></div></div></header>
-<div class="xd__cms">
-<p>[Project one-liner]</p>
-<p>[Case study content]</p>
-</div>
-</template>
 <div class="curtain" aria-hidden="true"></div>
 </div>
 <script src="js/site.js" defer></script>

@@ -1,0 +1,76 @@
+/* Experience detail page (ExperienceDetail 1440, ExperienceDetailMobile 390 and ExperienceDetailScrolled boards).
+   A single reading column on white: back link, headline, credits row, then five sections with a sticky
+   anchor rail (desktop, columns 1 to 3) or a horizontal bar stuck to the top of the screen (mobile),
+   and a ruled Next experience row above the footer. Nav, footer and drawers are shared (css/shared.css).
+   The light fluted corner graphic sits behind the nav and headline.
+   Sizes follow the fluid scale in css/change.css: calc(N * var(--px)), N being the board value;
+   calc(D * var(--px-d) + M * var(--px-m)) where desktop and mobile differ. */
+body{margin:0}
+a{color:inherit}a:hover{color:inherit}
+
+.dt{position:relative;box-sizing:border-box;background:#fff;color:var(--text-primary);padding:calc(48 * var(--px-d) + 32 * var(--px-m)) var(--sp) 0;--dt-off:32px}
+.dt > *:not(.dt__fl){position:relative;z-index:1}
+
+/* corner graphic: behind the nav and headline, faded toward the centre and bottom, not interactive */
+.dt__fl{position:absolute;z-index:0;top:calc(-68 * var(--px-d) - 58 * var(--px-m));right:0;width:46%;height:calc(708 * var(--px-d) + 358 * var(--px-m));pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 100% 100% at 100% 0%,#000 28%,transparent 74%);mask-image:radial-gradient(ellipse 100% 100% at 100% 0%,#000 28%,transparent 74%)}
+.dt__fl img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;opacity:.9;filter:grayscale(1);-webkit-user-select:none;user-select:none}
+@media (max-width:767px){.dt__fl{width:80%}}
+
+/* back link, headline, credits row */
+.dt__back{display:inline-flex;align-items:center;gap:8px;font-size:max(14px,calc(16 * var(--px)));font-weight:500;line-height:1.3;text-decoration:none;color:var(--gray-600);transition:color var(--duration-fast) var(--ease-out-quart)}
+.dt__back:hover{color:var(--text-primary)}
+.dt__back:focus-visible,.dt__next:focus-visible,.dt__toc a:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
+.chg-root .dt__title{margin:calc(32 * var(--px)) 0 0;max-width:calc(1040 * var(--px));font-size:calc(58 * var(--px-d) + 34 * var(--px-m));line-height:1.04;letter-spacing:-0.035em;color:var(--gray-950)}
+.dt__meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--space-6);row-gap:var(--space-5);margin:calc(64 * var(--px-d) + 40 * var(--px-m)) 0 0;padding:var(--space-6) 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.dt__meta div{display:grid;gap:8px}
+.dt__meta dt{margin:0;font-size:max(12px,calc(12 * var(--px)));line-height:1.2;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-500);font-weight:600}
+.dt__meta dd{margin:0;font-size:max(15px,calc(17 * var(--px)));line-height:1.35;font-weight:300;color:var(--text-primary)}
+
+/* body: anchor rail and the five sections */
+.dt__body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);padding-top:var(--space-16)}
+.dt__rail{grid-column:1 / span 3;align-self:start;position:sticky;top:32px}
+.dt__toc{list-style:none;margin:0;padding:0}
+.dt__toc a{display:flex;align-items:center;gap:calc(12 * var(--px));padding:calc(10 * var(--px)) 0;font-size:max(14px,calc(17 * var(--px)));line-height:1.3;letter-spacing:-0.01em;text-decoration:none;color:var(--gray-500);transition:color var(--duration-base) var(--ease-in-out)}
+/* the 8px square is the same marker as the current item in the nav menu; its space is always reserved */
+.dt__toc a::before{content:"";width:8px;height:8px;flex:none;background:var(--gray-950);opacity:0;transition:opacity var(--duration-base) var(--ease-in-out)}
+.dt__toc a:hover{color:var(--text-primary)}
+.dt__toc a.is-active{color:var(--gray-950)}
+.dt__toc a.is-active::before{opacity:1}
+
+.dt__main{grid-column:5 / span 7;min-width:0}
+.dt__sec{padding:0 0 var(--space-20);scroll-margin-top:var(--dt-off)}
+.dt__sec + .dt__sec{padding-top:var(--space-12);border-top:1px solid var(--border)}
+.dt__sec h2{scroll-margin-top:var(--dt-off)}
+.dt__sec h2:focus{outline:none}
+.chg-root .dt__sec h2{margin:0 0 var(--space-6);font-size:calc(34 * var(--px-d) + 28 * var(--px-m));line-height:1.1;letter-spacing:-0.025em}
+.chg-root .dt__sec p{margin:0 0 var(--space-5);font-size:max(15px,calc(18 * var(--px-d) + 16 * var(--px-m)));line-height:1.6;color:var(--gray-700)}
+.dt__sec ul{margin:0 0 var(--space-5);padding-left:1.1em;display:grid;gap:var(--space-2);font-size:max(15px,calc(18 * var(--px-d) + 16 * var(--px-m)));line-height:1.5;font-weight:300;color:var(--gray-700)}
+.dt__sec figure{margin:var(--space-8) 0 0}
+.dt__sec figure img{display:block;width:100%;height:auto;aspect-ratio:3 / 2;object-fit:cover;filter:grayscale(1) contrast(1.04);background:var(--gray-200)}
+.dt__sec figcaption{margin-top:var(--space-3);font-size:max(13px,calc(14 * var(--px)));line-height:1.4;color:var(--gray-600)}
+.dt__sec blockquote{margin:var(--space-8) 0;padding:0 0 0 var(--space-6);border-left:2px solid var(--gray-950);font-size:max(20px,calc(28 * var(--px-d) + 22 * var(--px-m)));line-height:1.25;letter-spacing:-0.02em;color:var(--gray-950)}
+
+/* Next experience: a ruled full bleed row above the footer */
+.dt__next{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-6);margin:0 calc(-1 * var(--sp));padding:var(--space-10) var(--sp);border-top:1px solid var(--border);text-decoration:none;color:inherit;transition:background var(--duration-fast) var(--ease-out-quart)}
+.dt__next:hover{background:var(--gray-100)}
+.dt__next small{display:block;margin-bottom:var(--space-3);font-size:max(12px,calc(12 * var(--px)));letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--gray-500)}
+.dt__next strong{font-size:calc(44 * var(--px-d) + 28 * var(--px-m));line-height:1.05;letter-spacing:-0.03em;font-weight:400}
+.dt__next span{font-size:calc(32 * var(--px));line-height:1}
+
+/* mobile: the rail is a horizontal bar of the five names stuck to the top of the screen */
+@media (max-width:767px){
+  .dt__meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dt__body{display:block;padding-top:0;margin-top:var(--space-6)}
+  .dt__rail{position:sticky;top:0;z-index:5;margin:0 calc(-1 * var(--sp));padding:0 var(--sp);background:#fff;border-bottom:1px solid var(--border)}
+  .dt__toc{display:flex;gap:var(--space-6);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .dt__toc::-webkit-scrollbar{display:none}
+  .dt__toc li{flex:none}
+  .dt__toc a{padding:calc(16 * var(--px)) 0;font-size:max(14px,calc(15 * var(--px)));white-space:nowrap}
+  .dt__main{padding-top:var(--space-10)}
+  .dt__sec{padding-bottom:var(--space-12)}
+  .dt__sec + .dt__sec{padding-top:var(--space-8)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .dt__toc a,.dt__toc a::before,.dt__back,.dt__next{transition:none}
+}

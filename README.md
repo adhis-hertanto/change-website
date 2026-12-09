@@ -17,15 +17,17 @@ then open http://localhost:8000.
 | `index.html` | Home | Home (light header) |
 | `what-we-do.html` | What We Do | What We Do (1440 and 390) |
 | `clients.html` | Our Clients | Clients / Dark hero, plus Filter active and Filter sheet open |
-| `experiences.html` | Experiences, with the experience detail drawer | Experiences / Dark header, plus Detail drawer |
+| `experiences.html` | Experiences | Experiences / Dark header |
+| `experience-sats.html` | Experience detail (Singapore Airport Terminal Services) | Experience detail (1440, 390 and Scrolled) |
 
-The contact drawer (Contact / Drawer open) is on every page and opens from Get in touch in the nav and the footer. Experience cards on the Experiences page are plain links: SATS goes to `experience-sats.html`, the others are `href="#"` with `data-experience="<slug>"` until their pages exist.
+The contact drawer (Contact / Drawer open) is on every page and opens from Get in touch in the nav and the footer. Experience cards on the Experiences page are plain links: SATS goes to `experience-sats.html`, the others are `href="#"` with `data-experience="<slug>"` until their pages exist. The old drawer link `experiences.html#sats` redirects to `experience-sats.html`. The Home Experiences circle for Singapore Airlines also opens `experience-sats.html` (the pile has no SATS circle).
 
 ## Structure
 
 ```
 css/change.css            Design system: tokens, type roles, components
 css/<page>.css            Page styles
+css/experience-article.css  Experience detail page: corner graphic, credits row, sections, anchor rail, Next experience row
 css/home.css              Home: What We Do cards, Clients, Experiences pile
 css/what-we-do.css        What We Do page frame (pillars section)
 css/pillars.css           What We Do pillars: list, sticky three-layer image, mobile images
@@ -38,7 +40,8 @@ js/home.js                Home: pillar card stacking tint, sector list + lens cu
 js/insights.js            Insights carousel (Previous / Next, counter, drag, arrow keys)
 js/pillars.js             What We Do: scroll-linked wipe between the three pillar images
 js/clients.js             Sector pill filter (All clients, Clear), result count, mobile Filters bottom sheet
-js/experiences.js         Filter bar, pagination (experience detail drawer code still present until the detail page lands)
+js/experiences.js         Filter bar, pagination
+js/experience-article.js  Experience detail: anchor rail (smooth scroll, active link, hash, mobile bar)
 assets/                   Brand marks, client logos, images (hero crops, greyscale pillar tiles, fluted corners)
 ```
 
@@ -82,13 +85,21 @@ Order: light header, intro band (`.pg-who`), Clients (`.pg-cx`: line transition,
 
 Order: light header, Experiences (`.xg`: filter bar, 3 column card grid, pagination), footer. The filter bar `.xg__bar` has the search field, Sector / Country / Year dropdowns and Latest / Oldest sort (all from `data-sector`, `data-country`, `data-year` on each card) and the result count on the right. Cards `a.xg__card` (2 columns below 1024px, 1 on mobile) show a greyscale glass shade (`assets/img/glass-c-0N.png`, tinted per card), the client logo in a white tile (SATS has none, as on the board), name and chips. Pagination `.ex-pager` is built by js/experiences.js (9 per page; first, last and neighbouring pages with an ellipsis); with the current 9 cards there is a single page.
 
+## Experience detail page
+
+Order: nav on the white header (`.pg-hs`, no hero image), then `main.dt` (`css/experience-article.css`, `js/experience-article.js`): back link to Experiences, headline, credits row `dl.dt__meta` (Client, Sector, Country, Year), the five sections in `article.dt__main` (Overview, The brief, Our approach, What we delivered, The result), the ruled Next experience row `a.dt__next` (stand-in: Singapore Airlines), then the shared footer. The light fluted corner graphic `.dt__fl` (`assets/img/corner-fluted-light.png`, 46% wide and 708px high, 80% and 358px on mobile) sits behind the nav and headline with a radial mask and no pointer events.
+
+- **Anchor rail** `.dt__rail` (`ol.dt__toc[data-toc]`): the five names, no label or track line, in columns 1 to 3 and sticky 32px from the top. The active link has an 8px square on its left and gray-950 text, the others gray-500 with the square space reserved. Mobile: a horizontal bar of the names stuck to the top of the screen (`position: sticky; top: 0`) that scrolls sideways to keep the active name in view.
+- **Behaviour** (js/experience-article.js): a click or Enter scrolls to the section over 800ms with ease-out-expo (own animation, 32px offset, plus the bar height on mobile; stops on wheel, touch or key; reduced motion jumps) and moves focus to the section heading (`h2[tabindex=-1]`). The active link is the last section whose top has passed 35% of the viewport height; the square fades with CSS. The hash follows the active section through `history.replaceState`, so nothing jumps, and a page opened with `#approach` is placed with the same offset.
+- **Images** sit in the sections as `figure` at 3:2, greyscale, with a caption (`photo-01`, `photo-03`, `photo-04`).
+
 ## Drawers
 
 Any `<aside class="dw" data-drawer id="...">` is a drawer: a 720px panel on the right, a full width sheet on mobile. An element with `data-drawer-open="<id>"` opens it, and so does `#<id>` in the URL. Esc, the close button or a click on the blurred background closes it. Focus moves to the close button and stays inside the drawer, the page behind is inert, and focus returns to whatever opened it. Under reduced motion it appears without sliding. Scripts can call `window.chgDrawer.open(el, trigger)` and `window.chgDrawer.close()`.
 
 ## Experience content
 
-Each experience's drawer content lives in a `<template data-experience="<slug>">` in `experiences.html`: the header data, then free-form content (headings, paragraphs, figures with captions, a quote, lists) in any order, as it would come from the CMS. Only SATS has drafted content; the others hold placeholders.
+Each experience is its own page, `experience-<slug>.html`, copied from `experience-sats.html`: the headline, the credits row, then the five sections, each with free-form content (paragraphs, figures with captions, a quote, a list) as it would come from the CMS. Only SATS has drafted content (`experience-sats.html`); the other cards on the Experiences page have no page yet. Section names are drafted; replace them with the real case study structure. The SATS text is the former drawer copy.
 
 ## Responsiveness
 
@@ -107,18 +118,18 @@ When adding styles, use the board value with `var(--px)` rather than a plain `px
 
 Copy in [square brackets] is a placeholder from the design and needs real content:
 
-- [Project one-liner] on the Clients hover and the experience drawers (only Singapore Airlines, Challs and Petrosains have drafted lines).
+- [Project one-liner] on the Clients hover (only Singapore Airlines, Challs and Petrosains have drafted lines).
 - [Street address] and [Postal code] for Singapore, Penang and Saigon in the footer.
-- [Case study content] in every experience drawer except SATS; [Client logo], [Image caption], [Pull quote from the client] and [Result metric to confirm] in the SATS drawer.
+- Experience pages for every experience except SATS; [Year], [Image caption], [Pull quote from the client] and [Result metric to confirm] on the SATS page. The Next experience row (Singapore Airlines) is a stand-in and links to the Experiences list.
 - [Sector], [Country] and [Client] on the Experiences cards still marked as placeholders (Challs sector, Caltex country, the last card).
 
-Drafted copy to confirm: the hero intro lines on Clients, What We Do and Experiences; the Home Experiences heading; the Insights headline, items and tags (stand-ins); the SATS drawer article.
+Drafted copy to confirm: the hero intro lines on Clients, What We Do and Experiences; the Home Experiences heading; the Insights headline, items and tags (stand-ins); the SATS article and its five section names.
 
 Also open:
 
 - Client to sector mapping. The Clients tabs read `data-sector` on each tile; only Energy (Caltex, Petronas, Sapura) is set, so the other tabs show no clients yet. Which clients have no case study (Swire, Nestle, Hongkong Land and Electrolux turn grey only) is a stand-in.
 - Experience years. The All years filter reads `data-year` on each card; none is set.
 - Contact form backend. The form validates and then opens the visitor's mail app (see `sendForm()` in `js/site.js`).
-- Link targets that have no page yet: the Home Experiences circles all open `experiences.html` for now (the drawer opens with `experiences.html#<slug>` once the detail pages exist; each circle carries `data-experience`), Insights items, LinkedIn, Privacy Policy and Terms of Use point to `#`.
+- Link targets that have no page yet: the Home Experiences circles open `experiences.html` for now, except Singapore Airlines, which opens `experience-sats.html` (each circle carries `data-experience`; point them at their pages once those exist); the Clients tile for Singapore Airlines still links to `experiences.html#singapore-airlines`, Insights items, LinkedIn, Privacy Policy and Terms of Use point to `#`.
 - A cropped Petrosains logo (the current file is a full page, scaled up and set to black).
 - Hero image motion. The hero images are still crops of the 3D logo behind fluted glass; the design has the logo turning slowly behind the ribs (a WebGL shader).
