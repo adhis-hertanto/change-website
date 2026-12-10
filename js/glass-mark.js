@@ -9,7 +9,7 @@
      The C comes straight from the brand SVG (assets/brand/change-icon-on-dark.svg). Its outline is cut into thin
      radial slices around the C's centre, and every slice is extruded into a thin glass card with rounded corners. The plates never
      leave their place: at progress 0 each is a narrow slat with wide gaps between, and as progress rises they widen
-     until the gaps close and the C is solid (a hairline seam stays, like fluted glass). The square is cut into strips
+     until the gaps close and the C is solid (at full progress each group swaps to one unsliced piece, so no seams or lines remain). The square is cut into strips
      the same way and closes last.
 
    One value drives everything: progress, 0 = open slats, 1 = the solid logo. A spring smooths it, so any source
@@ -234,58 +234,60 @@ function logoParts(o) {
     const poly = wedgeClip(outline, 0, 0, a0, a1, o.gap);
     if (!poly) continue;
     const am = (a0 + a1) / 2;
-    frags.push({ poly, axis: new THREE.Vector2(Math.cos(am), Math.sin(am)), order: k / n });
+    frags.push({ poly, axis: new THREE.Vector2(Math.cos(am), Math.sin(am)), order: k / n, group: 0 });
   }
   // the square: cut into strips the same way, closing last
   const sx = SQ.x - C_CENTRE.x + SQ.s / 2, sy = -(SQ.y - C_CENTRE.y) - SQ.s / 2;
-  frags.push(...squareParts(sx, sy, SQ.s, 3, o, 0.92, 0.08));
-  return { frags, radius: 10.2 };
+  const sq = squareParts(sx, sy, SQ.s, 3, o, 0.92, 0.08, 0, 1);
+  frags.push(...sq.frags);
+  return { frags, solids: [{ shape: new THREE.Shape(outline), z: 0 }, sq.solid], radius: 10.2 };
 }
 
-function ringParts(cx, cy, rIn, rOut, o, orderOffset = 0, orderScale = 1, z = 0, start = 90) {
+function ringParts(cx, cy, rIn, rOut, o, orderOffset = 0, orderScale = 1, z = 0, start = 90, group = 0) {
   const out = [], n = o.slices, step = (Math.PI * 2) / n, s0 = THREE.MathUtils.degToRad(start);
   for (let k = 0; k < n; k++) {
     const a0 = s0 + k * step, a1 = a0 + step;
     const poly = wedgeClip(sectorPoly(cx, cy, rIn, rOut, a0, a1), cx, cy, a0, a1, o.gap);
     if (!poly) continue;
     const am = (a0 + a1) / 2;
-    out.push({ poly, axis: new THREE.Vector2(Math.cos(am), Math.sin(am)), order: orderOffset + (k / n) * orderScale, z });
+    out.push({ poly, axis: new THREE.Vector2(Math.cos(am), Math.sin(am)), order: orderOffset + (k / n) * orderScale, z, group });
   }
-  return out;
+  // the same ring in one piece, shown once every slat of it has closed
+  const shape = new THREE.Shape().absarc(cx, cy, rOut, 0, Math.PI * 2, false);
+  if (rIn > 0) shape.holes.push(new THREE.Path().absarc(cx, cy, rIn, 0, Math.PI * 2, true));
+  return { frags: out, solid: { shape, z } };
 }
-function squareParts(cx, cy, size, strips, o, orderOffset = 0, orderScale = 1, z = 0) {
+function squareParts(cx, cy, size, strips, o, orderOffset = 0, orderScale = 1, z = 0, group = 0) {
   const h = size / 2;
   const sq = [new THREE.Vector2(cx - h, cy - h), new THREE.Vector2(cx + h, cy - h), new THREE.Vector2(cx + h, cy + h), new THREE.Vector2(cx - h, cy + h)];
   const out = [], w = size / strips;
   for (let k = 0; k < strips; k++) {
     const poly = stripClip(sq, cx - h + k * w, cx - h + (k + 1) * w, o.gap);
-    if (poly) out.push({ poly, axis: new THREE.Vector2(0, 1), order: orderOffset + (k / strips) * orderScale, z });
+    if (poly) out.push({ poly, axis: new THREE.Vector2(0, 1), order: orderOffset + (k / strips) * orderScale, z, group });
   }
-  return out;
+  return { frags: out, solid: { shape: new THREE.Shape(sq), z } };
+}
+// several ring/square groups -> one shape description
+function joinParts(list, radius) {
+  return { frags: list.flatMap(g => g.frags), solids: list.map(g => g.solid), radius };
 }
 
 // Pillar marks. Each speaks the same glass language as the C.
 const SHAPES = {
   logo: logoParts,
   // Change Activation: structure meets momentum. A ring (the C, closed) with the square set against it.
-  activation: o => ({
-    frags: [...ringParts(-1.6, 1.2, 4.6, 7.6, o, 0, 0.8), ...squareParts(5.4, -5.0, 5.4, 6, o, 0.75, 0.25, 1.2)],
-    radius: 10.5,
-  }),
+  activation: o => joinParts([ringParts(-1.6, 1.2, 4.6, 7.6, o, 0, 0.8, 0, 90, 0), squareParts(5.4, -5.0, 5.4, 6, o, 0.75, 0.25, 1.2, 1)], 10.5),
   // Culture Transformation: three discs stacked (each with a small core, so the slices do not meet in a point), layers of people moving as one.
-  culture: o => ({
-    frags: [
-      ...ringParts(0, 5.4, 1.3, 4.4, { ...o, slices: Math.round(o.slices * 0.75) }, 0, 0.34, -1.4),
-      ...ringParts(0, 0, 1.3, 4.4, { ...o, slices: Math.round(o.slices * 0.75) }, 0.33, 0.34, 0),
-      ...ringParts(0, -5.4, 1.3, 4.4, { ...o, slices: Math.round(o.slices * 0.75) }, 0.66, 0.34, 1.4),
-    ],
-    radius: 10.5,
-  }),
+  culture: o => {
+    const q = { ...o, slices: Math.round(o.slices * 0.75) };
+    return joinParts([
+      ringParts(0, 5.4, 1.3, 4.4, q, 0, 0.34, -1.4, 90, 0),
+      ringParts(0, 0, 1.3, 4.4, q, 0.33, 0.34, 0, 90, 1),
+      ringParts(0, -5.4, 1.3, 4.4, q, 0.66, 0.34, 1.4, 90, 2),
+    ], 10.5);
+  },
   // Brand Shared Expression: two rings overlapping, one voice made of many.
-  brand: o => ({
-    frags: [...ringParts(-3, 0, 3.6, 6.4, o, 0, 0.55, -0.9, 0), ...ringParts(3, 0, 3.6, 6.4, o, 0.45, 0.55, 0.9, 180)],
-    radius: 10.5,
-  }),
+  brand: o => joinParts([ringParts(-3, 0, 3.6, 6.4, o, 0, 0.55, -0.9, 0, 0), ringParts(3, 0, 3.6, 6.4, o, 0.45, 0.55, 0.9, 180, 1)], 10.5),
 };
 
 /* ---- environment: a dark studio with soft boxes, neutral only ------------------------------------------------ */
@@ -435,13 +437,16 @@ export function createGlassMark(el, options = {}) {
       // card; as it widens into the solid C they square up, so the logo stays exact.
       'float gmThinness(){ return smoothstep(0.45, 0.15, vGmS); }',
       'float gmSdf(){',
-      '  vec2 h = vGmBox.yz; float r = min(vGmBox.w * gmThinness(), min(h.x, h.y) * 0.95);',
+      '  vec2 h = vGmBox.yz; float r = min(max(vGmBox.w, 0.0) * gmThinness(), min(h.x, h.y) * 0.95);',
       '  vec2 d = abs(vec2(vGmP.y - vGmBox.x, vGmP.z)) - h + r;',
       '  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;',
       '}',
     ].join('\n') + '\n' + sh.fragmentShader
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat gmSd = gmSdf();\nif (gmSd > 1e-4) discard;')
       .replace('#include <opaque_fragment>', [
+        // solid pieces (gmBox.w < 0) carry no lines; on plates every line fades out as it reaches full width,
+        // so the closed mark reads as one clean piece of glass
+        'float gmKeep = step(-0.5, vGmBox.w) * (1.0 - smoothstep(0.8, 0.99, vGmS));',
         'float gmBroad = step(0.6, abs(vGmN.x));',
         'float gmW = fwidth(gmSd) * 1.6 + 1e-5;',
         'float gmLine = (1.0 - smoothstep(0.0, gmW, -gmSd)) * gmBroad;',
@@ -455,17 +460,19 @@ export function createGlassMark(el, options = {}) {
         'float gmFr = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), uRimPow) * uRim;',
         'float gmT = dot(normalize(vec2(-0.55, 0.85)), vWorldPosition.xy) / uRad;',
         'float gmF = pow(smoothstep(-0.7, 1.05, gmT), 1.6) * uFace;',
-        'outgoingLight += uLineCol * uEdge * max(max(gmLine, gmThin), gmCapLine) + vec3(0.86, 0.88, 0.9) * (gmFr + gmF + gmPanel);',
+        'outgoingLight += uLineCol * uEdge * max(max(gmLine, gmThin), gmCapLine) * gmKeep + vec3(0.86, 0.88, 0.9) * (gmFr + gmF + gmPanel);',
         '#include <opaque_fragment>',
       ].join('\n'));
   };
 
-  let frags = [];      // { mesh, home: Vector3, theta (tangent angle), order, open (pointer, smoothed) }
+  let frags = [];      // { mesh, home: Vector3, theta (tangent angle), order, open (pointer, smoothed), group }
+  let solids = [];     // one unsliced mesh per group, swapped in once all of that group's plates have closed
   let radius = 10;
 
   function buildMeshes() {
     for (const f of frags) { pivot.remove(f.mesh); f.mesh.geometry.dispose(); }
-    frags = [];
+    for (const m of solids) { pivot.remove(m); m.geometry.dispose(); }
+    frags = []; solids = [];
     const make = typeof o.shape === 'function' ? o.shape : SHAPES[o.shape] || SHAPES.logo;
     const parts = make(o);
     radius = parts.radius; U.uRad.value = radius;
@@ -490,7 +497,20 @@ export function createGlassMark(el, options = {}) {
       mesh.position.copy(home);
       mesh.rotation.z = theta;
       pivot.add(mesh);
-      frags.push({ mesh, home, theta, order: p.order, open: 0 });
+      frags.push({ mesh, home, theta, order: p.order, open: 0, group: p.group || 0 });
+    }
+    for (const s of parts.solids || []) {
+      const geo = new THREE.ExtrudeGeometry(s.shape, { ...extrude, curveSegments: 48 });
+      geo.translate(0, 0, -o.depth / 2);
+      geo.computeVertexNormals();
+      const n = geo.attributes.position.count, box = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) box.set([0, 1e3, o.depth / 2, -1], i * 4); // w = -1: solid, no corner cut or lines
+      geo.setAttribute('gmBox', new THREE.BufferAttribute(box, 4));
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.position.z = s.z || 0;
+      mesh.visible = false;
+      pivot.add(mesh);
+      solids.push(mesh);
     }
   }
   buildMeshes();
@@ -604,6 +624,14 @@ export function createGlassMark(el, options = {}) {
       const w = (minW + (1 - minW) * e) * (1 - f.open * 0.55);
       f.mesh.scale.set(Math.max(0.02, w), 1, 1);
       f.mesh.rotation.set(0, tw * (1 - e), f.theta, 'ZYX');
+      f.w = w;
+    }
+    // 5. a group whose plates have all closed shows as one solid piece: no seams, no fragment lines
+    if (solids.length) {
+      const closed = solids.map(() => true);
+      for (const f of frags) if (f.w < 0.995) closed[f.group] = false;
+      for (const f of frags) f.mesh.visible = !closed[f.group];
+      solids.forEach((m, g) => { m.visible = closed[g]; });
     }
     return moving;
   }
