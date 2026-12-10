@@ -15,7 +15,7 @@
      createPillarMark(element, { shape: 'activation', theme: 'dark' });   // theme: dark | light | grey
 */
 import * as THREE from './vendor/three.module.min.js';
-import { GRAY, buildEnvironment, buildBackdrop, supportsWebGL, clamp01, easeInOut, loopTarget } from './glass-mark.js?v=11';
+import { GRAY, buildEnvironment, buildBackdrop, supportsWebGL, clamp01, easeInOut, loopTarget, splashUp } from './glass-mark.js?v=12';
 
 const DEFAULTS = {
   shape: 'activation', theme: 'dark', greyGlass: 'dark',
@@ -252,7 +252,7 @@ export function createPillarMark(el, options = {}) {
   }
   function render(now) {
     raf = 0;
-    if (!visible || !ready) return;
+    if (!visible || !ready || splashUp()) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const moving = update(dt, (now - t0) / 1000);
     // o.hidden(): the frame is fully covered (a What We Do layer under the next one, or clipped away): after its first
@@ -264,12 +264,14 @@ export function createPillarMark(el, options = {}) {
     }
     if (moving) raf = requestAnimationFrame(render);
   }
-  function wake() { if (!visible || raf) return; last = performance.now(); raf = requestAnimationFrame(render); }
+  function wake() { if (!visible || raf || splashUp()) return; last = performance.now(); raf = requestAnimationFrame(render); }
 
   const io = new IntersectionObserver(es => { for (const e of es) onScreen = e.isIntersecting; visible = onScreen && !document.hidden; if (visible) { dirty = true; wake(); } }, { rootMargin: '120px' });
   io.observe(el);
   const onVis = () => { visible = onScreen && !document.hidden; if (visible) { dirty = true; wake(); } };
   document.addEventListener('visibilitychange', onVis);
+  const onSplash = () => { dirty = true; wake(); };   // nothing draws under the first-visit splash
+  document.addEventListener('chg:splashdone', onSplash);
   const ro = new ResizeObserver(() => { frame(); wake(); });
   ro.observe(el);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; });
@@ -289,7 +291,7 @@ export function createPillarMark(el, options = {}) {
     restart() { t0 = performance.now(); progress = 0; velocity = 0; o.mode = 'loop'; wake(); },
     dispose() {
       cancelAnimationFrame(raf); io.disconnect(); ro.disconnect();
-      document.removeEventListener('visibilitychange', onVis);
+      document.removeEventListener('visibilitychange', onVis); document.removeEventListener('chg:splashdone', onSplash);
       el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', onLeave);
       scene.traverse(m => { if (m.isMesh) { m.geometry.dispose(); [].concat(m.material).forEach(x => x.dispose()); } });
       envRT.dispose(); renderer.dispose(); canvas.remove(); el.removeAttribute('data-glass-mark');

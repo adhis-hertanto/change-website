@@ -296,12 +296,14 @@
       landing = { from: pos, to: k, t0: now, dur: Math.max(.6, 3 * dist / SPEED) * 1000 };
     };
     var finish = function () {
+      if (el.classList.contains('is-out')) return;               /* the head script's safety cut is already wiping it */
       try { sessionStorage.setItem('chg-splash', '1'); } catch (e) {}
       var hit = $('.is-hit', track);
       el.style.setProperty('--hit-w', hit.getBoundingClientRect().width + 'px');
       el.classList.add('is-land');
       window.setTimeout(function () { el.classList.add('is-tag'); }, 250);
       window.setTimeout(function () {
+        if (el.classList.contains('is-out')) return;
         el.classList.add('is-out');
         window.setTimeout(function () {
           root.classList.remove('is-splash');

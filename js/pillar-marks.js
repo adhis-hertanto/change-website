@@ -6,7 +6,7 @@
    never take a WebGL context. Once the 3D mark has drawn, the frame is marked data-glass-mark="on" (the CSS then
    drops the old image filters) and the 2D canvas is removed. Without WebGL, or if anything fails, the PNG and the
    2D loop (js/pillar-art.js) stay as they were. */
-import { createPillarMark } from './glass-pillars.js?v=11';
+import { createPillarMark } from './glass-pillars.js?v=12';
 
 // colour treatment per pillar: 01 dark, 02 light, 03 grey (the PNG fallback's CSS filters match)
 const THEMES = { activation: 'dark', culture: 'light', brand: 'grey' };
@@ -31,8 +31,14 @@ function hiddenTest(box) {
 const queue = [];
 let busy = false;
 const idle = cb => (window.requestIdleCallback ? requestIdleCallback(cb, { timeout: 700 }) : setTimeout(cb, 60));
+let waiting = false;
 function pump() {
   if (busy || !queue.length) return;
+  // not under the first-visit splash: its own animation needs the main thread; start once it has gone
+  if (document.documentElement.classList.contains('is-splash')) {
+    if (!waiting) { waiting = true; document.addEventListener('chg:splashdone', () => { waiting = false; pump(); }, { once: true }); }
+    return;
+  }
   busy = true;
   idle(() => {
     const f = queue.shift();

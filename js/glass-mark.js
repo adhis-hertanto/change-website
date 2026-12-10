@@ -380,6 +380,8 @@ function swingTarget(t, o) {
 }
 
 /* ---- the engine ---------------------------------------------------------------------------------------------- */
+/** True while the first-visit splash covers the page (html.is-splash, js/site.js); 3D drawing waits for 'chg:splashdone'. */
+export const splashUp = () => document.documentElement.classList.contains('is-splash');
 let glOK = null;
 export function supportsWebGL() {
   if (glOK !== null) return glOK;
@@ -660,7 +662,7 @@ export function createGlassMark(el, options = {}) {
 
   function render(now) {
     raf = 0;
-    if (!visible || !ready || lost) { running = false; return; }
+    if (!visible || !ready || lost || splashUp()) { running = false; return; }
     // the timeline starts at the first drawn frame, so it always opens on time 0 (the hero's poster is that frame)
     if (!shown) { t0 = now; last = now; }
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -681,7 +683,7 @@ export function createGlassMark(el, options = {}) {
     else running = false;
   }
   function wake() {
-    if (!visible || raf || lost) return;
+    if (!visible || raf || lost || splashUp()) return;
     running = true; last = performance.now();
     raf = requestAnimationFrame(render);
   }
@@ -692,6 +694,10 @@ export function createGlassMark(el, options = {}) {
   io.observe(el);
   const onVis = () => { visible = inView && !document.hidden; if (visible) { dirty = true; last = performance.now(); wake(); } };
   document.addEventListener('visibilitychange', onVis);
+  // nothing draws under the first-visit splash (it hides the canvas anyway, and a full-screen glass render every frame
+  // kept the GPU too busy for the splash itself to finish); the timeline starts when the splash has gone
+  const onSplash = () => { dirty = true; wake(); };
+  document.addEventListener('chg:splashdone', onSplash);
   const ro = new ResizeObserver(() => { frame(); wake(); });
   ro.observe(el);
   const onScroll = () => { if (o.mode === 'scroll') wake(); };
@@ -742,7 +748,7 @@ export function createGlassMark(el, options = {}) {
     },
     dispose() {
       cancelAnimationFrame(raf); io.disconnect(); ro.disconnect();
-      document.removeEventListener('visibilitychange', onVis);
+      document.removeEventListener('visibilitychange', onVis); document.removeEventListener('chg:splashdone', onSplash);
       window.removeEventListener('scroll', onScroll);
       el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', onLeave);
       for (const f of frags) f.mesh.geometry.dispose();

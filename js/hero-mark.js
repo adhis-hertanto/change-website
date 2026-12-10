@@ -10,7 +10,7 @@
    engine's clock starts at its first drawn frame. Re-render the poster whenever a page's settings change. It also stays
    as the fallback (no WebGL, any error, a lost context). Reduced motion: one still frame at 0.40, no motion.
    Used on every page with the hero image. */
-import { createGlassMark } from './glass-mark.js?v=11';
+import { createGlassMark } from './glass-mark.js?v=12';
 
 const GLASS = {
   shape: 'logo', slices: 60, gap: 0.03, depth: 3.2, minWidth: 0.07, twist: 0,

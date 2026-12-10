@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/contact-drawer.css">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/shared.css">
-<script>(function(d){d.classList.add('js');try{if(sessionStorage.getItem('chg-curtain'))d.classList.add('is-arriving');else if(!sessionStorage.getItem('chg-splash')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('is-splash');setTimeout(function(){var s=document.querySelector('.splash');if(d.classList.contains('is-splash')&&!(s&&s.classList.contains('is-land'))){try{sessionStorage.setItem('chg-splash','1')}catch(e){}if(s)s.classList.add('is-out');setTimeout(function(){d.classList.remove('is-splash');document.dispatchEvent(new Event('chg:splashdone'))},1000)}},10000)}}catch(e){}})(document.documentElement)</script>
+<script>(function(d){d.classList.add('js');try{if(sessionStorage.getItem('chg-curtain'))d.classList.add('is-arriving');else if(!sessionStorage.getItem('chg-splash')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('is-splash');setTimeout(function(){var s=document.querySelector('.splash');if(d.classList.contains('is-splash')&&!(s&&s.classList.contains('is-out'))){try{sessionStorage.setItem('chg-splash','1')}catch(e){}if(s)s.classList.add('is-out');setTimeout(function(){d.classList.remove('is-splash');document.dispatchEvent(new Event('chg:splashdone'))},1000)}},10000)}}catch(e){}})(document.documentElement)</script>
 <link rel="preload" href="js/site.js" as="script" fetchpriority="high">
 </head>
 <body class="page-experience-detail">
