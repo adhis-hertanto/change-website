@@ -7,7 +7,7 @@
 .ct-field{display:grid;gap:var(--space-2);align-content:start}
 .ct-field--full{grid-column:1 / -1}
 .ct-field label{font-size:max(12.7px,calc(14 * var(--px)));font-weight:500;line-height:1.3;color:var(--gray-700)}
-.ct-field input,.ct-field textarea,.ct-select select{width:100%;box-sizing:border-box;height:max(48px,calc(52 * var(--px)));padding:0 var(--space-4);border:1px solid var(--gray-300);border-radius:6px;background:var(--surface);color:var(--text-primary);font:400 16px/1.3 var(--font-sans);letter-spacing:-0.01em;box-shadow:none;-webkit-appearance:none;appearance:none}
+.ct-field input,.ct-field textarea,.ct-select select{width:100%;box-sizing:border-box;height:max(48px,calc(52 * var(--px)));padding:0 var(--space-4);border:1px solid var(--gray-300);border-radius:6px;background:var(--surface);color:var(--text-primary);font:400 max(16px,calc(16 * var(--px)))/1.3 var(--font-sans);letter-spacing:-0.01em;box-shadow:none;-webkit-appearance:none;appearance:none}
 .ct-field textarea{height:auto;min-height:calc(140 * var(--px));padding:var(--space-3) var(--space-4);resize:vertical}
 .ct-field input::placeholder,.ct-field textarea::placeholder{color:var(--gray-500)}
 .ct-field input:focus,.ct-field textarea:focus,.ct-select select:focus{outline:none;border-color:var(--text-primary);box-shadow:0 0 0 1px var(--text-primary)}
