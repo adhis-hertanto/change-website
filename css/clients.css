@@ -16,7 +16,6 @@ a{color:inherit}a:hover{color:inherit}
 .pg-cx__count{flex:none;display:inline-flex;align-items:center;height:max(36px,calc(36 * var(--px)));margin-left:auto;font-size:max(12px, calc(12 * var(--px)));font-weight:500;line-height:1;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pg-cx__pill{display:inline-flex;align-items:center;height:max(36px,calc(36 * var(--px)));padding:0 max(14px,calc(16 * var(--px)));border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text-primary);font:inherit;font-size:max(12px, calc(12 * var(--px)));font-weight:500;line-height:1;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background var(--duration-base) var(--ease-out-expo),color var(--duration-base) var(--ease-out-expo),border-color var(--duration-base) var(--ease-out-expo)}
 .pg-cx__pill:hover{background:var(--gray-100)}
-.pg-cx__tabs--loc{padding-top:var(--space-4);border-top:1px solid var(--border)}
 .pg-cx__pill[aria-pressed="true"],.pg-cx__pill[aria-pressed="true"]:hover{background:var(--gray-950);border-color:var(--gray-950);color:#fff}
 .pg-cx__clear{height:max(36px,calc(36 * var(--px)));padding:0 calc(8 * var(--px));border:0;background:none;color:var(--gray-400);font:inherit;font-size:max(12px, calc(12 * var(--px)));font-weight:500;line-height:1;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:color var(--duration-base) var(--ease-out-expo)}
 .pg-cx__clear:disabled{cursor:default}
@@ -35,14 +34,13 @@ a{color:inherit}a:hover{color:inherit}
 .pg-cx__meta{font-size:var(--fs-label);font-weight:500;line-height:1.3;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-600)}
 .pg-cx__one{font-size:max(13px, calc(14 * var(--px)));line-height:1.3;font-weight:400;letter-spacing:-0.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--text-primary)}
 
-/* hover (desktop pointer) and keyboard focus: grey fill, the logo (or name label) lifts and the info rises in; the one tile with a case study also shows the arrow */
-.pg-cx__tile:focus-visible{background:var(--gray-100);outline:none;box-shadow:inset 0 0 0 2px var(--text-primary)}
+/* hover (desktop pointer) and keyboard focus: the tile stays white, the logo (or name label) lifts and the info rises in; the one tile with a case study also shows the arrow */
+.pg-cx__tile:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--text-primary)}
 @media (min-width:768px){
   .pg-cx__tile:focus-visible .pg-cx__logo,.pg-cx__tile:focus-visible .pg-cx__ph{transform:translateY(calc(-32 * var(--px)))}
   .pg-cx__tile:focus-visible .pg-cx__arrow,.pg-cx__tile:focus-visible .pg-cx__info{opacity:1;transform:none}
 }
 @media (min-width:768px) and (hover:hover) and (pointer:fine){
-  .pg-cx__tile:hover{background:var(--gray-100)}
   .pg-cx__tile:hover .pg-cx__logo,.pg-cx__tile:hover .pg-cx__ph{transform:translateY(calc(-32 * var(--px)))}
   .pg-cx__tile:hover .pg-cx__arrow,.pg-cx__tile:hover .pg-cx__info{opacity:1;transform:none}
 }
