@@ -51,8 +51,9 @@ const DEFAULTS = {
   shape: 'logo',        // logo | activation | culture | brand (pillar marks), or a function returning parts
   slices: 60,           // radial cuts around a full turn (the C uses about 80% of them)
   gap: 0.03,            // seam left between plates when solid, logo units (the logo is 32 units across)
-  depth: 1.4,           // plate depth, logo units
-  bevel: 0.07,
+  depth: 3.2,           // plate depth, logo units: deep, so each slat reads as a tall glass card
+  bevel: 0,             // 0 = clean card edges (the outline lines below do the highlighting)
+  edges: 0.7,           // opacity of the thin bright outline on every plate edge (the reference look)
   theme: 'dark',        // dark (gray-950 field) | light (gray-100 field)
 
   // framing
@@ -62,22 +63,22 @@ const DEFAULTS = {
   fov: 28,
 
   // glass
-  roughness: 0.3,       // frosted: faces show a soft fall-off of light rather than sharp reflections
+  roughness: 0.2,       // lightly frosted: faces show a soft fall-off of light rather than sharp reflections
   transmission: 1,
-  thickness: 1.6,
-  rim: 1.1,             // Fresnel edge light: on a near-black field clear glass shows itself by its edges
-  rimPower: 4.5,        // higher = thinner edge lines
-  faceLight: 0.08,      // soft light falling across the faces from above left, fading to dark lower right
+  thickness: 0.5,
+  rim: 0.35,            // Fresnel edge light: on a near-black field clear glass shows itself by its edges
+  rimPower: 5,        // higher = thinner edge lines
+  faceLight: 0.05,      // soft light falling across the faces from above left, fading to dark lower right
   absorb: 6,            // attenuation distance: lower = denser, darker glass (the light field uses 2.6)
   ior: 1.45,
   tint: GRAY[400],      // attenuation colour: a cool neutral from the palette
-  envIntensity: 1.1,
+  envIntensity: 0.7,
   glow: 0.32,           // strength of the soft light on the field behind the glass
 
   // motion
   mode: 'loop',         // loop | intro | scroll | manual
   progress: 0,          // starting progress (manual mode reads this)
-  minWidth: 0.22,       // plate width at progress 0, as a share of its full width (the rest is gap)
+  minWidth: 0.07,       // plate width at progress 0 (thin glass sheets), as a share of its full width (the rest is gap)
   twist: 0,             // degrees each slat turns about its own radial axis while open (0 = flat, in place)
   stagger: 0.45,        // share of the timeline used to stagger plates along the arc
   stiffness: 38,        // spring
@@ -93,7 +94,7 @@ const DEFAULTS = {
 };
 
 // On the light field the glass needs to be denser and the edge light softer, or it washes out.
-const LIGHT = { tint: GRAY[600], absorb: 2.6, faceLight: 0.05, rim: 0.15, rimPower: 3, envIntensity: 1.1, glow: 0.7, roughness: 0.22 };
+const LIGHT = { tint: GRAY[600], absorb: 2.6, faceLight: 0.05, edges: 0.5, rim: 0.15, rimPower: 3, envIntensity: 1.1, glow: 0.7, roughness: 0.22 };
 
 export const PRESETS = {
   // Close crop on the upper arc and serif: abstract, but the C reads to anyone who knows it.
@@ -101,7 +102,7 @@ export const PRESETS = {
   // Full mark, front on with a little perspective, for the scroll section.
   scroll: { zoom: 0.95, focusX: -4.6, focusY: 3.4, rotX: 8, rotY: -14, roll: 0, mode: 'scroll' },
   // Pillar marks.
-  icon: { zoom: 1.05, rotX: 14, rotY: -22, mode: 'loop', slices: 44, depth: 1.4, loopLow: 0.3, drift: 0.8 },
+  icon: { zoom: 1.05, rotX: 14, rotY: -22, mode: 'loop', slices: 44, depth: 3, loopLow: 0.3, drift: 0.8 },
 };
 
 /* ---- 2D helpers ---------------------------------------------------------------------------------------------- */
@@ -421,18 +422,23 @@ export function createGlassMark(el, options = {}) {
       'outgoingLight += vec3(0.86, 0.88, 0.9) * (gmFr * uRim + gmF);\n#include <opaque_fragment>');
   };
 
+  // Edge lines: a 1 px outline on every hard edge of every plate, drawn additively so it reads as light caught in
+  // the edge of the glass. Light field: drawn dark instead.
+  const lineMat = new THREE.LineBasicMaterial({ color: o.theme === 'light' ? GRAY[600] : GRAY[200], transparent: true, opacity: o.edges, depthWrite: false, toneMapped: false });
+  if (o.theme !== 'light') lineMat.blending = THREE.AdditiveBlending;
+
   let frags = [];      // { mesh, home: Vector3, theta (tangent angle), order, open (pointer, smoothed) }
   let radius = 10;
 
   function buildMeshes() {
-    for (const f of frags) { pivot.remove(f.mesh); f.mesh.geometry.dispose(); }
+    for (const f of frags) { pivot.remove(f.mesh); f.mesh.geometry.dispose(); f.line.geometry.dispose(); }
     frags = [];
     const make = typeof o.shape === 'function' ? o.shape : SHAPES[o.shape] || SHAPES.logo;
     const parts = make(o);
     radius = parts.radius; radU.value = radius;
     // bevelOffset pulls the bevel inside the outline, so solid plates meet at the seam and do not overlap
     const b = o.bevel;
-    const extrude = { depth: o.depth, bevelEnabled: true, bevelThickness: b, bevelSize: b * 0.8, bevelOffset: -b * 0.8, bevelSegments: 4, curveSegments: 6, steps: 1 };
+    const extrude = { depth: o.depth, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b * 0.8, bevelOffset: -b * 0.8, bevelSegments: 4, curveSegments: 6, steps: 1 };
     for (const p of parts.frags) {
       const c = centroid(p.poly);
       // local frame: x along the plate's width (the tangent, the direction its gap closes), y along its radial axis
@@ -443,11 +449,14 @@ export function createGlassMark(el, options = {}) {
       geo.translate(0, 0, -o.depth / 2);
       geo.computeVertexNormals();
       const mesh = new THREE.Mesh(geo, material);
+      const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), lineMat);
+      line.renderOrder = 2;
+      mesh.add(line);
       const home = new THREE.Vector3(c.x, c.y, p.z || 0);
       mesh.position.copy(home);
       mesh.rotation.z = theta;
       pivot.add(mesh);
-      frags.push({ mesh, home, theta, order: p.order, open: 0 });
+      frags.push({ mesh, line, home, theta, order: p.order, open: 0 });
     }
   }
   buildMeshes();
@@ -542,6 +551,9 @@ export function createGlassMark(el, options = {}) {
       if (hit) { mInv.copy(pivot.matrixWorld).invert(); pointer.world.copy(hit).applyMatrix4(mInv); hasPointer = true; }
     }
 
+    // edge lines: full while open, calmer once solid (the seams should whisper, not read as a wireframe)
+    lineMat.opacity = o.edges * (1 - 0.6 * pc);
+
     // 4. each plate stays in place; its width (the gap's complement) follows its own staggered progress
     const st = o.stagger, minW = o.minWidth, tw = THREE.MathUtils.degToRad(o.twist);
     let moving = Math.abs(velocity) > 1e-4 || Math.abs(target - progress) > 1e-4 || sway > 0 || hv > 0.001;
@@ -613,6 +625,7 @@ export function createGlassMark(el, options = {}) {
     /** Change options live. Geometry options rebuild the plates. */
     set(next) {
       const geoKeys = ['shape', 'slices', 'gap', 'depth', 'bevel'];
+      if ('edges' in next) lineMat.opacity = next.edges;
       const rebuild = geoKeys.some(k => k in next && next[k] !== o[k]);
       const themeChange = 'theme' in next && next.theme !== o.theme;
       Object.assign(o, next);
@@ -633,8 +646,8 @@ export function createGlassMark(el, options = {}) {
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('scroll', onScroll);
       el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', onLeave);
-      for (const f of frags) f.mesh.geometry.dispose();
-      material.dispose(); backdrop.geometry.dispose(); backdrop.material.dispose(); envRT.dispose();
+      for (const f of frags) { f.mesh.geometry.dispose(); f.line.geometry.dispose(); }
+      material.dispose(); lineMat.dispose(); backdrop.geometry.dispose(); backdrop.material.dispose(); envRT.dispose();
       renderer.dispose(); canvas.remove(); el.removeAttribute('data-glass-mark');
     },
   };
