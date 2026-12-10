@@ -207,3 +207,6 @@ canvas[data-pillar-art].is-drawn{opacity:1}
   .dw,.dw-scrim{transition:none}
   .dw{transform:none}
 }
+/* 3D glass pillar marks (js/pillar-marks.js): once drawn, the frame drops the filters tuned for the PNG art */
+[data-glass-mark="on"]:is(.pg-wwd__media,.pg-wp__layer,.pg-wp__m){filter:none!important}
+.pg-wwd__media[data-glass-mark="on"]::after{display:none}

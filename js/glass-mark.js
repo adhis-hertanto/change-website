@@ -41,7 +41,7 @@ const SQ = { x: 24.44, y: 21.87, s: 2.07 };
 const C_CENTRE = { x: 15.15, y: 16.1 };
 
 /* ---- palette (css/change.css) -------------------------------------------------------------------------------- */
-const GRAY = {
+export const GRAY = {
   950: '#030712', 900: '#111827', 800: '#1f2937', 700: '#374151', 600: '#4b5563',
   500: '#6b7280', 400: '#9ca3af', 300: '#d1d5db', 200: '#e5e7eb', 100: '#f3f4f6', 50: '#f9fafb', white: '#ffffff',
 };
@@ -297,7 +297,7 @@ const SHAPES = {
 };
 
 /* ---- environment: a dark studio with soft boxes, neutral only ------------------------------------------------ */
-function buildEnvironment(renderer, theme) {
+export function buildEnvironment(renderer, theme) {
   const light = theme === 'light';
   const env = new THREE.Scene();
   const room = new THREE.Mesh(new THREE.BoxGeometry(40, 40, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(light ? GRAY[400] : GRAY[950]).multiplyScalar(light ? 1 : 0.4), side: THREE.BackSide }));
@@ -319,7 +319,7 @@ function buildEnvironment(renderer, theme) {
 }
 
 // The field behind the glass: near black with a soft light (refracted by the plates), faint grain against banding.
-function buildBackdrop(theme) {
+export function buildBackdrop(theme) {
   const dark = theme !== 'light';
   return new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
@@ -353,11 +353,11 @@ function buildBackdrop(theme) {
 }
 
 /* ---- motion helpers ------------------------------------------------------------------------------------------ */
-const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
-const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+export const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+export const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 // loop mode: assemble, hold, loosen, hold, assemble ... (seconds)
-function loopTarget(t, low) {
+export function loopTarget(t, low) {
   const intro = 0.4, build = 4.2, hold = 7, out = 3.6, rest = 1.6, back = 3.6;
   if (t < intro) return 0;
   if (t < intro + build) return easeInOut((t - intro) / build);

@@ -40,6 +40,8 @@ css/shared.css            Eyebrow chip, pillar canvas (fade-in), type weights, i
 js/site.js                Shared: mobile nav menu, hero headline line reveal, line transition, drawers (open, close, focus trap), contact form, statement reveal, page transition
 js/hero-mark.js           Every page hero (Home, What We Do, Clients, Experiences, Who We Are): the 3D glass mark (per-page settings from the Glass mark lab), progress swinging 0 to 0.40 and back
 js/glass-mark.js          3D glass mark engine (Three.js): the C sliced into glass slats that open and close
+js/glass-pillars.js       The three service pillar marks in the same glass and studio light (createPillarMark(el, { shape, theme }); shape activation | culture | brand)
+js/pillar-marks.js        Puts the 3D pillar marks into the pillar frames on Home and What We Do
 js/vendor/three.module.min.js  three.js r187, bundled and minified (MIT), loaded by js/glass-mark.js
 js/home.js                Home: pillar card stacking tint, sector list + lens cursor, Experiences logo-circle physics
 js/insights.js            Insights carousel (Previous / Next, counter, drag, arrow keys)
@@ -171,3 +173,7 @@ Also open:
 - Contact form backend. The form validates and then opens the visitor's mail app (see `sendForm()` in `js/site.js`).
 - Link targets that have no page yet: the Home Experiences circles open `experiences.html` for now, except Singapore Airlines, which opens `experience-sats.html` (each circle carries `data-experience`; point them at their pages once those exist); the Clients tile for Singapore Airlines still links to `experiences.html#singapore-airlines`, Insights items, LinkedIn, Privacy Policy and Terms of Use point to `#`.
 - A cropped Petrosains logo (the current file is a full page, scaled up and set to black).
+
+## 3D service pillar marks
+
+js/pillar-marks.js (ES module, Home and What We Do) replaces each pillar image's 2D loop with its 3D glass still life from js/glass-pillars.js: Activation, three discs with a glowing sphere above; Culture, stacked glass panels coming into line; Brand, two spheres meeting through one disc. Each loops from loose to composed and back, floats gently and tilts towards the pointer. Every frame that holds a `<canvas data-pillar-art>` (Home: the What We Do cards; What We Do: the sticky frame's layers and the narrow-screen frames) is mounted the first time it comes near the screen, so frames hidden at the current width never take a WebGL context. Once the 3D mark has drawn, the frame gets `data-glass-mark="on"` (css/shared.css then drops the filters tuned for the PNG art) and the 2D canvas is removed. Without WebGL or on any error the PNG and the 2D loop (js/pillar-art.js) stay. The pillar engine shares the hero's Three.js (js/vendor/three.module.min.js) and imports its studio environment, field and motion helpers from js/glass-mark.js, so both look the same. Brought over from the branch claude/determined-heisenberg-evwiqb (its older copy of the engine and its separate Three.js file were left out).
