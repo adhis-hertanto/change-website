@@ -1,6 +1,8 @@
 /* Experience detail page: sticky anchor rail.
-   Desktop: the five section names in columns 1 to 3, sticking 32px from the top. Mobile: a horizontal bar stuck to the top
-   of the screen that scrolls sideways to keep the active name in view.
+   Desktop: the five section names in columns 1 to 3, sticking 32px below the nav. Mobile: the rail is hidden and a pill
+   floats at the bottom of the screen with the current section ("02 / 05  The brief"); tapping it opens a bottom sheet
+   with all five (Escape, the scrim or the close button shut it; focus returns to the pill). The pill shows once the
+   reader is in the sections and hides at the Next experience link and the footer.
    - Click or Enter scrolls to the section (duration-slow, ease-out-expo, 32px offset; reduced motion jumps) and moves
      focus to the section heading. The hash updates with history.replaceState, so nothing jumps.
    - The active link follows the scroll: the last section whose top has passed 35% of the viewport height.
@@ -25,10 +27,8 @@
   var lock = false; /* while a click scroll runs, the clicked link stays active */
   var anim = 0;
 
-  /* distance kept above the section: 32px, plus the stuck bar on mobile */
-  /* 32 board px, scaled with --px like the CSS (measured from a probe so it follows the viewport) */
-  function gap32() { var d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;width:calc(32 * var(--px))'; document.body.appendChild(d); var w = d.getBoundingClientRect().width; d.remove(); return w || 32; }
-  function offset() { return gap32() + (mobile.matches ? rail.offsetHeight : 0); }
+  /* distance kept above the section: the fixed nav's band plus 32 board px (measured from a probe so it follows the CSS) */
+  function offset() { var d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;width:calc(var(--nav-h) + 2 * var(--nav-top) + 32 * var(--px))'; page.appendChild(d); var w = d.getBoundingClientRect().width; d.remove(); return w || 96; }
   function setOffset() { page.style.setProperty('--dt-off', offset() + 'px'); }
 
   function setActive(i, fromScroll) {
@@ -40,6 +40,7 @@
       if (n === i) it.a.setAttribute('aria-current', 'true'); else it.a.removeAttribute('aria-current');
     });
     keepInView(items[i].a);
+    pillSet(i);
     if (!first && history.replaceState) history.replaceState(null, '', '#' + items[i].sec.id);
   }
 
@@ -53,6 +54,7 @@
   }
 
   function onScroll() {
+    pillPlace();
     if (lock) return;
     var line = window.innerHeight * 0.35, idx = 0;
     items.forEach(function (it, n) { if (it.sec.getBoundingClientRect().top <= line) idx = n; });
@@ -91,6 +93,82 @@
     })(performance.now());
     /* performance.now() above and rAF timestamps share one clock */
   }
+
+  /* ---- mobile pill and sheet ---- */
+  var total = items.length, pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var pill = document.createElement('div');
+  pill.className = 'dt-pill is-away';
+  pill.innerHTML = '<button class="dt-pill__btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="dt-sheet">' +
+    '<span class="dt-pill__num"></span><span class="dt-pill__label"></span><svg class="chg-icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>';
+  var pbtn = $('button', pill), pnum = $('.dt-pill__num', pill), plabel = $('.dt-pill__label', pill);
+  var sheet = document.createElement('div');
+  sheet.className = 'dt-sheet'; sheet.id = 'dt-sheet'; sheet.hidden = true;
+  sheet.innerHTML = '<div class="dt-sheet__scrim" data-close></div><div class="dt-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="dt-sheet-h" tabindex="-1">' +
+    '<div class="dt-sheet__head"><h2 class="dt-sheet__title" id="dt-sheet-h">On this page</h2><button class="dt-sheet__close" type="button" aria-label="Close" data-close><svg class="chg-icon" aria-hidden="true"><use href="#i-close"></use></svg></button></div>' +
+    '<ol class="dt-sheet__list"></ol></div>';
+  var list = $('.dt-sheet__list', sheet), panel = $('.dt-sheet__panel', sheet);
+  var slinks = items.map(function (it) {
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + it.sec.id; a.textContent = it.a.textContent;
+    li.appendChild(a); list.appendChild(li); return a;
+  });
+  var host = page.closest('.chg-root') || document.body;           /* inside the root: the brand font and type styles */
+  host.appendChild(pill); host.appendChild(sheet);
+
+  function pillSet(i) {
+    pnum.textContent = pad(i + 1) + ' / ' + pad(total);
+    plabel.textContent = items[i].a.textContent;
+    pbtn.setAttribute('aria-label', 'On this page: ' + items[i].a.textContent + ', section ' + (i + 1) + ' of ' + total);
+    slinks.forEach(function (a, n) { a.classList.toggle('is-active', n === i); if (n === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  /* shown from the moment the first section reaches the lower part of the screen until the Next experience link (or the
+     footer) comes up; hidden while the sheet is open */
+  var endEl = $('.dt__next') || $('.pg-contact');
+  function pillPlace() {
+    if (!mobile.matches) return;
+    var vh = window.innerHeight;
+    var on = items[0].sec.getBoundingClientRect().top < vh * 0.7 && (!endEl || endEl.getBoundingClientRect().top > vh - 40) && sheet.hidden;
+    pill.classList.toggle('is-away', !on);
+  }
+  var closing = 0;
+  function openSheet() {
+    window.clearTimeout(closing);
+    sheet.hidden = false;
+    void sheet.offsetWidth;                                       /* start the slide from below */
+    sheet.classList.add('is-open');
+    document.documentElement.classList.add('is-toc-open');
+    pbtn.setAttribute('aria-expanded', 'true');
+    pill.classList.add('is-away');
+    (slinks[active] || panel).focus({ preventScroll: true });
+  }
+  function closeSheet(refocus) {
+    if (sheet.hidden) return;
+    sheet.classList.remove('is-open');
+    document.documentElement.classList.remove('is-toc-open');
+    pbtn.setAttribute('aria-expanded', 'false');
+    closing = window.setTimeout(function () { sheet.hidden = true; pillPlace(); }, reduce.matches ? 0 : 500);
+    if (refocus) pbtn.focus({ preventScroll: true });
+  }
+  pbtn.addEventListener('click', openSheet);
+  $$('[data-close]', sheet).forEach(function (b) { b.addEventListener('click', function () { closeSheet(true); }); });
+  sheet.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeSheet(true); return; }
+    if (e.key !== 'Tab') return;                                  /* keep focus inside the sheet */
+    var f = $$('a, button', panel), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  slinks.forEach(function (a, n) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      closeSheet(false);
+      setActive(n);
+      scrollToSection(items[n]);
+      if (items[n].h) items[n].h.focus({ preventScroll: true });
+    });
+  });
+  mobile.addEventListener ? mobile.addEventListener('change', function () { closeSheet(false); pill.classList.add('is-away'); request(); }) : null;
+  pillSet(Math.max(0, active));
 
   links.forEach(function (a, n) {
     a.addEventListener('click', function (e) {

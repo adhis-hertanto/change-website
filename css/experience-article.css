@@ -58,20 +58,46 @@ a{color:inherit}a:hover{color:inherit}
 .dt__next .chg-icon{width:calc(40 * var(--px));height:calc(40 * var(--px))}
 .dt__back .chg-icon{width:1.25em;height:1.25em}
 
-/* mobile: the rail is a horizontal bar of the five names stuck to the top of the screen */
+/* mobile: the rail is hidden; a floating pill at the bottom of the screen (js/experience-article.js builds it) shows the
+   current section ("02 / 05  The brief") and opens a bottom sheet with all five. One sticky bar on screen (the nav),
+   in thumb reach, the same light glass pill as the Clients page's Filters button. */
+.dt-pill,.dt-sheet{display:none}
 @media (max-width:767px){
   .dt__meta{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dt__body{display:block;padding-top:0;margin-top:var(--space-6)}
-  .dt__rail{position:sticky;top:calc(var(--nav-h) + 2 * var(--nav-top));z-index:5;margin:0 calc(-1 * var(--sp));padding:0 var(--sp);background:#fff;border-bottom:1px solid var(--border)}
-  .dt__toc{display:flex;gap:var(--space-6);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .dt__toc::-webkit-scrollbar{display:none}
-  .dt__toc li{flex:none}
-  .dt__toc a{padding:calc(16 * var(--px)) 0;font-size:var(--fs-body-l);white-space:nowrap}
+  .dt__rail{display:none}
   .dt__main{padding-top:var(--space-10)}
   .dt__sec{padding-bottom:var(--space-12)}
   .dt__sec + .dt__sec{padding-top:var(--space-8)}
+
+  .dt-pill{display:block;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;transform:translateX(-50%);transition:opacity var(--duration-base) var(--ease-out-expo),transform var(--duration-base) var(--ease-out-expo),visibility 0s linear 0s}
+  .dt-pill.is-away{opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity var(--duration-base) var(--ease-out-expo),transform var(--duration-base) var(--ease-out-expo),visibility 0s linear var(--duration-base)}
+  .dt-pill__btn{display:inline-flex;align-items:center;gap:10px;max-width:calc(100vw - 40px);height:44px;padding:0 16px 0 20px;border:0;border-radius:999px;background:rgba(229,231,235,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--gray-950);font:500 15px/1 var(--font-sans);letter-spacing:-0.01em;white-space:nowrap;box-shadow:0 8px 24px rgba(3,7,18,.14);cursor:pointer}
+  .dt-pill__num{color:var(--gray-500);font-variant-numeric:tabular-nums}
+  .dt-pill__label{overflow:hidden;text-overflow:ellipsis}
+  .dt-pill__btn .chg-icon{width:16px;height:16px;transform:rotate(180deg)}
+  .dt-pill__btn:focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
+
+  .dt-sheet{display:block;position:fixed;inset:0;z-index:300}
+  .dt-sheet[hidden]{display:none}
+  html.is-toc-open{overflow:hidden}
+  .dt-sheet__scrim{position:absolute;inset:0;background:rgba(3,7,18,.5);opacity:0;transition:opacity var(--duration-slow) var(--ease-out-expo)}
+  .dt-sheet__panel{position:absolute;left:0;right:0;bottom:0;max-height:80svh;overflow:auto;padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;color:var(--gray-950);border-radius:12px 12px 0 0;box-shadow:0 -12px 40px rgba(3,7,18,.2);transform:translateY(100%);transition:transform var(--duration-slow) var(--ease-out-expo)}
+  .dt-sheet__panel:focus{outline:none}
+  .dt-sheet.is-open .dt-sheet__scrim{opacity:1}
+  .dt-sheet.is-open .dt-sheet__panel{transform:none}
+  .dt-sheet__head{display:flex;align-items:center;justify-content:space-between;min-height:60px;padding:8px 12px 8px 20px;border-bottom:1px solid var(--border)}
+  .chg-root .dt-sheet__title{margin:0;font-size:12px;font-weight:500;line-height:1;letter-spacing:.08em;text-transform:uppercase}
+  .dt-sheet__close{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+  .dt-sheet__close .chg-icon{width:20px;height:20px}
+  .dt-sheet__list{list-style:none;margin:0;padding:8px 0 16px}
+  .dt-sheet__list a{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 20px;font-size:var(--fs-body-l);line-height:1.3;letter-spacing:-0.01em;color:var(--gray-500);text-decoration:none}
+  .dt-sheet__list a::before{content:"";width:8px;height:8px;flex:none;background:var(--gray-950);opacity:0}
+  .dt-sheet__list a.is-active{color:var(--gray-950)}
+  .dt-sheet__list a.is-active::before{opacity:1}
+  .dt-sheet__list a:focus-visible,.dt-sheet__close:focus-visible{outline:2px solid var(--text-primary);outline-offset:-2px}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .dt__toc a,.dt__toc a::before,.dt__back,.dt__next{transition:none}
+  .dt__toc a,.dt__toc a::before,.dt__back,.dt__next,.dt-pill,.dt-sheet__scrim,.dt-sheet__panel{transition:none}
 }
