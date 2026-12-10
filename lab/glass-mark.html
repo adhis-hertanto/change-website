@@ -119,20 +119,21 @@
 
 <span class="lab-label" style="margin-top:72px">3 · Pillar icons, dark field</span>
 <div class="lab-icons" id="iconsDark">
-  <article class="lab-icon"><div class="lab-icon__gl" data-icon="activation"></div><div class="lab-icon__txt"><h3>Change Activation</h3><p>A ring and a square: the C closed into a loop, with the full stop as the moment of action.</p></div></article>
-  <article class="lab-icon"><div class="lab-icon__gl" data-icon="culture"></div><div class="lab-icon__txt"><h3>Culture Transformation</h3><p>Three discs stacked: layers of an organisation moving as one.</p></div></article>
-  <article class="lab-icon"><div class="lab-icon__gl" data-icon="brand"></div><div class="lab-icon__txt"><h3>Brand Shared Expression</h3><p>Two rings overlapping: one voice, shared by many.</p></div></article>
+  <article class="lab-icon"><div class="lab-icon__gl" data-icon="activation"></div><div class="lab-icon__txt"><h3>Change Activation</h3><p>Three discs leaning together, with the full stop of the iconmark as a cube above: the point where change starts to move.</p></div></article>
+  <article class="lab-icon"><div class="lab-icon__gl" data-icon="culture"></div><div class="lab-icon__txt"><h3>Culture Transformation</h3><p>Glass panels stacked into one column: layers of an organisation coming into line.</p></div></article>
+  <article class="lab-icon"><div class="lab-icon__gl" data-icon="brand"></div><div class="lab-icon__txt"><h3>Brand Shared Expression</h3><p>Two spheres meeting through one disc: different voices, one shared surface.</p></div></article>
 </div>
 <span class="lab-label">Pillar icons, light field</span>
 <div class="lab-icons lab-icons--light" id="iconsLight">
-  <article class="lab-icon"><div class="lab-icon__gl" data-icon="activation"></div><div class="lab-icon__txt"><h3>Change Activation</h3><p>Same engine on gray-100.</p></div></article>
-  <article class="lab-icon"><div class="lab-icon__gl" data-icon="culture"></div><div class="lab-icon__txt"><h3>Culture Transformation</h3><p>Same engine on gray-100.</p></div></article>
-  <article class="lab-icon"><div class="lab-icon__gl" data-icon="brand"></div><div class="lab-icon__txt"><h3>Brand Shared Expression</h3><p>Same engine on gray-100.</p></div></article>
+  <article class="lab-icon"><div class="lab-icon__gl" data-icon="activation"></div><div class="lab-icon__txt"><h3>Change Activation</h3><p>Light version, on gray-100.</p></div></article>
+  <article class="lab-icon"><div class="lab-icon__gl" data-icon="culture"></div><div class="lab-icon__txt"><h3>Culture Transformation</h3><p>Light version, on gray-100.</p></div></article>
+  <article class="lab-icon"><div class="lab-icon__gl" data-icon="brand"></div><div class="lab-icon__txt"><h3>Brand Shared Expression</h3><p>Light version, on gray-100.</p></div></article>
 </div>
 <p class="lab-foot">Lab page for tuning only (noindex, not linked from the site).</p>
 
 <script type="module">
   import { createGlassMark, PRESETS, supportsWebGL } from '../js/glass-mark.js';
+  import { createPillarMark } from '../js/glass-pillars.js';
   if (!supportsWebGL()) document.getElementById('nogl').style.display = 'block';
 
   // 1. hero with live controls
@@ -182,8 +183,9 @@
   if (sm) setInterval(() => { meter.textContent = 'Progress ' + Math.round(Math.min(1, Math.max(0, sm.progress)) * 100) + '%'; }, 100);
 
   // 3. icons
-  document.querySelectorAll('#iconsDark [data-icon]').forEach(el => createGlassMark(el, { ...PRESETS.icon, shape: el.dataset.icon }));
-  document.querySelectorAll('#iconsLight [data-icon]').forEach(el => createGlassMark(el, { ...PRESETS.icon, shape: el.dataset.icon, theme: 'light' }));
+  window.__pillars = [];
+  document.querySelectorAll('#iconsDark [data-icon]').forEach(el => window.__pillars.push(createPillarMark(el, { shape: el.dataset.icon })));
+  document.querySelectorAll('#iconsLight [data-icon]').forEach(el => window.__pillars.push(createPillarMark(el, { shape: el.dataset.icon, theme: 'light' })));
 </script>
 </body>
 </html>
