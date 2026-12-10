@@ -17,8 +17,8 @@ a{color:inherit}a:hover{color:inherit}
 
 /* ---------- What We Do ---------- */
 .pg-wwd{position:relative;z-index:2;background:var(--surface);color:var(--text-primary)}
-/* the body carries the side margin (--m, for the card bleed) */
-.pg-wwd__body{--m:var(--sp);padding:var(--sp2) var(--sp)} /* same space above and below */
+/* the line transition runs full bleed at the top; the body below carries the side margin (--m, for the card bleed) */
+.pg-wwd__body{--m:var(--sp);padding:var(--sp2) var(--sp)} /* same space above (after the line transition) and below */
 /* intro: chip left (columns 1 to 6), statement right (columns 7 to 12), one column on mobile */
 .pg-wwd__intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);align-items:start;padding-bottom:var(--space-12)}
 .chg-root .pg-wwd__label{grid-column:1 / span 6;margin-top:calc(2 * var(--px))}

@@ -3,7 +3,7 @@
 body{margin:0}
 a{color:inherit}a:hover{color:inherit}
 
-/* Team: the head row on the 12-column
+/* Team: line transition full bleed at the top (dark band above thins into white), then the head row on the 12-column
    grid (label in columns 1 to 4, heading from column 5), a rule, and the profiles in columns 5 to 8 and 9 to 12. */
 .pg-tm{position:relative;z-index:2;background:var(--surface);color:var(--text-primary)}
 .pg-tm__head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);align-items:start;padding-bottom:calc(60 * var(--px-d) + 32 * var(--px-m));border-bottom:1px solid var(--border)}
