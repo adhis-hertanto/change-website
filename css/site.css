@@ -14,20 +14,12 @@ img{max-width:100%}
 
 /* ---- load reveal: the hero heading and lead appear word by word (js/site.js heroText, styles under Appear on scroll) ---- */
 
-/* ---- Page transition: a dark panel with the line transition's striped edges wipes up ----
-   .curtain__in is one viewport of gray-950 between two .pg-ln strips on a transparent ground: on top the reversed strip
-   (white above, dark strips thickening into the panel, as at the top of the footer), below the normal one (the panel
-   thinning out into the page, as after a dark band). Leaving: it rises from below the screen, led by the reversed edge,
-   until the solid part covers the viewport. Arriving on the next page: it carries on up and out, trailing the normal edge
-   over the new page. The strips hold the board's final state (--p 1); only the panel moves (transform). ---- */
-.curtain{position:fixed;inset:0;z-index:100;overflow:hidden;pointer-events:none}
-.curtain__in{--ln-h:calc(93 * (1 * var(--px-d) + .8 * var(--px-m)));position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;transform:translateY(100vh)}
-.curtain__body{height:100vh;background:var(--gray-950)}
-.curtain .pg-ln{--ln-g:transparent;flex:none}
+/* ---- Page transition: curtain wipes up ---- */
+.curtain{position:fixed;inset:0;z-index:100;background:var(--gray-950);transform:translateY(100%);pointer-events:none}
 @media (prefers-reduced-motion:no-preference){
-  .is-leaving .curtain__in{transform:translateY(calc(-1 * var(--ln-h)));transition:transform var(--duration-slower) var(--ease-in-out)}
-  .is-arriving .curtain__in{transform:translateY(calc(-1 * var(--ln-h)))}
-  .is-arrived .curtain__in{transform:translateY(calc(-100vh - 2 * var(--ln-h)));transition:transform var(--duration-slower) var(--ease-in-out)}
+  .is-leaving .curtain{transform:none;transition:transform var(--duration-slower) var(--ease-in-out)}
+  .is-arriving .curtain{transform:none}
+  .is-arrived .curtain{transform:translateY(-100%);transition:transform var(--duration-slower) var(--ease-in-out)}
 }
 
 /* ---- Splash (first page of a visit): gray-950 screen. Left: "Change" in many languages scrolls up endlessly through
