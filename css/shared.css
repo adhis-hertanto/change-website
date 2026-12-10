@@ -92,7 +92,7 @@
        <nav class="pg-nav">...</nav>
        <div class="pg-hs__hero"><h1 class="h2 pg-hs__title">...</h1>
          <div class="pg-hs__right"><p class="chg-hero__lead pg-hs__lead">...</p></div></div>
-       <div class="pg-hs__img" aria-hidden="true"><img src="assets/img/hero-<page>.jpg" alt=""></div>
+       <div class="pg-hs__img" aria-hidden="true" data-glass-mark-hero="<page>"><img src="assets/img/hero-<page>-mark.jpg" alt=""></div>
      </header>
    The heading, then the lead, appear word by word on load (js/site.js heroText; reduced motion: visible at once). */
 .pg-hs{position:relative;background:#fff;color:var(--gray-950)}
@@ -103,10 +103,6 @@
 .chg-root .pg-hs__lead{margin:0;max-width:none;font-size:var(--fs-body-l);line-height:1.5;color:var(--gray-700)}
 .pg-hs__img{position:relative;overflow:hidden;width:100%;height:calc(640 * var(--px-d) + 380 * var(--px-m));background:var(--gray-950)}
 .chg-root .pg-hs__img img{display:block;width:100%;max-width:none;height:100%;object-fit:cover}
-/* js/hero-glass.js: the fluted-glass WebGL canvas fades in over the still once its first frame is drawn */
-.pg-hs__gl{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity 1.2s var(--ease-out-expo, ease)}
-.pg-hs__img[data-glass=on] .pg-hs__gl{opacity:1}
-@media (prefers-reduced-motion:reduce){.pg-hs__gl{display:none}}
 @media (max-width:767px){
   .chg-root .pg-hs__hero{flex-direction:column;align-items:flex-start;gap:var(--space-6);padding:calc(48 * var(--px)) var(--grid-margin-desktop) calc(56 * var(--px))}
   .pg-hs__right{width:100%}

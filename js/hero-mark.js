@@ -8,7 +8,7 @@
    with the same settings): it shows while the engine loads, then the canvas fades in over it without a jump, because the
    engine's clock starts at its first drawn frame. Re-render the poster whenever a page's settings change. It also stays
    as the fallback (no WebGL, any error, a lost context). Reduced motion: one still frame at 0.40, no motion.
-   Used on every page with the hero image (js/hero-glass.js is no longer loaded by any page). */
+   Used on every page with the hero image. */
 import { createGlassMark } from './glass-mark.js';
 
 const GLASS = {
