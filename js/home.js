@@ -125,7 +125,9 @@
   /* =====================================================================
      3. Experiences: the logo-circle pile
      A world 1312 design units wide scaled to the band (the band keeps a 1312 x 470 aspect ratio and holds the section's
-     height). The circles' area reaches up from the band to the top of the section, behind the heading (which sits above
+     height). Below 768px the world is 560 x 920 instead: the band is taller than it is wide and the circles keep most
+     of their size (62% of desktop on a 390px phone, not 27%), so they stack up in a tall pile rather than shrinking into
+     a thin row; the start positions (data-x, desktop units) are scaled to the narrower world. The circles' area reaches up from the band to the top of the section, behind the heading (which sits above
      it and lets presses through, its link aside), so the circles drop in from the section's top edge, fall past the text
      and can be thrown up behind it. Circles have mass
      proportional to area; gravity, floor and side walls (and a ceiling once a circle has come in), circle against circle
@@ -137,16 +139,29 @@
   (function pile() {
     var band = $('.pg-xp'), ul = band && $('.pg-xp__in', band);
     if (!band || !ul) return;
-    var W = 1312, H = 470, BAND = 470, G = 2600, DT = 1 / 120, E_BODY = .38, E_WALL = .3, MU = .35, REST = 70;
+    var mq = window.matchMedia('(max-width: 767px)');
+    var world = function () { return mq.matches ? [560, 920] : [1312, 470]; };
+    var W = world()[0], BAND = world()[1], H = BAND, G = 2600, DT = 1 / 120, E_BODY = .38, E_WALL = .3, MU = .35, REST = 70;
     var items = $$('.pg-xp__c', ul), s = 1, held = null, awake = false, raf = 0, prevT = 0, acc = 0, quiet = 0, started = false;
     var bodies = items.map(function (el, i) {
       var d = parseFloat(el.getAttribute('data-d')) || 200;
-      return { el: el, i: i, r: d / 2, m: d * d, x: parseFloat(el.getAttribute('data-x')) || W / 2, y: -d, vx: 0, vy: 0, on: false, entered: false, t: 0, delay: 0 };
+      var x0 = (parseFloat(el.getAttribute('data-x')) || 656) * W / 1312;
+      return { el: el, i: i, r: d / 2, m: d * d, x: Math.max(d / 2, Math.min(W - d / 2, x0)), y: -d, vx: 0, vy: 0, on: false, entered: false, t: 0, delay: 0 };
     });
     /* the first five drop at once (left to right), the rest land on top of them, one after another */
     bodies.forEach(function (b, i) { b.delay = i * 80 + (i > 4 ? 380 : 0); b.vx = ((i * 37) % 11 - 5) * 9; });
 
     band.classList.add('is-physics');
+    band.style.aspectRatio = W + ' / ' + BAND;
+    /* crossing the breakpoint: switch worlds, keep each circle at the same share of the width */
+    var swap = function () {
+      var w = world(), k = w[0] / W;
+      W = w[0]; BAND = w[1];
+      bodies.forEach(function (b) { b.x = Math.max(b.r, Math.min(W - b.r, b.x * k)); });
+      band.style.aspectRatio = W + ' / ' + BAND;
+      size(); if (started) wake();
+    };
+    if (mq.addEventListener) mq.addEventListener('change', swap); else if (mq.addListener) mq.addListener(swap);
 
     /* the world's top is the section's top: the list reaches up past the heading by the band's offset in the section */
     function measure() {
