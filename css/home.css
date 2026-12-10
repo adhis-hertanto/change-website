@@ -8,18 +8,23 @@ body{margin:0}
 a{color:inherit}a:hover{color:inherit}
 
 /* Underlined Learn More link at the end of a statement */
-.pg-link{display:inline-flex;align-items:center;gap:.25em;padding-bottom:.02em;border-bottom:2px solid currentColor;color:inherit;line-height:1;text-decoration:none;white-space:nowrap;transition:opacity var(--duration-fast) var(--ease-in-out)}
+.pg-link{display:inline-flex;align-items:center;gap:.25em;padding-bottom:.02em;border-bottom:2px solid currentColor;color:inherit;line-height:1;text-decoration:none;white-space:nowrap}
 .pg-link .chg-icon{width:1em;height:1em}
-/* Secondary links with the Return icon (.pg-link, .pg-wwd-cta__link): on hover the icon draws itself out (its two strokes
-   have pathLength 1, so a dash of 1 sweeps in) and the label rolls up like a slot: the text moves up out of its window
-   while a copy (::after, from data-t) comes up from below. Reduced motion: no hover motion. */
-.pg-slot{position:relative;display:inline-block;overflow:hidden;vertical-align:top;line-height:1.2;margin:-.1em 0}
-.pg-slot > span{display:inline-block;transition:transform .55s cubic-bezier(.16,1,.3,1)}
-.pg-slot::after{content:attr(data-t);content:attr(data-t) / "";position:absolute;left:0;top:100%;white-space:nowrap;transition:transform .55s cubic-bezier(.16,1,.3,1)}
-@keyframes pg-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+/* Secondary links with the Return icon (.pg-link, .pg-wwd-cta__link): an inline SVG (.pg-ret) so its parts can move. On hover
+   the link turns grey (--text-soft) and the arrow's horizontal line extends: the line is drawn 18.5 units long and dashed to
+   its resting 11 (pathLength 1, dash .595), the dash grows to the full length while the arrowhead slides 7.5 units right,
+   and the icon's right margin grows by the same .31em so the label moves over to make room. Reduced motion: colour only. */
+:is(.pg-link,.pg-wwd-cta__link){transition:color var(--duration-fast) var(--ease-out-quart)}
+.chg-root .pg-ret{fill:none;stroke:currentColor;overflow:visible;margin-right:0;transition:margin-right .5s cubic-bezier(.16,1,.3,1)}
+.pg-ret__h{stroke-dasharray:.595 1;transition:stroke-dasharray .5s cubic-bezier(.16,1,.3,1)}
+.pg-ret__a{transition:transform .5s cubic-bezier(.16,1,.3,1)}
+@media (hover:hover){
+  :is(.pg-link,.pg-wwd-cta__link):hover{color:var(--text-soft)}
+}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
-  :is(.pg-link,.pg-wwd-cta__link):hover .pg-slot > span,:is(.pg-link,.pg-wwd-cta__link):hover .pg-slot::after{transform:translateY(-100%)}
-  :is(.pg-link,.pg-wwd-cta__link):hover .chg-icon{stroke-dasharray:1 1;animation:pg-draw .6s cubic-bezier(.65,0,.35,1) both}
+  :is(.pg-link,.pg-wwd-cta__link):hover .pg-ret{margin-right:.31em}
+  :is(.pg-link,.pg-wwd-cta__link):hover .pg-ret__h{stroke-dasharray:1 1}
+  :is(.pg-link,.pg-wwd-cta__link):hover .pg-ret__a{transform:translateX(7.5px)}
 }
 .pg-link:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
 
