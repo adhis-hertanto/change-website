@@ -272,33 +272,70 @@
 
   /* ---------- Appear on scroll (css/site.css) ----------
      Content blocks below the hero get [data-ap]: headings, paragraphs, labels, list items, figures, media and links that
-     stand on their own (never a child of a block already tagged). Each rises and fades in once as it enters; blocks
-     entering together are staggered. Parts with their own motion are left alone: the hero, intro band, sector list,
-     logo pile, line transitions, sticky media, statements, footer (it has the curtain reveal), drawers and sheets. */
+     stand on their own (never a child of a block already tagged). Text blocks are split into words; each word slides up
+     out of a mask, one after another. Other blocks rise and fade in. Blocks entering together are staggered. Once done,
+     the words are joined back into plain text. Parts with their own motion are left alone: the hero, intro band, sector
+     list, logo pile, line transitions, sticky media, statements, footer (it has the curtain reveal), drawers and sheets. */
   (function appear() {
     if (rm || !('IntersectionObserver' in window)) return;
     var SEL = 'main h1, main h2, main h3, main h4, main p, main .label, main li, main figure, main dl, main address, main blockquote, main img, main picture, main .pg-link, main .pg-wwd__media, main .pg-wwd-cta, main form, main button, main .btn, main a[class]';
     var SKIP = '.pg-hs, .pg-who, .sc, .pg-xp, .pg-ln, .pg-contact, .dw, .pg-cxs, .pg-fab, .dt__rail, .dt__fl, .pg-wp__media, [data-statement], [hidden], [aria-hidden="true"]';
+    var TEXT = 'H1,H2,H3,H4,P,LI,ADDRESS,BLOCKQUOTE';
+    var NOSPLIT = 'img,svg,picture,video,canvas,iframe,div,ul,ol,dl,figure,p,h1,h2,h3,h4,button,input,select,textarea,form';
+    var DUR = 1300, WORD = 45, SPREAD = 650, BLOCK = 160;
+    /* Wrap every word of the element's text (inline children kept) in .ap-w > .ap-wi. Returns the word spans. */
+    var split = function (el) {
+      var words = [], texts = [];
+      var walk = function (n) {
+        for (var c = n.firstChild; c; c = c.nextSibling) {
+          if (c.nodeType === 3) { if (/\S/.test(c.nodeValue)) texts.push(c); }
+          else if (c.nodeType === 1) walk(c);
+        }
+      };
+      walk(el);
+      texts.forEach(function (t) {
+        var f = document.createDocumentFragment();
+        t.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { f.appendChild(document.createTextNode(part)); return; }
+          var w = document.createElement('span'), i = document.createElement('span');
+          w.className = 'ap-w'; i.className = 'ap-wi'; i.textContent = part;
+          w.appendChild(i); f.appendChild(w); words.push(w);
+        });
+        t.parentNode.replaceChild(f, t);
+      });
+      return words;
+    };
+    var unsplit = function (el) {
+      $$('.ap-w', el).forEach(function (w) { w.parentNode.replaceChild(document.createTextNode(w.textContent), w); });
+      el.normalize();
+    };
     var els = [];
     $$(SEL).forEach(function (el) {
       if (el.closest(SKIP)) return;
       if (el.parentElement && el.parentElement.closest('[data-ap]')) return;
-      el.setAttribute('data-ap', '');
+      var isText = (TEXT.indexOf(el.tagName) > -1 || el.classList.contains('label')) && !el.querySelector(NOSPLIT);
+      if (isText && split(el).length) { el.setAttribute('data-ap', 'w'); }
+      else el.setAttribute('data-ap', '');
       els.push(el);
     });
     if (!els.length) return;
-    var clear = function (el) {
-      el.removeAttribute('data-ap'); el.classList.remove('is-ap'); el.style.removeProperty('--ap-d');
-    };
     var io = new IntersectionObserver(function (es) {
       var n = 0;
       es.forEach(function (en) {
         if (!en.isIntersecting) return;
-        var el = en.target;
+        var el = en.target, d = Math.min(n++, 6) * BLOCK, end = d + DUR;
         io.unobserve(el);
-        el.style.setProperty('--ap-d', Math.min(n++, 6) * 90 + 'ms');
+        if (el.getAttribute('data-ap') === 'w') {
+          var ws = $$('.ap-w', el), step = Math.min(WORD, SPREAD / Math.max(ws.length - 1, 1));
+          ws.forEach(function (w, i) { w.style.setProperty('--ap-d', Math.round(d + i * step) + 'ms'); });
+          end += Math.round(step * (ws.length - 1));
+        } else el.style.setProperty('--ap-d', d + 'ms');
         el.classList.add('is-ap');
-        window.setTimeout(function () { clear(el); }, 1000 + Math.min(n, 6) * 90 + 100);
+        window.setTimeout(function () {
+          if (el.getAttribute('data-ap') === 'w') unsplit(el);
+          el.removeAttribute('data-ap'); el.classList.remove('is-ap'); el.style.removeProperty('--ap-d');
+        }, end + 150);
       });
     }, { rootMargin: '0px 0px -8% 0px' });
     els.forEach(function (el) { io.observe(el); });

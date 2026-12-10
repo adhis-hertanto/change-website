@@ -55,11 +55,15 @@ img{max-width:100%}
 }
 .is-splash .pg-hs__right{animation-play-state:paused}
 
-/* ---- Appear on scroll: js/site.js tags content blocks with [data-ap]; each rises and fades in once, a short stagger
-   between blocks entering together. The attribute is removed afterwards, so the element's own transitions return. ---- */
+/* ---- Appear on scroll: js/site.js tags content blocks with [data-ap]. Text blocks ([data-ap="w"]) are split into words
+   (.ap-w mask > .ap-wi), each sliding up out of its mask with a per-word delay; other blocks rise and fade in. The
+   attribute and the word spans are removed afterwards, so the element's own transitions return. ---- */
 @media (prefers-reduced-motion:no-preference){
-  .js [data-ap]{opacity:0;transform:translateY(calc(32 * var(--px)));transition:opacity 900ms var(--ease-out-expo),transform 900ms var(--ease-out-expo);transition-delay:var(--ap-d,0ms)}
-  .js [data-ap].is-ap{opacity:1;transform:none}
+  .js [data-ap=""]{opacity:0;transform:translateY(calc(40 * var(--px)));transition:opacity 1300ms var(--ease-out-expo),transform 1300ms var(--ease-out-expo);transition-delay:var(--ap-d,0ms)}
+  .js [data-ap=""].is-ap{opacity:1;transform:none}
+  .ap-w{display:inline-block;overflow:hidden;vertical-align:top;padding-block:.14em;margin-block:-.14em}
+  .ap-wi{display:inline-block;transform:translateY(110%);opacity:0;transition:transform 1300ms var(--ease-out-expo),opacity 900ms var(--ease-out-quart);transition-delay:var(--ap-d,0ms)}
+  .is-ap .ap-wi{transform:none;opacity:1}
 }
 
 /* ---- Footer curtain reveal: js/site.js holds the footer content (.pg-contact__card) against the bottom of the viewport
