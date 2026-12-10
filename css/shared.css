@@ -44,31 +44,43 @@
   background-image:linear-gradient(90deg,#fff var(--f,0%),rgba(255,255,255,.3) var(--f,0%))}
 @media (max-width:767px){.chg-root .pg-who__st{line-height:1.1}}
 
-/* ---------- Nav (every page): wordmark left, links centred in a glass pill, Get in touch button right ----------
-   Always on screen at the top (fixed; the header leaves room for it with its padding-top, so the page sits as before).
-   The nav itself is display:contents and its three parts are fixed one by one: a blend mode only mixes with what is
-   behind it inside the same stacking context, and a fixed bar would be its own context. So the wordmark (white) and the
-   button (white with dark text) use mix-blend-mode:difference against the page itself: black on light sections, white
-   on dark ones. The centre pill is frosted glass (translucent grey with a backdrop blur) and keeps dark text.
-   A 36px bar (34px mobile) with 12px above. Mobile: a hamburger in a narrow glass pill beside the button (its offset is
-   the button's width, --nav-cta-w, set by js/site.js); it opens .pg-nav__panel under the bar. */
+/* ---------- Nav (every page): wordmark left, links centred, Get in touch button right ----------
+   Always on screen at the top (fixed; the header's padding-top leaves its room, so the page sits as before).
+   Behind it, .pg-nav::before is a strip of glass: the page under it blurred (backdrop-filter), tinted with a vertical
+   gradient and masked so it fades out downwards, with no hard edge. Its tint follows the background under the nav
+   (light: white, dark: gray-950).
+   The links have no pill: they are white with mix-blend-mode:difference, so they invert against whatever is behind them
+   (dark on light sections, light on dark ones). A blend mode only mixes inside its stacking context and a fixed bar
+   would be one, so .pg-nav is display:contents and its parts are fixed one by one.
+   The wordmark and the button have a light and a dark variant: js/site.js looks at the background colour under each of
+   them as the page scrolls and sets data-on="dark" on it when that background is dark (wordmark white, button white with
+   dark text); otherwise the default (dark wordmark, black button). The glass follows the colour under the middle.
+   A 36px bar (34px mobile) with 12px above. Mobile: the links are a hamburger (it inverts like the links) beside the
+   button (offset --nav-cta-w, the button's width, set by js/site.js); it opens .pg-nav__panel under the bar. */
 .chg-root .pg-nav{--nav-h:calc(36 * var(--px-d) + 34 * var(--px-m));--nav-top:calc(12 * var(--px));display:contents;color:var(--gray-950);font-size:max(13px,calc(14 * var(--px)))}
 .chg-root .pg-hs{padding-top:calc(36 * var(--px-d) + 34 * var(--px-m) + 24 * var(--px))}
+.chg-root .pg-nav::before{content:"";position:fixed;z-index:49;top:0;left:0;right:0;height:calc(var(--nav-top) * 2 + var(--nav-h) + 28px);pointer-events:none;
+  background:linear-gradient(to bottom,rgba(255,255,255,.55),rgba(255,255,255,.22) 60%,rgba(255,255,255,0));
+  -webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
+  -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent);
+  transition:background .35s ease}
+.chg-root .pg-nav[data-on="dark"]::before{background:linear-gradient(to bottom,rgba(3,7,18,.55),rgba(3,7,18,.22) 60%,rgba(3,7,18,0))}
 .pg-nav__logo,.pg-nav__group,.pg-nav__cta{position:fixed;z-index:50;top:var(--nav-top);height:var(--nav-h);font-size:max(13px,calc(14 * var(--px)))}
-.pg-nav__logo{left:var(--grid-margin-desktop);display:flex;align-items:center;mix-blend-mode:difference}
-.pg-nav__wordmark{display:block;width:auto;height:calc(22 * var(--px-d) + 18 * var(--px-m))}
+.pg-nav__logo{left:var(--grid-margin-desktop);display:flex;align-items:center}
+.pg-nav__wordmark{display:block;width:auto;height:calc(22 * var(--px-d) + 18 * var(--px-m));transition:filter .35s ease}
+.pg-nav__logo[data-on="dark"] .pg-nav__wordmark{filter:invert(1)}
 .pg-nav__group,.pg-nav__cta{display:inline-flex;align-items:center;box-sizing:border-box;border:0;border-radius:calc(6 * var(--px))}
-.pg-nav__group{left:50%;transform:translateX(-50%);gap:calc(28 * var(--px));padding:0 calc(16 * var(--px));color:var(--gray-950);
-  background:rgba(243,244,246,.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 calc(4 * var(--px)) calc(24 * var(--px)) rgba(3,7,18,.06)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.pg-nav__group{background:rgba(243,244,246,.94)}}
+.pg-nav__group{left:50%;transform:translateX(-50%);gap:calc(28 * var(--px));padding:0;color:#fff;mix-blend-mode:difference}
 .pg-nav__inline{display:flex;align-items:center;gap:calc(28 * var(--px));list-style:none;margin:0;padding:0}
 .pg-nav__inline a,.pg-nav__cta,.pg-nav__burger{font:400 1em/1 var(--font-sans);letter-spacing:-0.01em;color:inherit;text-decoration:none;white-space:nowrap}
 .pg-nav__inline a{opacity:.72;transition:opacity var(--duration-fast) var(--ease-out-quart)}
 .pg-nav__inline a:hover,.pg-nav__inline a.is-current{opacity:1}
-.pg-nav__cta{right:var(--grid-margin-desktop);padding:0 calc(12 * var(--px-d) + 10 * var(--px-m));background:#fff;color:var(--gray-950);mix-blend-mode:difference;transition:background var(--duration-fast) var(--ease-out-quart)}
-.pg-nav__cta:hover{background:var(--gray-200)}
+.pg-nav__cta{right:var(--grid-margin-desktop);padding:0 calc(12 * var(--px-d) + 10 * var(--px-m));background:var(--gray-950);color:#fff;transition:background .35s ease,color .35s ease}
+.pg-nav__cta:hover{background:var(--gray-800)}
+.pg-nav__cta[data-on="dark"]{background:#fff;color:var(--gray-950)}
+.pg-nav__cta[data-on="dark"]:hover{background:var(--gray-200)}
 .pg-nav a:focus-visible,.pg-nav button:focus-visible{outline:none;box-shadow:var(--shadow-focus);border-radius:calc(6 * var(--px))}
+@media (prefers-reduced-motion:reduce){.chg-root .pg-nav::before,.pg-nav__wordmark,.pg-nav__cta{transition:none}}
 .pg-nav__burger{display:none;align-items:center;justify-content:center;height:100%;padding:0;border:0;background:none;cursor:pointer}
 .pg-nav__lines{position:relative;width:calc(20 * var(--px));height:calc(9 * var(--px));flex:none}
 .pg-nav__lines i{position:absolute;left:0;right:0;height:1px;background:currentColor;transition:transform var(--duration-base) var(--ease-in-out)}
@@ -90,7 +102,7 @@
 @media (max-width:767px){
   .pg-nav__inline{display:none}
   .pg-nav__burger{display:inline-flex}
-  .pg-nav__group{left:auto;right:calc(var(--grid-margin-desktop) + var(--nav-cta-w,96px) + var(--space-2));transform:none;gap:0;padding:0 calc(12 * var(--px))}
+  .pg-nav__group{left:auto;right:calc(var(--grid-margin-desktop) + var(--nav-cta-w,96px) + var(--space-2));transform:none;gap:0;padding:0 calc(10 * var(--px))}
 }
 
 /* ---------- Light hero header (every page): .pg-hs ----------

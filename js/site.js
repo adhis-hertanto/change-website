@@ -32,6 +32,43 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(set);
   })();
 
+  /* ---------- Nav variants: light or dark, from the background under each part (css/shared.css) ----------
+     On scroll and resize (once per frame) the wordmark, the button and the glass strip each look at the page under their own
+     centre (elementsFromPoint, skipping the nav itself), walk up to the first element with a mostly opaque background
+     colour and set data-on="dark" when that colour is dark. A box that only has an image (the hero) has its own dark
+     background colour behind it, so it counts as dark. */
+  (function navVariants() {
+    var nav = $('.pg-nav'), logo = $('.pg-nav__logo'), cta = $('.pg-nav__cta');
+    if (!nav || !logo || !cta || !document.elementsFromPoint) return;
+    var isDark = function (x, y) {
+      var els = document.elementsFromPoint(x, y);
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (nav.contains(el)) continue;
+        for (; el && el.nodeType === 1; el = el.parentElement) {
+          var m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+          if (m && (m.length < 4 || +m[3] > 0.5)) return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) < 128;
+        }
+        return false;
+      }
+      return false;
+    };
+    var set = function (el, dark) { if (dark) el.setAttribute('data-on', 'dark'); else el.removeAttribute('data-on'); };
+    var at = function (el) { var r = el.getBoundingClientRect(); return isDark(r.left + r.width / 2, r.top + r.height / 2); };
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      set(logo, at(logo)); set(cta, at(cta));
+      var r = cta.getBoundingClientRect();
+      set(nav, isDark(window.innerWidth / 2, r.top + r.height / 2));
+    };
+    var request = function () { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    window.addEventListener('load', request);
+    update();
+  })();
+
   /* ---------- Hero text: word appear on load ----------
      The same look as the appear on scroll below (css/site.css .ap-w / .ap-wi): the words of .pg-hs__title, then those of
      .pg-hs__lead, fade in and rise a little one after another. The heading starts 150ms after load (after the splash has
