@@ -47,7 +47,14 @@
 /* ---------- Nav (every page): wordmark left, links centred in a light grey pill, black Get in touch button right ----------
    Static at the top of the header, not fixed. A 36px bar (34px mobile) with 12px above and below.
    Mobile: a hamburger icon only, in a narrow pill beside the black button; it opens .pg-nav__panel. */
-.chg-root .pg-nav{--nav-h:calc(36 * var(--px-d) + 34 * var(--px-m));position:relative;z-index:6;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(12 * var(--px)) var(--grid-margin-desktop);color:var(--gray-950);font-size:max(13px,calc(14 * var(--px)))}
+.chg-root .pg-nav{--nav-h:calc(36 * var(--px-d) + 34 * var(--px-m));position:fixed;top:0;left:0;right:0;z-index:50;background:transparent;transition:transform .4s cubic-bezier(.16,1,.3,1),background-color .25s ease,box-shadow .25s ease;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(12 * var(--px)) var(--grid-margin-desktop);color:var(--gray-950);font-size:max(13px,calc(14 * var(--px)))}
+/* Hide on scroll down, show on scroll up (js/site.js): the nav is fixed over the top of the page (the header leaves room for
+   it). At the top of the page it sits in place with no background; scrolling down slides it up out of view; scrolling up
+   brings it back down on white with a hairline below. */
+.chg-root .pg-hs{padding-top:calc(36 * var(--px-d) + 34 * var(--px-m) + 24 * var(--px))}
+.chg-root .pg-nav.is-unpinned{transform:translateY(-100%)}
+.chg-root .pg-nav.is-pinned{background:#fff;box-shadow:0 1px 0 var(--border)}
+@media (prefers-reduced-motion:reduce){.chg-root .pg-nav{transition:none}}
 .pg-nav__logo{grid-column:1;justify-self:start;display:flex;align-items:center}
 .pg-nav__wordmark{display:block;width:auto;height:calc(22 * var(--px-d) + 18 * var(--px-m))}
 .pg-nav__group,.pg-nav__cta{display:inline-flex;align-items:center;height:var(--nav-h);box-sizing:border-box;border:0;border-radius:calc(6 * var(--px))}

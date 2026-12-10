@@ -22,6 +22,29 @@
     panel.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   }
 
+  /* ---------- Nav: hide on scroll down, show on scroll up (css/shared.css) ----------
+     At the top (scrolled 0 to a few px): default place, no background. Scrolling down past the nav's height slides it up
+     out of view (.is-unpinned); scrolling up brings it back on white (.is-pinned). Small jitters (under 6px) are ignored. It
+     stays in view while the mobile menu is open or focus is inside it. */
+  (function navHeadroom() {
+    var nav = $('.pg-nav');
+    if (!nav) return;
+    var lastY = window.pageYOffset, ticking = false;
+    var update = function () {
+      ticking = false;
+      var y = Math.max(0, window.pageYOffset), h = nav.offsetHeight;
+      if (y <= 4) { nav.classList.remove('is-pinned', 'is-unpinned'); lastY = y; return; }
+      if (Math.abs(y - lastY) < 6) return;
+      var keep = (menu && menu.getAttribute('aria-expanded') === 'true') || nav.contains(document.activeElement);
+      if (y > lastY && y > h && !keep) { nav.classList.add('is-unpinned'); nav.classList.remove('is-pinned'); }
+      else if (y < lastY) { nav.classList.add('is-pinned'); nav.classList.remove('is-unpinned'); }
+      lastY = y;
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }, { passive: true });
+    nav.addEventListener('focusin', function () { nav.classList.remove('is-unpinned'); if (window.pageYOffset > 4) nav.classList.add('is-pinned'); });
+    update();
+  })();
+
   /* ---------- Hero text: word appear on load ----------
      The same look as the appear on scroll below (css/site.css .ap-w / .ap-wi): the words of .pg-hs__title, then those of
      .pg-hs__lead, fade in and rise a little one after another. The heading starts 150ms after load (after the splash has
