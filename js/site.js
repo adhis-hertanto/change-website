@@ -22,27 +22,14 @@
     panel.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   }
 
-  /* ---------- Nav: hide on scroll down, show on scroll up (css/shared.css) ----------
-     At the top (scrolled 0 to a few px): default place, no background. Scrolling down past the nav's height slides it up
-     out of view (.is-unpinned); scrolling up brings it back on white (.is-pinned). Small jitters (under 6px) are ignored. It
-     stays in view while the mobile menu is open or focus is inside it. */
-  (function navHeadroom() {
-    var nav = $('.pg-nav');
-    if (!nav) return;
-    var lastY = window.pageYOffset, ticking = false;
-    var update = function () {
-      ticking = false;
-      var y = Math.max(0, window.pageYOffset), h = nav.offsetHeight;
-      if (y <= 4) { nav.classList.remove('is-pinned', 'is-unpinned'); lastY = y; return; }
-      if (Math.abs(y - lastY) < 6) return;
-      var keep = (menu && menu.getAttribute('aria-expanded') === 'true') || nav.contains(document.activeElement);
-      if (y > lastY && y > h && !keep) { nav.classList.add('is-unpinned'); nav.classList.remove('is-pinned'); }
-      else if (y < lastY) { nav.classList.add('is-pinned'); nav.classList.remove('is-unpinned'); }
-      lastY = y;
-    };
-    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }, { passive: true });
-    nav.addEventListener('focusin', function () { nav.classList.remove('is-unpinned'); if (window.pageYOffset > 4) nav.classList.add('is-pinned'); });
-    update();
+  /* ---------- Nav: the mobile glass pill sits beside the button, so it needs the button's width (css/shared.css) ---------- */
+  (function navCtaWidth() {
+    var cta = $('.pg-nav__cta'), root = $('.chg-root');
+    if (!cta || !root) return;
+    var set = function () { root.style.setProperty('--nav-cta-w', cta.offsetWidth + 'px'); };
+    set();
+    window.addEventListener('resize', set);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(set);
   })();
 
   /* ---------- Hero text: word appear on load ----------

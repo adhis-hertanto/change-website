@@ -44,27 +44,30 @@
   background-image:linear-gradient(90deg,#fff var(--f,0%),rgba(255,255,255,.3) var(--f,0%))}
 @media (max-width:767px){.chg-root .pg-who__st{line-height:1.1}}
 
-/* ---------- Nav (every page): wordmark left, links centred in a light grey pill, black Get in touch button right ----------
-   Static at the top of the header, not fixed. A 36px bar (34px mobile) with 12px above and below.
-   Mobile: a hamburger icon only, in a narrow pill beside the black button; it opens .pg-nav__panel. */
-.chg-root .pg-nav{--nav-h:calc(36 * var(--px-d) + 34 * var(--px-m));position:fixed;top:0;left:0;right:0;z-index:50;background:transparent;transition:transform .4s cubic-bezier(.16,1,.3,1),background-color .25s ease,box-shadow .25s ease;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(12 * var(--px)) var(--grid-margin-desktop);color:var(--gray-950);font-size:max(13px,calc(14 * var(--px)))}
-/* Hide on scroll down, show on scroll up (js/site.js): the nav is fixed over the top of the page (the header leaves room for
-   it). At the top of the page it sits in place with no background; scrolling down slides it up out of view; scrolling up
-   brings it back down on white with a hairline below. */
+/* ---------- Nav (every page): wordmark left, links centred in a glass pill, Get in touch button right ----------
+   Always on screen at the top (fixed; the header leaves room for it with its padding-top, so the page sits as before).
+   The nav itself is display:contents and its three parts are fixed one by one: a blend mode only mixes with what is
+   behind it inside the same stacking context, and a fixed bar would be its own context. So the wordmark (white) and the
+   button (white with dark text) use mix-blend-mode:difference against the page itself: black on light sections, white
+   on dark ones. The centre pill is frosted glass (translucent grey with a backdrop blur) and keeps dark text.
+   A 36px bar (34px mobile) with 12px above. Mobile: a hamburger in a narrow glass pill beside the button (its offset is
+   the button's width, --nav-cta-w, set by js/site.js); it opens .pg-nav__panel under the bar. */
+.chg-root .pg-nav{--nav-h:calc(36 * var(--px-d) + 34 * var(--px-m));--nav-top:calc(12 * var(--px));display:contents;color:var(--gray-950);font-size:max(13px,calc(14 * var(--px)))}
 .chg-root .pg-hs{padding-top:calc(36 * var(--px-d) + 34 * var(--px-m) + 24 * var(--px))}
-.chg-root .pg-nav.is-unpinned{transform:translateY(-100%)}
-.chg-root .pg-nav.is-pinned{background:#fff;box-shadow:0 1px 0 var(--border)}
-@media (prefers-reduced-motion:reduce){.chg-root .pg-nav{transition:none}}
-.pg-nav__logo{grid-column:1;justify-self:start;display:flex;align-items:center}
+.pg-nav__logo,.pg-nav__group,.pg-nav__cta{position:fixed;z-index:50;top:var(--nav-top);height:var(--nav-h);font-size:max(13px,calc(14 * var(--px)))}
+.pg-nav__logo{left:var(--grid-margin-desktop);display:flex;align-items:center;mix-blend-mode:difference}
 .pg-nav__wordmark{display:block;width:auto;height:calc(22 * var(--px-d) + 18 * var(--px-m))}
-.pg-nav__group,.pg-nav__cta{display:inline-flex;align-items:center;height:var(--nav-h);box-sizing:border-box;border:0;border-radius:calc(6 * var(--px))}
-.pg-nav__group{grid-column:2;justify-self:center;gap:calc(28 * var(--px));padding:0 calc(16 * var(--px));background:var(--gray-100)}
+.pg-nav__group,.pg-nav__cta{display:inline-flex;align-items:center;box-sizing:border-box;border:0;border-radius:calc(6 * var(--px))}
+.pg-nav__group{left:50%;transform:translateX(-50%);gap:calc(28 * var(--px));padding:0 calc(16 * var(--px));color:var(--gray-950);
+  background:rgba(243,244,246,.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 calc(4 * var(--px)) calc(24 * var(--px)) rgba(3,7,18,.06)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.pg-nav__group{background:rgba(243,244,246,.94)}}
 .pg-nav__inline{display:flex;align-items:center;gap:calc(28 * var(--px));list-style:none;margin:0;padding:0}
 .pg-nav__inline a,.pg-nav__cta,.pg-nav__burger{font:400 1em/1 var(--font-sans);letter-spacing:-0.01em;color:inherit;text-decoration:none;white-space:nowrap}
 .pg-nav__inline a{opacity:.72;transition:opacity var(--duration-fast) var(--ease-out-quart)}
 .pg-nav__inline a:hover,.pg-nav__inline a.is-current{opacity:1}
-.pg-nav__cta{grid-column:3;justify-self:end;padding:0 calc(12 * var(--px-d) + 10 * var(--px-m));background:var(--gray-950);color:#fff;transition:background var(--duration-fast) var(--ease-out-quart)}
-.pg-nav__cta:hover{background:var(--gray-800)}
+.pg-nav__cta{right:var(--grid-margin-desktop);padding:0 calc(12 * var(--px-d) + 10 * var(--px-m));background:#fff;color:var(--gray-950);mix-blend-mode:difference;transition:background var(--duration-fast) var(--ease-out-quart)}
+.pg-nav__cta:hover{background:var(--gray-200)}
 .pg-nav a:focus-visible,.pg-nav button:focus-visible{outline:none;box-shadow:var(--shadow-focus);border-radius:calc(6 * var(--px))}
 .pg-nav__burger{display:none;align-items:center;justify-content:center;height:100%;padding:0;border:0;background:none;cursor:pointer}
 .pg-nav__lines{position:relative;width:calc(20 * var(--px));height:calc(9 * var(--px));flex:none}
@@ -74,7 +77,7 @@
 .pg-nav__burger[aria-expanded="true"] .pg-nav__lines i:nth-child(1){transform:translateY(calc(4 * var(--px))) rotate(45deg)}
 .pg-nav__burger[aria-expanded="true"] .pg-nav__lines i:nth-child(2){transform:translateY(calc(-4 * var(--px))) rotate(-45deg)}
 /* mobile menu: a light card under the bar */
-.pg-nav__panel{position:absolute;z-index:10;top:calc(100% - 4px);left:var(--grid-margin-desktop);right:var(--grid-margin-desktop);box-sizing:border-box;padding:var(--space-2) var(--space-6) var(--space-6);border:1px solid var(--border);border-radius:calc(6 * var(--px));background:#fff;color:var(--gray-950);box-shadow:var(--shadow-lift)}
+.pg-nav__panel{position:fixed;z-index:51;top:calc(var(--nav-top) + var(--nav-h) + 8px);left:var(--grid-margin-desktop);right:var(--grid-margin-desktop);box-sizing:border-box;padding:var(--space-2) var(--space-6) var(--space-6);border:1px solid var(--border);border-radius:calc(6 * var(--px));background:#fff;color:var(--gray-950);box-shadow:var(--shadow-lift)}
 .pg-nav__panel[hidden]{display:none}
 .pg-nav__list{list-style:none;margin:0;padding:0}
 .pg-nav__list li + li{border-top:1px solid var(--border)}
@@ -85,11 +88,9 @@
 .pg-nav__contact .chg-icon{width:calc(16 * var(--px));height:calc(16 * var(--px))}
 @media (min-width:768px){.pg-nav__panel{display:none!important}}
 @media (max-width:767px){
-  .chg-root .pg-nav{grid-template-columns:auto 1fr auto auto;gap:var(--space-2)}
   .pg-nav__inline{display:none}
   .pg-nav__burger{display:inline-flex}
-  .pg-nav__group{grid-column:3;gap:0;padding:0 calc(12 * var(--px))}
-  .pg-nav__cta{grid-column:4}
+  .pg-nav__group{left:auto;right:calc(var(--grid-margin-desktop) + var(--nav-cta-w,96px) + var(--space-2));transform:none;gap:0;padding:0 calc(12 * var(--px))}
 }
 
 /* ---------- Light hero header (every page): .pg-hs ----------
