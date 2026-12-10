@@ -15,7 +15,7 @@
      createPillarMark(element, { shape: 'activation', theme: 'dark' });   // theme: dark | light | grey
 */
 import * as THREE from './vendor/three.module.min.js';
-import { GRAY, buildEnvironment, buildBackdrop, supportsWebGL, clamp01, easeInOut, loopTarget } from './glass-mark.js?v=9';
+import { GRAY, buildEnvironment, buildBackdrop, supportsWebGL, clamp01, easeInOut, loopTarget } from './glass-mark.js?v=10';
 
 const DEFAULTS = {
   shape: 'activation', theme: 'dark', greyGlass: 'dark',
@@ -192,7 +192,7 @@ export function createPillarMark(el, options = {}) {
   const envRT = buildEnvironment(renderer, look);
   scene.environment = envRT.texture;
   const backdrop = buildBackdrop(look);
-  backdrop.material.uniforms.uGlow.value = grey ? 0.55 : dark ? 0.12 : 0.7;
+  backdrop.material.uniforms.uGlow.value = grey ? 0.55 : dark ? 0.6 : 0.7;
   if (grey) {
     const u = backdrop.material.uniforms;
     u.uBase.value.set(GRAY[500]); u.uMid.value.set(GRAY[400]); u.uHi.value.set(GRAY[300]);

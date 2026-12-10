@@ -20,7 +20,7 @@
 
 .ct-submit{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:var(--space-6)}
 .chg-root .ct-req{margin:0;font-size:max(12.7px,calc(14 * var(--px)));color:var(--gray-600)}
-.ct-btn{display:inline-flex;align-items:center;gap:var(--space-3);height:max(48px,calc(52 * var(--px)));padding:0 var(--space-6);border:0;border-radius:6px;background:var(--gray-950);color:#fff;font:500 max(15px,calc(16 * var(--px)))/1 var(--font-sans);cursor:pointer;transition:background var(--duration-fast) var(--ease-out-quart),transform var(--duration-fast) var(--ease-out-quart)}
+.ct-btn{display:inline-flex;align-items:center;gap:var(--space-3);height:max(48px,calc(52 * var(--px)));padding:0 var(--space-6);border:0;border-radius:999px;background:var(--gray-950);color:#fff;font:500 max(15px,calc(16 * var(--px)))/1 var(--font-sans);cursor:pointer;transition:background var(--duration-fast) var(--ease-out-quart),transform var(--duration-fast) var(--ease-out-quart)}
 .ct-btn:hover{background:var(--gray-800)}
 .ct-btn:active{transform:scale(.97)}
 .ct-btn:focus-visible{outline:none;box-shadow:var(--shadow-focus)}

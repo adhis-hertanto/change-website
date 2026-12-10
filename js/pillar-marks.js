@@ -6,7 +6,7 @@
    never take a WebGL context. Once the 3D mark has drawn, the frame is marked data-glass-mark="on" (the CSS then
    drops the old image filters) and the 2D canvas is removed. Without WebGL, or if anything fails, the PNG and the
    2D loop (js/pillar-art.js) stay as they were. */
-import { createPillarMark } from './glass-pillars.js?v=9';
+import { createPillarMark } from './glass-pillars.js?v=10';
 
 // colour treatment per pillar: 01 dark, 02 light, 03 grey (the PNG fallback's CSS filters match)
 const THEMES = { activation: 'dark', culture: 'light', brand: 'grey' };
