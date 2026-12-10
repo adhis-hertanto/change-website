@@ -133,6 +133,10 @@ Order: light header, intro band (`.pg-who`), Clients (`.pg-cx`: line transition,
 
 Order: light header, Experiences (`.xg`: filter bar, 3 column card grid, pagination), footer. The filter bar `.xg__bar` has the search field, Sector / Country / Year dropdowns and Latest / Oldest sort (all from `data-sector`, `data-country`, `data-year` on each card) and the result count on the right. Cards `a.xg__card` (2 columns below 1024px, 1 on mobile) show a greyscale glass shade (`assets/img/glass-c-0N.png`, tinted per card), the client logo in a white tile (SATS has none, as on the board), name and chips. Pagination `.ex-pager` is built by js/experiences.js (9 per page; first, last and neighbouring pages with an ellipsis); with the current 9 cards there is a single page.
 
+## Credits row alignment
+
+In the Experience detail credits row (`.dt__meta`), each cell stacks its label and value from the top (`align-content:start`), so when one value wraps to two lines (on mobile, the client name) the cells beside it keep their label and value at the top instead of spreading them out.
+
 ## Legal pages
 
 `privacy-policy.html` and `terms-of-use.html` are copies of the Experience detail page (`body.page-experience-detail.page-legal`, css/experience-article.css and js/experience-article.js, so they get the light fluted corner graphic, the sticky anchor rail on desktop and the section pill and sheet on mobile). Each has a back link to Home, the page title as the headline, a credits row (Last updated, Applies to, Jurisdiction), eight sections and a Read next row linking to the other page. Nothing in the nav is marked current. The copy is sample wording for a Singapore studio (PDPA) and must be checked by the client's legal adviser before launch; update the Last updated date whenever it changes. Every Privacy Policy and Terms of Use link (footer base row, mobile menu) points at these pages, and on each page its own footer link carries `aria-current="page"`.

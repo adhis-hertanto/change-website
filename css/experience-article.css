@@ -22,7 +22,7 @@ a{color:inherit}a:hover{color:inherit}
 .dt__back:focus-visible,.dt__next:focus-visible,.dt__toc a:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
 .chg-root .dt__title{margin:calc(32 * var(--px)) 0 0;max-width:calc(1040 * var(--px));font-size:calc(58 * var(--px-d) + 34 * var(--px-m));line-height:1.04;letter-spacing:-0.035em;color:var(--gray-950)}
 .dt__meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--space-6);row-gap:var(--space-5);margin:calc(64 * var(--px-d) + 40 * var(--px-m)) 0 0;padding:var(--space-6) 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.dt__meta div{display:grid;gap:calc(8 * var(--px))}
+.dt__meta div{display:grid;align-content:start;gap:calc(8 * var(--px))}
 .dt__meta dt{margin:0;font-size:max(12px,calc(12 * var(--px)));line-height:1.2;letter-spacing:.06em;text-transform:uppercase;color:var(--gray-500);font-weight:600}
 .dt__meta dd{margin:0;font-size:var(--fs-body-l);line-height:1.35;font-weight:300;color:var(--text-primary)}
 
