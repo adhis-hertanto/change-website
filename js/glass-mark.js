@@ -545,7 +545,7 @@ export function createGlassMark(el, options = {}) {
   let target = progress;
   const pointer = { x: 0, y: 0, active: 0, aim: 0, world: new THREE.Vector3(999, 999, 0) };
   const tilt = { x: 0, y: 0 };
-  let t0 = performance.now(), last = t0, visible = false, running = false, raf = 0, dirty = true, shown = false;
+  let t0 = performance.now(), last = t0, visible = false, onScreen = false, running = false, raf = 0, dirty = true, shown = false;
   let slowFrames = 0, frames = 0;
 
   function scrollProgress() {
@@ -662,15 +662,18 @@ export function createGlassMark(el, options = {}) {
     raf = requestAnimationFrame(render);
   }
 
-  const io = new IntersectionObserver(es => { for (const e of es) visible = e.isIntersecting && !document.hidden; if (visible) { dirty = true; wake(); } }, { rootMargin: '120px' });
+  // on screen (IntersectionObserver) and tab shown are tracked apart, so coming back to a hidden tab resumes it
+  const io = new IntersectionObserver(es => { for (const e of es) onScreen = e.isIntersecting; visible = onScreen && !document.hidden; if (visible) { dirty = true; wake(); } }, { rootMargin: '120px' });
   io.observe(el);
-  const onVis = () => { visible = !document.hidden && visible; if (!document.hidden) { dirty = true; last = performance.now(); wake(); } };
+  const onVis = () => { visible = onScreen && !document.hidden; if (visible) { dirty = true; last = performance.now(); wake(); } };
   document.addEventListener('visibilitychange', onVis);
   const ro = new ResizeObserver(() => { frame(); wake(); });
   ro.observe(el);
   const onScroll = () => { if (o.mode === 'scroll') wake(); };
   window.addEventListener('scroll', onScroll, { passive: true });
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); api.dispose(); }, false);
+  // the GPU can drop the context (driver reset, memory pressure): pause, and redraw once the browser restores it
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; }, false);
+  canvas.addEventListener('webglcontextrestored', () => { dirty = true; wake(); }, false);
 
   frame();
   update(0, 0);
