@@ -15,7 +15,7 @@
      createPillarMark(element, { shape: 'activation', theme: 'dark' });   // theme: dark | light | grey
 */
 import * as THREE from './vendor/three.module.min.js';
-import { GRAY, buildEnvironment, buildBackdrop, supportsWebGL, clamp01, easeInOut, loopTarget } from './glass-mark.js?v=10';
+import { GRAY, buildEnvironment, buildBackdrop, supportsWebGL, clamp01, easeInOut, loopTarget } from './glass-mark.js?v=11';
 
 const DEFAULTS = {
   shape: 'activation', theme: 'dark', greyGlass: 'dark',
@@ -236,7 +236,7 @@ export function createPillarMark(el, options = {}) {
   const onLeave = () => { aim.x = aim.y = 0; wake(); };
   if (!reduced) { el.addEventListener('pointermove', onMove); el.addEventListener('pointerleave', onLeave); }
 
-  let t0 = performance.now(), last = t0, raf = 0, dirty = true, shown = false, visible = false, onScreen = false;
+  let t0 = performance.now(), last = t0, raf = 0, dirty = true, shown = false, visible = false, onScreen = false, ready = false;
   let progress = reduced ? 1 : o.mode === 'manual' ? o.progress : 0, velocity = 0;
   function update(dt, time) {
     const target = reduced ? 1 : o.mode === 'loop' ? loopTarget(time, o.loopLow) : o.progress;
@@ -252,10 +252,13 @@ export function createPillarMark(el, options = {}) {
   }
   function render(now) {
     raf = 0;
-    if (!visible) return;
+    if (!visible || !ready) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const moving = update(dt, (now - t0) / 1000);
-    if (moving || dirty) {
+    // o.hidden(): the frame is fully covered (a What We Do layer under the next one, or clipped away): after its first
+    // frame it keeps its clock running but skips the (transmission) render, the costly part
+    const covered = shown && o.hidden && o.hidden();
+    if ((moving || dirty) && !covered) {
       renderer.render(scene, camera); dirty = false;
       if (!shown) { shown = true; canvas.style.opacity = '1'; el.setAttribute('data-glass-mark', 'on'); }
     }
@@ -274,6 +277,9 @@ export function createPillarMark(el, options = {}) {
 
   frame();
   update(0, 0);
+  // compile the shaders off the main thread where the GPU allows (KHR_parallel_shader_compile); nothing draws until ready
+  const go = () => { if (ready) return; ready = true; t0 = last = performance.now(); dirty = true; wake(); };
+  try { if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(go, go); else go(); } catch (e) { go(); }
 
   return {
     el, canvas, options: o,

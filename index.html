@@ -17,8 +17,8 @@
 <link rel="stylesheet" href="css/shared.css">
 <script>(function(d){d.classList.add('js');try{if(sessionStorage.getItem('chg-curtain'))d.classList.add('is-arriving');else if(!sessionStorage.getItem('chg-splash')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('is-splash');setTimeout(function(){var s=document.querySelector('.splash');if(d.classList.contains('is-splash')&&!(s&&s.classList.contains('is-land'))){try{sessionStorage.setItem('chg-splash','1')}catch(e){}if(s)s.classList.add('is-out');setTimeout(function(){d.classList.remove('is-splash');document.dispatchEvent(new Event('chg:splashdone'))},1000)}},10000)}}catch(e){}})(document.documentElement)</script>
 <link rel="preload" href="js/site.js" as="script" fetchpriority="high">
-<link rel="modulepreload" href="js/hero-mark.js?v=10" fetchpriority="low">
-<link rel="modulepreload" href="js/glass-mark.js?v=10" fetchpriority="low">
+<link rel="modulepreload" href="js/hero-mark.js?v=11" fetchpriority="low">
+<link rel="modulepreload" href="js/glass-mark.js?v=11" fetchpriority="low">
 <link rel="modulepreload" href="js/vendor/three.module.min.js" fetchpriority="low">
 </head>
 <body class="page-home">
@@ -93,7 +93,7 @@
 
 <!-- CLIENTS: dark; statement left with Learn More pinned to the bottom, the 21 sectors scrolling on the right with a lens cursor (js/home.js); fluted corner accent behind -->
 <section class="pg-cl" id="clients" data-theme="dark" aria-labelledby="pg-cl-h">
-<div class="pg-fl" aria-hidden="true"><img src="assets/img/corner-fluted-dark.png" alt=""></div>
+<div class="pg-fl" aria-hidden="true"><img src="assets/img/corner-fluted-dark.webp" alt=""></div>
 <div class="pg-cl__grid">
 <div class="pg-cl__text"><span class="label" id="pg-cl-h">Clients</span><h2 class="pg-cl__st" data-statement>We partner with ambitious brands, big and small, for local, regional and international clients across multiple industry sectors. <a class="pg-link" href="clients.html"><svg class="chg-icon pg-ret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M6.5 4.5v10"/><path class="pg-ret__h" d="M5.7 14.5H17.5" stroke-linecap="butt"/><path class="pg-ret__a" d="M13.5 10.5l4 4-4 4"/></svg> Learn More</a></h2></div>
 <div class="sc" role="region" aria-label="Client sectors"><div class="sc__layer sc__layer--base"><div class="sc__lane"><ul class="sc__track"><li><a href="clients.html?sector=aviation">Aviation</a></li><li><a href="clients.html?sector=conglomerate">Conglomerate</a></li><li><a href="clients.html?sector=construction">Construction</a></li><li><a href="clients.html?sector=education">Education</a></li><li><a href="clients.html?sector=energy">Energy</a></li><li><a href="clients.html?sector=financial">Financial</a></li><li><a href="clients.html?sector=fmcg">FMCG</a></li><li><a href="clients.html?sector=healthcare">Healthcare</a></li><li><a href="clients.html?sector=hospitality-leisure">Hospitality &amp; Leisure</a></li><li><a href="clients.html?sector=lifestyle">Lifestyle</a></li><li><a href="clients.html?sector=professional-services">Professional Services</a></li><li><a href="clients.html?sector=property-branded-residences">Property - Branded Residences</a></li><li><a href="clients.html?sector=property-commercial">Property - Commercial</a></li><li><a href="clients.html?sector=property-corporate">Property - Corporate</a></li><li><a href="clients.html?sector=property-industrial">Property - Industrial</a></li><li><a href="clients.html?sector=property-mixed-use">Property - Mixed Use</a></li><li><a href="clients.html?sector=property-residential">Property - Residential</a></li><li><a href="clients.html?sector=property-retail">Property - Retail</a></li><li><a href="clients.html?sector=public-sector">Public Sector</a></li><li><a href="clients.html?sector=technology">Technology</a></li><li><a href="clients.html?sector=telecommunications">Telecommunications</a></li></ul></div></div></div>
@@ -135,7 +135,6 @@
 <!-- FOOTER: dark, full bleed; navigation, addresses and email, base row, faded wordmark -->
 <div class="pg-ln pg-ln--rev" aria-hidden="true" data-ln><i></i><i></i><i></i><i></i><i></i></div>
 <section class="pg-contact" data-theme="dark" aria-label="Contact and footer">
-<div class="pg-contact__fl" aria-hidden="true"><img src="assets/img/corner-fluted-dark.png" alt="" loading="lazy" decoding="async"></div>
 <div class="pg-contact__card">
 <footer class="pg-contact__foot">
 <div class="pg-contact__cols">
@@ -158,8 +157,8 @@
 <script src="js/site.js" defer fetchpriority="high"></script>
 <script src="js/home.js" defer></script>
 <script src="js/pillar-art.js" defer></script>
-<script type="module" src="js/pillar-marks.js?v=10"></script>
+<script type="module" src="js/pillar-marks.js?v=11"></script>
 <script src="js/insights.js" defer></script>
-<script type="module" src="js/hero-mark.js?v=10"></script>
+<script type="module" src="js/hero-mark.js?v=11"></script>
 </body>
 </html>

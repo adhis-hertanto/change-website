@@ -163,12 +163,11 @@
 .pg-ln--rev > i:nth-child(5){--h:2;--o:73;--d:4}
 
 /* ---------- Footer (every page): solid gray-950, full bleed, no headline; Navigation, Addresses and Email groups,
-   the base row, and the fluted glass graphic in the bottom right corner. It opens with a .pg-ln--rev line transition. ---------- */
+   and the base row. It opens with a .pg-ln--rev line transition. ---------- */
 /* Height: the viewport less the nav's band (the gap above the bar, the bar, the same gap below) and less the line
    transition that opens the footer (.pg-ln--rev, 93 units), so with the footer fully in view the page above still
    shows a strip of its white background exactly as tall as that band, with the nav centred in it (equal space above
-   and below). Its content never makes it taller: the links, offices and base row sit at the top and the fluted corner
-   fills the bottom right behind them. Only a footer whose links and addresses alone are taller (short phones) grows. */
+   and below). Its content never makes it taller: the links, offices and base row sit at the top. Only a footer whose links and addresses alone are taller (short phones) grows. */
 .pg-contact{position:relative;overflow:hidden;margin:0;padding:0;background:var(--gray-950);color:#fff;display:grid;grid-template-rows:minmax(0,1fr);min-height:calc(100svh - var(--nav-h) - 2 * var(--nav-top) - 93 * (1 * var(--px-d) + .8 * var(--px-m)))}
 .pg-contact__card{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);padding:calc(40 * var(--px)) var(--grid-margin-desktop) 0;background:none}
 .pg-contact__foot{grid-column:1 / -1;display:grid;grid-template-columns:subgrid;margin:0}
@@ -194,10 +193,6 @@
 .pg-contact__legal a:hover,.pg-contact__icon:hover{color:#fff}
 .pg-contact__legal a:hover{text-decoration:underline}
 .pg-contact__foot a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--gray-950),0 0 0 4px #fff}
-/* fluted glass corner (the same image as the home Clients corner, assets/img/corner-fluted-dark.png): bottom right,
-   faded into gray-950 toward the centre and the top, behind the content, not interactive */
-.pg-contact__fl{position:absolute;z-index:0;right:0;bottom:0;width:46%;height:62%;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 100% 100% at 100% 100%,#000 28%,transparent 74%);mask-image:radial-gradient(ellipse 100% 100% at 100% 100%,#000 28%,transparent 74%)}
-.chg-root .pg-contact__fl img{display:block;width:100%;max-width:none;height:100%;object-fit:cover;opacity:.85}
 .pg-contact__card{position:relative;z-index:1;padding-bottom:var(--space-6)}
 @media (max-width:767px){
   .pg-contact__card{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--space-4)}
@@ -205,7 +200,6 @@
   .pg-contact__base{row-gap:var(--space-3)}
   .pg-contact__social{justify-self:start}
   .pg-contact__icon{margin-right:0;margin-left:calc(-10 * var(--px))}
-  .pg-contact__fl{width:88%;height:40%}
   .pg-contact__base{margin-top:var(--space-10)}
 }
 
