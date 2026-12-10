@@ -282,7 +282,7 @@
     var SKIP = '.pg-hs, .pg-who, .sc, .pg-xp, .pg-ln, .pg-contact, .dw, .pg-cxs, .pg-fab, .dt__rail, .dt__fl, .pg-wp__media, [data-statement], [hidden], [aria-hidden="true"]';
     var TEXT = 'H1,H2,H3,H4,P,LI,ADDRESS,BLOCKQUOTE';
     var NOSPLIT = 'img,svg,picture,video,canvas,iframe,div,ul,ol,dl,figure,p,h1,h2,h3,h4,button,input,select,textarea,form';
-    var DUR = 1300, WORD = 45, SPREAD = 650, BLOCK = 160, MAXWAIT = 1200;
+    var DUR = 1300, WORD = 45, SPREAD = 650, BLOCK = 160, MAXWAIT = 1200, START = 300; // START: every block waits at least this long after entering
     /* Wrap every word of the element's text (inline children kept) in .ap-w > .ap-wi. Returns the word spans. */
     var split = function (el) {
       var words = [], texts = [];
@@ -339,7 +339,7 @@
         })
         .forEach(function (el) {
           io.unobserve(el);
-          var d = Math.round(Math.min(Math.max(next - now, 0), MAXWAIT)), end = d + DUR, gap = BLOCK;
+          var d = Math.round(Math.min(Math.max(next - now, START), MAXWAIT)), end = d + DUR, gap = BLOCK;
           if (el.getAttribute('data-ap') === 'w') {
             var ws = $$('.ap-w', el), step = Math.min(WORD, SPREAD / Math.max(ws.length - 1, 1));
             var spread = Math.round(step * (ws.length - 1));
