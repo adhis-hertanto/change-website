@@ -24,13 +24,13 @@
 
   /* ---------- Hero text: word appear on load ----------
      The same look as the appear on scroll below (css/site.css .ap-w / .ap-wi): the words of .pg-hs__title, then those of
-     .pg-hs__lead, fade in and rise a little one after another. The heading starts 300ms after load (after the splash has
+     .pg-hs__lead, fade in and rise a little one after another. The heading starts 150ms after load (after the splash has
      wiped away, and once the web font is ready); the lead follows when the heading is about half way. Afterwards the
      word spans are joined back into plain text. Reduced motion: the text is simply visible. */
   (function heroText() {
     var h = $('.pg-hs__title'), lead = $('.pg-hs__lead');
     if (!h || rm) return;
-    var DUR = 1300, WORD = 45, SPREAD = 650, START = 300, GAP = 160;
+    var DUR = 1300, WORD = 45, SPREAD = 650, START = 150, GAP = 120;
     var split = function (el) {
       var words = [], texts = [];
       (function walk(n) {
@@ -296,7 +296,7 @@
        by word and its media rise and fade */
     var TEXTIN = 'h1,h2,h3,h4,p,li,dt,dd,.label,blockquote,address';
     var NOSPLIT = 'img,picture,video,canvas,iframe,div,ul,ol,dl,figure,p,h1,h2,h3,h4,button,input,select,textarea,form';
-    var DUR = 1300, WORD = 45, SPREAD = 650, BLOCK = 160, MAXWAIT = 1200, START = 300; // START: every block waits at least this long after entering
+    var DUR = 1300, WORD = 45, SPREAD = 650, BLOCK = 120, MAXWAIT = 900, START = 150; // START: every block waits at least this long after entering
     /* Wrap every word of the element's text (inline children kept) in .ap-w > .ap-wi; an inline icon (svg) counts as a
        word, so it appears in its place in the sequence. Returns the word spans. */
     var split = function (el) {
