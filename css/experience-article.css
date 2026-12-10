@@ -28,7 +28,7 @@ a{color:inherit}a:hover{color:inherit}
 
 /* body: anchor rail and the five sections */
 .dt__body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--space-6);padding-top:var(--space-16)}
-.dt__rail{grid-column:1 / span 3;align-self:start;position:sticky;top:calc(32 * var(--px))}
+.dt__rail{grid-column:1 / span 3;align-self:start;position:sticky;top:calc(var(--nav-h) + 2 * var(--nav-top) + 32 * var(--px))}
 .dt__toc{list-style:none;margin:0;padding:0}
 .dt__toc a{display:flex;align-items:center;gap:calc(12 * var(--px));padding:calc(10 * var(--px)) 0;font-size:var(--fs-body-l);line-height:1.3;letter-spacing:-0.01em;text-decoration:none;color:var(--gray-500);transition:color var(--duration-base) var(--ease-in-out)}
 /* the 8px square is the same marker as the current item in the nav menu; its space is always reserved */
@@ -62,7 +62,7 @@ a{color:inherit}a:hover{color:inherit}
 @media (max-width:767px){
   .dt__meta{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dt__body{display:block;padding-top:0;margin-top:var(--space-6)}
-  .dt__rail{position:sticky;top:0;z-index:5;margin:0 calc(-1 * var(--sp));padding:0 var(--sp);background:#fff;border-bottom:1px solid var(--border)}
+  .dt__rail{position:sticky;top:calc(var(--nav-h) + 2 * var(--nav-top));z-index:5;margin:0 calc(-1 * var(--sp));padding:0 var(--sp);background:#fff;border-bottom:1px solid var(--border)}
   .dt__toc{display:flex;gap:var(--space-6);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .dt__toc::-webkit-scrollbar{display:none}
   .dt__toc li{flex:none}
