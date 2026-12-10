@@ -5,6 +5,6 @@
 body{margin:0}
 a{color:inherit}a:hover{color:inherit}
 
-/* Pillars section: the line transition runs full bleed at the top, the body below carries the side margin */
+/* Pillars section: the body carries the side margin */
 .pg-wp{position:relative;z-index:2;background:var(--surface);color:var(--text-primary)}
 .pg-wp__body{padding:calc(50 * var(--px-d) + 40 * var(--px-m)) var(--sp) var(--sp2)}

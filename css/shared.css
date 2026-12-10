@@ -104,6 +104,30 @@
 .pg-hs__img{position:relative;overflow:hidden;width:100%;height:calc(640 * var(--px-d) + 380 * var(--px-m));background:var(--gray-950)}
 .pg-hs__img picture{display:contents}
 .chg-root .pg-hs__img img{display:block;width:100%;max-width:none;height:100%;object-fit:cover}
+/* ---------- Hero line transition: the bottom of the hero image, cut into the line transition ----------
+   The same five strips and timing as .pg-ln (18, 14, 10, 7, 4 with gaps 2, 4, 7, 11, 16; 93 units, 80% on mobile), but as a
+   mask on the hero image itself (poster and 3D canvas): the strips show the image, the gaps show the box's gray-950, which
+   runs on into the dark intro band below. Each strip is one mask layer placed from the bottom (calc(100% - x) puts its
+   bottom x above the box's bottom). Scrubbed to scroll by js/site.js through the empty .pg-hs__ln marker over the bottom 93
+   units ([data-ln][data-ln-parent] sets --p on the box): at --p 0 the strips fill their slots (the whole image), at 1 they
+   have thinned to the board's lines. No script or reduced motion: --p stays 1. */
+.pg-hs__img{--ln-u:calc((1 * var(--px-d) + .8 * var(--px-m)));--p:1}
+.pg-hs__ln{position:absolute;left:0;right:0;bottom:0;height:calc(93 * var(--ln-u));pointer-events:none}
+.pg-hs__img img,.pg-hs__img .gm-canvas{
+  --e1:clamp(0, calc((var(--p) - .28) / .72), 1);--e2:clamp(0, calc((var(--p) - .21) / .72), 1);--e3:clamp(0, calc((var(--p) - .14) / .72), 1);
+  --e4:clamp(0, calc((var(--p) - .07) / .72), 1);--e5:clamp(0, calc(var(--p) / .72), 1);
+  --h1:calc((18 + 2.6 * (1 - var(--e1))) * var(--ln-u));--h2:calc((14 + 4.6 * (1 - var(--e2))) * var(--ln-u));--h3:calc((10 + 7.6 * (1 - var(--e3))) * var(--ln-u));
+  --h4:calc((7 + 11.6 * (1 - var(--e4))) * var(--ln-u));--h5:calc((4 + 16.6 * (1 - var(--e5))) * var(--ln-u));
+  -webkit-mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000),linear-gradient(#000,#000),linear-gradient(#000,#000),linear-gradient(#000,#000),linear-gradient(#000,#000);
+  mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000),linear-gradient(#000,#000),linear-gradient(#000,#000),linear-gradient(#000,#000),linear-gradient(#000,#000);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-size:100% calc(100% - 93 * var(--ln-u)),100% var(--h1),100% var(--h2),100% var(--h3),100% var(--h4),100% var(--h5);
+  mask-size:100% calc(100% - 93 * var(--ln-u)),100% var(--h1),100% var(--h2),100% var(--h3),100% var(--h4),100% var(--h5);
+  -webkit-mask-position:0 0,0 calc(100% - 93 * var(--ln-u) + var(--h1)),0 calc(100% - 73 * var(--ln-u) + var(--h2)),0 calc(100% - 55 * var(--ln-u) + var(--h3)),0 calc(100% - 38 * var(--ln-u) + var(--h4)),0 calc(100% - 20 * var(--ln-u) + var(--h5));
+  mask-position:0 0,0 calc(100% - 93 * var(--ln-u) + var(--h1)),0 calc(100% - 73 * var(--ln-u) + var(--h2)),0 calc(100% - 55 * var(--ln-u) + var(--h3)),0 calc(100% - 38 * var(--ln-u) + var(--h4)),0 calc(100% - 20 * var(--ln-u) + var(--h5));
+}
+/* Experiences has no intro band under its hero: its image stays whole */
+.pg-hs__img:not(:has(.pg-hs__ln)) img,.pg-hs__img:not(:has(.pg-hs__ln)) .gm-canvas{-webkit-mask:none;mask:none}
 @media (max-width:767px){
   .chg-root .pg-hs__hero{flex-direction:column;align-items:flex-start;gap:var(--space-6);padding:calc(48 * var(--px)) var(--grid-margin-desktop) calc(56 * var(--px))}
   .pg-hs__right{width:100%}

@@ -96,7 +96,7 @@
         var end = Math.max(vh / 3, Math.min(vh * 0.8, top + y - maxY));
         var p = Math.min(1, Math.max(0, (vh - top) / Math.max(1, vh - end)));
         p = Math.round(p * 1000) / 1000;
-        if (last[i] !== p) { last[i] = p; el.style.setProperty('--p', p); }
+        if (last[i] !== p) { last[i] = p; (el.hasAttribute('data-ln-parent') ? el.parentElement : el).style.setProperty('--p', p); }
       });
     };
     var request = function () { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } };
