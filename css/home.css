@@ -11,19 +11,20 @@ a{color:inherit}a:hover{color:inherit}
 .pg-link{display:inline-flex;align-items:center;gap:.25em;padding-bottom:.02em;border-bottom:2px solid currentColor;color:inherit;line-height:1;text-decoration:none;white-space:nowrap}
 .pg-link .chg-icon{width:1em;height:1em}
 /* Secondary links with the Return icon (.pg-link, .pg-wwd-cta__link): an inline SVG (.pg-ret) so its parts can move. On hover
-   the link turns grey (--text-soft) and the arrow's horizontal line extends: the line is drawn 18.5 units long and dashed to
-   its resting 11 (pathLength 1, dash .595), the dash grows to the full length while the arrowhead slides 7.5 units right,
-   and the icon's right margin grows by the same .31em so the label moves over to make room. Reduced motion: colour only. */
+   the link turns grey (--text-soft) and the arrow's horizontal line extends: the line (5.7 to 17.5, butt ends, starting
+   under the vertical stroke) scales out from its left end to 25 while the arrowhead slides 7.5 units right, both as
+   transforms with the same timing so the head never leaves the line; the icon's right margin grows by the same .31em so
+   the label moves over to make room. Reduced motion: colour only. */
 :is(.pg-link,.pg-wwd-cta__link){transition:color var(--duration-fast) var(--ease-out-quart)}
 .chg-root .pg-ret{fill:none;stroke:currentColor;overflow:visible;margin-right:0;transition:margin-right .5s cubic-bezier(.16,1,.3,1)}
-.pg-ret__h{stroke-dasharray:.595 1;transition:stroke-dasharray .5s cubic-bezier(.16,1,.3,1)}
-.pg-ret__a{transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.pg-ret__h,.pg-ret__a{transform-box:view-box;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.pg-ret__h{transform-origin:5.7px 14.5px}
 @media (hover:hover){
   :is(.pg-link,.pg-wwd-cta__link):hover{color:var(--text-soft)}
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   :is(.pg-link,.pg-wwd-cta__link):hover .pg-ret{margin-right:.31em}
-  :is(.pg-link,.pg-wwd-cta__link):hover .pg-ret__h{stroke-dasharray:1 1}
+  :is(.pg-link,.pg-wwd-cta__link):hover .pg-ret__h{transform:scaleX(1.6356)}
   :is(.pg-link,.pg-wwd-cta__link):hover .pg-ret__a{transform:translateX(7.5px)}
 }
 .pg-link:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
