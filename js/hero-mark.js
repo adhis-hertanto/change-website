@@ -8,7 +8,7 @@
    with the same settings): it shows while the engine loads, then the canvas fades in over it without a jump, because the
    engine's clock starts at its first drawn frame. Re-render the poster whenever a page's settings change. It also stays
    as the fallback (no WebGL, any error, a lost context). Reduced motion: one still frame at 0.40, no motion.
-   Pages without the attribute keep js/hero-glass.js. */
+   Used on every page with the hero image (js/hero-glass.js is no longer loaded by any page). */
 import { createGlassMark } from './glass-mark.js';
 
 const GLASS = {
@@ -26,6 +26,8 @@ export const PAGES = {
   home: { zoom: 3.68, focusX: 0.4, focusY: -1.5, rotX: -60, rotY: -20, roll: -8, envIntensity: 0.95 },
   'what-we-do': { zoom: 1, focusX: 0, focusY: 0, rotX: 10, rotY: -18, roll: 0, envIntensity: 0.7 },
   clients: { zoom: 4, focusX: -0.5, focusY: 3.2, rotX: 45, rotY: 24, roll: -68, envIntensity: 0.7 },
+  experiences: { zoom: 4, focusX: 4.8, focusY: -4.8, rotX: -36, rotY: 24, roll: 16, envIntensity: 0.7 },
+  'who-we-are': { zoom: 4, focusX: 0, focusY: -2.8, rotX: 60, rotY: -3, roll: 48, envIntensity: 0.7 },
 };
 
 export const settings = page => ({ ...GLASS, ...(PAGES[page] || PAGES.home), ...MOTION });
