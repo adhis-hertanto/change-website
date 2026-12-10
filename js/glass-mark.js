@@ -658,6 +658,8 @@ export function createGlassMark(el, options = {}) {
   function render(now) {
     raf = 0;
     if (!visible) { running = false; return; }
+    // the timeline starts at the first drawn frame, so it always opens on time 0 (the hero's poster is that frame)
+    if (!shown) { t0 = now; last = now; }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const moving = update(dt, (now - t0) / 1000);
