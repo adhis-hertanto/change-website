@@ -332,7 +332,7 @@
 
   function boot() {
     if (reduce.matches) return;
-    var boxes = document.querySelectorAll('.pg-hs__img');
+    var boxes = document.querySelectorAll('.pg-hs__img:not([data-glass-mark-hero])'); // the home hero uses js/hero-mark.js
     for (var i = 0; i < boxes.length; i++) {
       var h = new Hero(boxes[i]);
       heroes.push(h);
