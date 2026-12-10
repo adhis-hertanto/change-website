@@ -124,7 +124,10 @@
 
   /* =====================================================================
      3. Experiences: the logo-circle pile
-     A world of 1312 x 470 design units scaled to the band (the band keeps that aspect ratio). Circles have mass
+     A world 1312 design units wide scaled to the band (the band keeps a 1312 x 470 aspect ratio and holds the section's
+     height). The circles' area reaches up from the band to the top of the section, behind the heading (which sits above
+     it and lets presses through, its link aside), so the circles drop in from the section's top edge, fall past the text
+     and can be thrown up behind it. Circles have mass
      proportional to area; gravity, floor and side walls (and a ceiling once a circle has come in), circle against circle
      impulses with a little bounce and friction, then rest. A pointer grabs a circle and drags it (it pushes the others);
      release throws it. A tap or click with no drag (or Enter / Space on a focused circle) bounces the circle up into the others.
@@ -134,7 +137,7 @@
   (function pile() {
     var band = $('.pg-xp'), ul = band && $('.pg-xp__in', band);
     if (!band || !ul) return;
-    var W = 1312, H = 470, G = 2600, DT = 1 / 120, E_BODY = .38, E_WALL = .3, MU = .35, REST = 70;
+    var W = 1312, H = 470, BAND = 470, G = 2600, DT = 1 / 120, E_BODY = .38, E_WALL = .3, MU = .35, REST = 70;
     var items = $$('.pg-xp__c', ul), s = 1, held = null, awake = false, raf = 0, prevT = 0, acc = 0, quiet = 0, started = false;
     var bodies = items.map(function (el, i) {
       var d = parseFloat(el.getAttribute('data-d')) || 200;
@@ -145,7 +148,16 @@
 
     band.classList.add('is-physics');
 
-    function measure() { s = band.clientWidth / W; }
+    /* the world's top is the section's top: the list reaches up past the heading by the band's offset in the section */
+    function measure() {
+      s = band.clientWidth / W;
+      var up = band.offsetTop, h0 = H;
+      H = BAND + up / s;
+      ul.style.top = (-up).toFixed(2) + 'px';
+      ul.style.height = 'calc(100% + ' + up.toFixed(2) + 'px)';
+      /* keep circles where they were relative to the floor */
+      if (h0 !== H) bodies.forEach(function (b) { if (b.on) b.y += H - h0; });
+    }
     function render() {
       bodies.forEach(function (b) {
         b.el.style.transform = 'translate3d(' + ((b.x - b.r) * s).toFixed(2) + 'px,' + ((b.y - b.r) * s).toFixed(2) + 'px,0)';
@@ -244,7 +256,7 @@
     }
 
     /* ---- drag and throw ---- */
-    function toWorld(e) { var r = band.getBoundingClientRect(); return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; }
+    function toWorld(e) { var r = ul.getBoundingClientRect(); return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; }
     var trail = [], ox = 0, oy = 0, down = null, dragged = false, supClick = false;
     if (!rm) {
       band.classList.add('is-live');

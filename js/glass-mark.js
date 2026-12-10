@@ -564,6 +564,9 @@ export function createGlassMark(el, options = {}) {
   const pointer = { x: 0, y: 0, active: 0, aim: 0, world: new THREE.Vector3(999, 999, 0) };
   const tilt = { x: 0, y: 0 };
   let t0 = performance.now(), last = t0, visible = false, running = false, raf = 0, dirty = true, shown = false;
+  // shaders compile in the background (parallel compile where the GPU offers it); nothing draws until they are ready,
+  // so the first frame never stalls the page
+  let ready = false;
   let slowFrames = 0, frames = 0;
 
   function scrollProgress() {
@@ -657,7 +660,7 @@ export function createGlassMark(el, options = {}) {
 
   function render(now) {
     raf = 0;
-    if (!visible) { running = false; return; }
+    if (!visible || !ready || lost) { running = false; return; }
     // the timeline starts at the first drawn frame, so it always opens on time 0 (the hero's poster is that frame)
     if (!shown) { t0 = now; last = now; }
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -678,23 +681,37 @@ export function createGlassMark(el, options = {}) {
     else running = false;
   }
   function wake() {
-    if (!visible || raf) return;
+    if (!visible || raf || lost) return;
     running = true; last = performance.now();
     raf = requestAnimationFrame(render);
   }
 
-  const io = new IntersectionObserver(es => { for (const e of es) visible = e.isIntersecting && !document.hidden; if (visible) { dirty = true; wake(); } }, { rootMargin: '120px' });
+  // visible = on screen (or near it) AND the tab is showing; both are tracked apart, so coming back to the tab resumes
+  let inView = false, lost = false;
+  const io = new IntersectionObserver(es => { for (const e of es) inView = e.isIntersecting; visible = inView && !document.hidden; if (visible) { dirty = true; wake(); } }, { rootMargin: '120px' });
   io.observe(el);
-  const onVis = () => { visible = !document.hidden && visible; if (!document.hidden) { dirty = true; last = performance.now(); wake(); } };
+  const onVis = () => { visible = inView && !document.hidden; if (visible) { dirty = true; last = performance.now(); wake(); } };
   document.addEventListener('visibilitychange', onVis);
   const ro = new ResizeObserver(() => { frame(); wake(); });
   ro.observe(el);
   const onScroll = () => { if (o.mode === 'scroll') wake(); };
   window.addEventListener('scroll', onScroll, { passive: true });
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); api.dispose(); }, false);
+  // a lost GPU context (common after a long time in a background tab, or on phones) shows the still until the browser
+  // restores it, then the scene rebuilds its lighting and carries on from the first frame
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); raf = 0; running = false; canvas.style.opacity = '0'; }, false);
+  canvas.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    try { envRT.dispose(); envRT = buildEnvironment(renderer, o.theme); scene.environment = envRT.texture; } catch (e) { /* keep going */ }
+    shown = false; dirty = true; wake();
+  }, false);
 
   frame();
   update(0, 0);
+  const go = () => { if (ready) return; ready = true; dirty = true; wake(); };
+  try {
+    if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(go, go);
+    else go();
+  } catch (e) { go(); }
 
   const api = {
     el, canvas, options: o,

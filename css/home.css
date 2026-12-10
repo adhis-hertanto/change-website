@@ -139,8 +139,11 @@ a{color:inherit}a:hover{color:inherit}
 .pg-xp__disc img[alt="Petrosains"]{width:88%;max-height:60%;filter:grayscale(1) brightness(0)}
 .pg-xp__btn:hover .pg-xp__disc{background:var(--gray-200)}
 .pg-xp__btn:focus-visible .pg-xp__disc{box-shadow:0 0 0 2px var(--gray-100),0 0 0 4px var(--gray-950)}
-.pg-xp.is-physics{aspect-ratio:1312 / 470;overflow:hidden;touch-action:pan-y}
-.pg-xp.is-physics .pg-xp__in{display:block;position:absolute;inset:0}
+.pg-xp.is-physics{aspect-ratio:1312 / 470;touch-action:pan-y}
+/* the circles' area reaches up to the section's top (js/home.js sets top and height); the heading sits above it */
+.pg-xp.is-physics .pg-xp__in{display:block;position:absolute;left:0;right:0;top:0;bottom:auto;height:100%;z-index:0}
+.pg-xps:has(.is-physics) .pg-xps__head{position:relative;z-index:1;pointer-events:none}
+.pg-xps:has(.is-physics) .pg-xps__head a{pointer-events:auto}
 .pg-xp.is-physics .pg-xp__c{position:absolute;left:0;top:0;aspect-ratio:auto;will-change:transform}
 .pg-xp.is-physics.is-live .pg-xp__c{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .pg-xp.is-physics.is-grabbing .pg-xp__c,.pg-xp.is-physics.is-grabbing .pg-xp__btn{cursor:grabbing}

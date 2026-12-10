@@ -14,6 +14,9 @@
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/shared.css">
 <script>function r(){if(location.hash==='#sats')location.replace('experience-sats.html')}r();addEventListener('hashchange',r);(function(d){d.classList.add('js');try{if(sessionStorage.getItem('chg-curtain'))d.classList.add('is-arriving');else if(!sessionStorage.getItem('chg-splash')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('is-splash');setTimeout(function(){if(d.classList.contains('is-splash')){d.classList.remove('is-splash');document.dispatchEvent(new Event('chg:splashdone'))}},10000)}}catch(e){}})(document.documentElement)</script>
+<link rel="modulepreload" href="js/hero-mark.js?v=7">
+<link rel="modulepreload" href="js/glass-mark.js">
+<link rel="modulepreload" href="js/vendor/three.module.min.js">
 </head>
 <body class="page-experiences">
 <div class="splash" aria-hidden="true"><div class="splash__words"><div class="splash__track" data-splash-track><span class="splash__w">Change</span></div></div><p class="splash__rest" data-splash-rest>begins with words.</p><p class="splash__num"><span data-splash-num>0</span>%</p></div>
@@ -34,7 +37,7 @@
 <h1 class="h2 pg-hs__title">The work we do, <span class="chg-soft">and the people we help.</span></h1>
 <div class="pg-hs__right"><p class="chg-hero__lead pg-hs__lead">A selection of the brand, research and messaging work we have done with organisations across Singapore, Malaysia and the region. Each experience shows the brief, our approach and what changed.</p></div>
 </div>
-<div class="pg-hs__img" aria-hidden="true" data-glass-mark-hero="experiences"><img src="assets/img/hero-experiences-mark.jpg" alt="" fetchpriority="high"></div>
+<div class="pg-hs__img" aria-hidden="true" data-glass-mark-hero="experiences"><picture><source media="(max-width:767px)" type="image/avif" srcset="assets/img/hero-experiences-mark-m680.avif 680w, assets/img/hero-experiences-mark-m1024.avif 1024w" sizes="100vw"><source media="(max-width:767px)" type="image/webp" srcset="assets/img/hero-experiences-mark-m680.webp 680w, assets/img/hero-experiences-mark-m1024.webp 1024w" sizes="100vw"><source media="(max-width:767px)" srcset="assets/img/hero-experiences-mark-m1024.jpg"><source type="image/avif" srcset="assets/img/hero-experiences-mark-1280.avif 1280w, assets/img/hero-experiences-mark-2048.avif 2048w, assets/img/hero-experiences-mark-3072.avif 3072w" sizes="calc(156vw - 200px)"><source type="image/webp" srcset="assets/img/hero-experiences-mark-1280.webp 1280w, assets/img/hero-experiences-mark-2048.webp 2048w, assets/img/hero-experiences-mark-3072.webp 3072w" sizes="calc(156vw - 200px)"><img src="assets/img/hero-experiences-mark.jpg" alt="" fetchpriority="high"></picture></div>
 </header>
 <main id="main">
 <div style="background: var(--surface); color: var(--text-primary)">
@@ -85,6 +88,6 @@
 </div>
 <script src="js/site.js" defer></script>
 <script src="js/experiences.js" defer></script>
-<script type="module" src="js/hero-mark.js?v=6"></script>
+<script type="module" src="js/hero-mark.js?v=7"></script>
 </body>
 </html>

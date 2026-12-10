@@ -4,8 +4,9 @@
    motion is shared: progress swings from 0 (open slats) to 0.40 and back, never further, so the C never closes into the
    solid logo; the mark also rolls endlessly and slowly (5 degrees a second, one turn in 72s).
 
-   The <img> under the canvas is the animation's first frame (assets/img/hero-<page>-mark.jpg, rendered from this engine
-   with the same settings): it shows while the engine loads, then the canvas fades in over it without a jump, because the
+   The <img> under the canvas is the animation's first frame (assets/img/hero-<page>-mark*, rendered from this engine
+   with the same settings; AVIF/WebP at 1280/2048/3072 wide, a square centre crop at 640/960 for mobile, JPEG
+   fallbacks; scratchpad tooling re-renders and encodes them): it shows while the engine loads, then the canvas fades in over it without a jump, because the
    engine's clock starts at its first drawn frame. Re-render the poster whenever a page's settings change. It also stays
    as the fallback (no WebGL, any error, a lost context). Reduced motion: one still frame at 0.40, no motion.
    Used on every page with the hero image. */
@@ -33,6 +34,17 @@ export const PAGES = {
 export const settings = page => ({ ...GLASS, ...(PAGES[page] || PAGES.home), ...MOTION });
 
 const box = document.querySelector('.pg-hs__img[data-glass-mark-hero]');
-if (box) {
+// start once the still is on screen and the page is idle, so building the scene never competes with the first paint
+// or the hero text's word animation (the still is the same frame, so the later start is invisible)
+function start() {
   try { createGlassMark(box, settings(box.getAttribute('data-glass-mark-hero') || 'home')); } catch (e) { /* keep the still */ }
+}
+function whenIdle() {
+  if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 1500 });
+  else setTimeout(start, 300);
+}
+if (box) {
+  const img = box.querySelector('img');
+  if (!img || img.complete) whenIdle();
+  else { img.addEventListener('load', whenIdle, { once: true }); img.addEventListener('error', whenIdle, { once: true }); }
 }
