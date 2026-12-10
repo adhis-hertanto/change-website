@@ -1,19 +1,23 @@
 /* Change website: glass fragments that become the Change iconmark (Three.js, real time, no video).
 
    One engine for three uses:
-     hero      a close, abstract crop of the C that assembles from glass slices, then drifts and breathes
-     scroll    a pinned section where scroll position drives fragments -> full logo
+     hero      a close, abstract crop of the C: open glass slats that close into the solid mark, then breathe
+     scroll    a pinned section where scroll position closes the gaps -> full logo
      icons     pillar marks (rings, discs, squares) built from the same glass slices
 
    How it is made
      The C comes straight from the brand SVG (assets/brand/change-icon-on-dark.svg). Its outline is cut into thin
-     radial slices around the C's centre with straight, even slits between them, and every slice is extruded into a
-     bevelled glass plate. Assembled, the plates read as the exact logo seen through fluted glass; scattered, they
-     turn edge-on like fins (the language of the reference renders). The square is its own glass block and lands last.
+     radial slices around the C's centre, and every slice is extruded into a thin bevelled glass plate. The plates never
+     leave their place: at progress 0 each is a narrow slat with wide gaps between, and as progress rises they widen
+     until the gaps close and the C is solid (a hairline seam stays, like fluted glass). The square is cut into strips
+     the same way and closes last.
 
-   One value drives everything: progress, 0 = scattered fragments, 1 = the full logo. A spring smooths it, so any
-   source (a timeline, scroll position, a slider) feels physical. Pointer: the mark tilts towards it and slices near
-   it are pushed apart a little.
+   One value drives everything: progress, 0 = open slats, 1 = the solid logo. A spring smooths it, so any source
+   (a timeline, scroll position, a slider) feels physical. Pointer: the mark tilts towards it and the slats near it
+   open up a little.
+
+   Look: dark studio glass (frosted faces with a soft fall-off of light, thin bright edges from a Fresnel rim) on the
+   gray-950 field.
 
    Palette: neutral only (gray-950 ... white from css/change.css). No accent colour.
 
@@ -46,9 +50,9 @@ const GRAY = {
 const DEFAULTS = {
   shape: 'logo',        // logo | activation | culture | brand (pillar marks), or a function returning parts
   slices: 60,           // radial cuts around a full turn (the C uses about 80% of them)
-  gap: 0.12,            // slit width between plates, logo units (the logo is 32 units across)
-  depth: 2.6,           // plate depth, logo units
-  bevel: 0.09,
+  gap: 0.03,            // seam left between plates when solid, logo units (the logo is 32 units across)
+  depth: 1.4,           // plate depth, logo units
+  bevel: 0.07,
   theme: 'dark',        // dark (gray-950 field) | light (gray-100 field)
 
   // framing
@@ -58,44 +62,46 @@ const DEFAULTS = {
   fov: 28,
 
   // glass
-  roughness: 0.16,
+  roughness: 0.3,       // frosted: faces show a soft fall-off of light rather than sharp reflections
   transmission: 1,
-  thickness: 2.2,
-  rim: 0.55,            // Fresnel edge light: on a near-black field clear glass shows itself by its edges
-  absorb: 9,            // attenuation distance: lower = denser, darker glass (the light field uses 2.6)
+  thickness: 1.6,
+  rim: 1.1,             // Fresnel edge light: on a near-black field clear glass shows itself by its edges
+  rimPower: 4.5,        // higher = thinner edge lines
+  faceLight: 0.08,      // soft light falling across the faces from above left, fading to dark lower right
+  absorb: 6,            // attenuation distance: lower = denser, darker glass (the light field uses 2.6)
   ior: 1.45,
-  tint: GRAY[300],      // attenuation colour: a cool neutral from the palette
-  envIntensity: 1.6,
-  glow: 0.55,           // strength of the soft light on the field behind the glass
+  tint: GRAY[400],      // attenuation colour: a cool neutral from the palette
+  envIntensity: 1.1,
+  glow: 0.32,           // strength of the soft light on the field behind the glass
 
   // motion
   mode: 'loop',         // loop | intro | scroll | manual
   progress: 0,          // starting progress (manual mode reads this)
-  spread: 1,            // how far fragments fly apart
-  finTurn: 82,          // degrees each plate turns edge-on when scattered
-  stagger: 0.5,         // share of the timeline used to stagger plates along the arc
+  minWidth: 0.22,       // plate width at progress 0, as a share of its full width (the rest is gap)
+  twist: 0,             // degrees each slat turns about its own radial axis while open (0 = flat, in place)
+  stagger: 0.45,        // share of the timeline used to stagger plates along the arc
   stiffness: 38,        // spring
   damping: 12,
   drift: 1,             // idle sway and float
-  hover: 1,             // pointer tilt and push
+  hover: 1,             // pointer tilt and local opening
   scrollTrack: null,    // scroll mode: the tall element whose scroll drives progress (default: the element itself)
   scrollFrom: 0.08,     // scroll mode: track progress where assembly starts ...
   scrollTo: 0.72,       // ... and where it is complete
-  loopLow: 0.45,        // loop mode: how far it breaks apart again between holds
+  loopLow: 0.25,        // loop mode: how far the gaps reopen between holds
   dprCap: 1.5,
   onReady: null,
 };
 
 // On the light field the glass needs to be denser and the edge light softer, or it washes out.
-const LIGHT = { tint: GRAY[600], absorb: 2.6, rim: 0.12, envIntensity: 1.1, glow: 0.7 };
+const LIGHT = { tint: GRAY[600], absorb: 2.6, faceLight: 0.05, rim: 0.15, rimPower: 3, envIntensity: 1.1, glow: 0.7, roughness: 0.22 };
 
 export const PRESETS = {
   // Close crop on the upper arc and serif: abstract, but the C reads to anyone who knows it.
-  hero: { zoom: 2.35, focusX: -2.2, focusY: 2.4, rotX: 18, rotY: -32, roll: -8, mode: 'loop', glow: 0.6 },
+  hero: { zoom: 2.35, focusX: -2.2, focusY: 2.4, rotX: 18, rotY: -32, roll: -8, mode: 'loop' },
   // Full mark, front on with a little perspective, for the scroll section.
-  scroll: { zoom: 0.95, focusX: -4.6, focusY: 3.4, rotX: 8, rotY: -14, roll: 0, mode: 'scroll', spread: 1.25 },
+  scroll: { zoom: 0.95, focusX: -4.6, focusY: 3.4, rotX: 8, rotY: -14, roll: 0, mode: 'scroll' },
   // Pillar marks.
-  icon: { zoom: 1.05, rotX: 14, rotY: -22, mode: 'loop', slices: 44, depth: 2.2, spread: 0.7, loopLow: 0.55, drift: 0.8, glow: 0.5 },
+  icon: { zoom: 1.05, rotX: 14, rotY: -22, mode: 'loop', slices: 44, depth: 1.4, loopLow: 0.3, drift: 0.8 },
 };
 
 /* ---- 2D helpers ---------------------------------------------------------------------------------------------- */
@@ -228,10 +234,9 @@ function logoParts(o) {
     const am = (a0 + a1) / 2;
     frags.push({ poly, axis: new THREE.Vector2(Math.cos(am), Math.sin(am)), order: k / n });
   }
-  // the square: one block, last to land
-  const sx = SQ.x - C_CENTRE.x, sy = -(SQ.y - C_CENTRE.y);
-  const sq = [new THREE.Vector2(sx, sy), new THREE.Vector2(sx + SQ.s, sy), new THREE.Vector2(sx + SQ.s, sy - SQ.s), new THREE.Vector2(sx, sy - SQ.s)];
-  frags.push({ poly: sq, axis: new THREE.Vector2(0.7071, -0.7071), order: 1, isSquare: true });
+  // the square: cut into strips the same way, closing last
+  const sx = SQ.x - C_CENTRE.x + SQ.s / 2, sy = -(SQ.y - C_CENTRE.y) - SQ.s / 2;
+  frags.push(...squareParts(sx, sy, SQ.s, 3, o, 0.92, 0.08));
   return { frags, radius: 10.2 };
 }
 
@@ -285,19 +290,18 @@ const SHAPES = {
 function buildEnvironment(renderer, theme) {
   const light = theme === 'light';
   const env = new THREE.Scene();
-  const room = new THREE.Mesh(new THREE.BoxGeometry(40, 40, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(light ? GRAY[400] : GRAY[800]).multiplyScalar(light ? 1 : 0.55), side: THREE.BackSide }));
+  const room = new THREE.Mesh(new THREE.BoxGeometry(40, 40, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(light ? GRAY[400] : GRAY[950]), side: THREE.BackSide }));
   env.add(room);
   // soft boxes are plain white planes brighter than 1: they become the highlights in the glass
   const box = (w, h, x, y, z, v) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1).multiplyScalar(v), side: THREE.DoubleSide }));
     m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m);
   };
-  box(22, 9, -9, 16, 6, 6);     // key: big soft box above left
-  box(2.4, 30, 19, 2, 2, 9);    // strip right: long bright edge lines
-  box(2.4, 30, -19, -2, 4, 3);  // fill strip left
-  box(24, 2.4, 0, -10, -18, 4); // rim behind, low
-  box(30, 18, 2, 4, 19, 2.2);   // big front panel: what the faces turned to camera reflect (a soft sheen)
-  box(3, 18, -7, 0, 19, 5);     // a narrow bright bar in the front panel: a moving glint across the faces
+  box(26, 8, -2, 18, 4, 7);     // key: one big soft box overhead, the light falls off down each face
+  box(2, 30, 19, 2, 2, 6);      // strip right: thin bright edge lines
+  box(2, 30, -19, -2, 4, 2.5);  // fill strip left
+  box(24, 2, 0, -10, -18, 3);   // rim behind, low
+  box(30, 16, 2, 6, 19, light ? 2 : 0.45); // faint front panel: a hint of sheen on faces turned to camera
   const pm = new THREE.PMREMGenerator(renderer);
   const rt = pm.fromScene(env, 0.03);
   pm.dispose();
@@ -316,7 +320,7 @@ function buildBackdrop(theme) {
       uniforms: {
         uBase: { value: new THREE.Color(dark ? GRAY[950] : GRAY[100]) },
         uMid: { value: new THREE.Color(dark ? GRAY[800] : GRAY[50]) },
-        uHi: { value: new THREE.Color(dark ? GRAY[500] : GRAY.white) },
+        uHi: { value: new THREE.Color(dark ? GRAY[600] : GRAY.white) },
         uGlow: { value: 0.5 },
         uLight: { value: new THREE.Vector2(0.5, 0.5) },
       },
@@ -327,8 +331,7 @@ function buildBackdrop(theme) {
         'void main(){',
         '  float d=distance(vUv,uLight);',
         '  float g=exp(-d*d*9.)*uGlow;',
-        '  float beam=exp(-pow((vUv.x-vUv.y*.55-.2)*4.5,2.))*.6*uGlow;', // a soft diagonal beam, like a light shaft
-        '  vec3 c=mix(uBase,uMid,clamp(g+beam,0.,1.));',
+        '  vec3 c=mix(uBase,uMid,clamp(g,0.,1.));',
         '  c=mix(c,uHi,clamp(g*g*.8,0.,1.));',
         '  c+=(h(gl_FragCoord.xy)-.5)/255.;',
         '  gl_FragColor=vec4(c,1.);',
@@ -342,7 +345,6 @@ function buildBackdrop(theme) {
 /* ---- motion helpers ------------------------------------------------------------------------------------------ */
 const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
 const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-function mulberry(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // loop mode: assemble, hold, loosen, hold, assemble ... (seconds)
 function loopTarget(t, low) {
@@ -403,19 +405,23 @@ export function createGlassMark(el, options = {}) {
   const material = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, metalness: 0, roughness: o.roughness, transmission: o.transmission, thickness: o.thickness, ior: o.ior,
     attenuationColor: new THREE.Color(o.tint), attenuationDistance: o.absorb, specularIntensity: 1, specularColor: 0xffffff,
-    clearcoat: 0.6, clearcoatRoughness: 0.08, envMapIntensity: o.envIntensity, side: THREE.FrontSide,
+    clearcoat: 0.35, clearcoatRoughness: 0.12, envMapIntensity: o.envIntensity, side: THREE.FrontSide,
   });
 
   // Fresnel rim, added to the physical shader: brighter where a face turns away from the eye.
-  const rimU = { value: o.rim };
+  // Plus a face light: a soft fall-off across the whole mark in world space (vWorldPosition exists because the
+  // material uses transmission), so the light stays put while the mark sways, as in a studio.
+  const rimU = { value: o.rim }, rimPowU = { value: o.rimPower }, faceU = { value: o.faceLight }, radU = { value: 10 };
   material.onBeforeCompile = sh => {
-    sh.uniforms.uRim = rimU;
-    sh.fragmentShader = 'uniform float uRim;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
-      'float gmFr = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.6);\n' +
-      'outgoingLight += vec3(0.86, 0.88, 0.9) * gmFr * uRim;\n#include <opaque_fragment>');
+    Object.assign(sh.uniforms, { uRim: rimU, uRimPow: rimPowU, uFace: faceU, uRad: radU });
+    sh.fragmentShader = 'uniform float uRim;\nuniform float uRimPow;\nuniform float uFace;\nuniform float uRad;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+      'float gmFr = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), uRimPow);\n' +
+      'float gmT = dot(normalize(vec2(-0.55, 0.85)), vWorldPosition.xy) / uRad;\n' +
+      'float gmF = pow(smoothstep(-0.7, 1.05, gmT), 1.6) * uFace;\n' +
+      'outgoingLight += vec3(0.86, 0.88, 0.9) * (gmFr * uRim + gmF);\n#include <opaque_fragment>');
   };
 
-  let frags = [];      // { mesh, home: Vector3, scatterPos, scatterQuat, order, push: Vector3, seed }
+  let frags = [];      // { mesh, home: Vector3, theta (tangent angle), order, open (pointer, smoothed) }
   let radius = 10;
 
   function buildMeshes() {
@@ -423,35 +429,25 @@ export function createGlassMark(el, options = {}) {
     frags = [];
     const make = typeof o.shape === 'function' ? o.shape : SHAPES[o.shape] || SHAPES.logo;
     const parts = make(o);
-    radius = parts.radius;
-    const rnd = mulberry(7);
-    const extrude = { depth: o.depth, bevelEnabled: true, bevelThickness: o.bevel, bevelSize: o.bevel * 0.8, bevelSegments: 4, curveSegments: 6, steps: 1 };
+    radius = parts.radius; radU.value = radius;
+    // bevelOffset pulls the bevel inside the outline, so solid plates meet at the seam and do not overlap
+    const b = o.bevel;
+    const extrude = { depth: o.depth, bevelEnabled: true, bevelThickness: b, bevelSize: b * 0.8, bevelOffset: -b * 0.8, bevelSegments: 4, curveSegments: 6, steps: 1 };
     for (const p of parts.frags) {
       const c = centroid(p.poly);
-      const shape = new THREE.Shape(p.poly.map(v => new THREE.Vector2(v.x - c.x, v.y - c.y)));
-      const geo = new THREE.ExtrudeGeometry(shape, p.isSquare ? { ...extrude, depth: o.depth * 1.25 } : extrude);
-      geo.translate(0, 0, -(p.isSquare ? o.depth * 1.25 : o.depth) / 2);
+      // local frame: x along the plate's width (the tangent, the direction its gap closes), y along its radial axis
+      const theta = Math.atan2(p.axis.x, -p.axis.y); // tangent = (-axis.y, axis.x) rotated so it is +x
+      const ct = Math.cos(-theta), st = Math.sin(-theta);
+      const shape = new THREE.Shape(p.poly.map(v => { const x = v.x - c.x, y = v.y - c.y; return new THREE.Vector2(x * ct - y * st, x * st + y * ct); }));
+      const geo = new THREE.ExtrudeGeometry(shape, extrude);
+      geo.translate(0, 0, -o.depth / 2);
       geo.computeVertexNormals();
       const mesh = new THREE.Mesh(geo, material);
       const home = new THREE.Vector3(c.x, c.y, p.z || 0);
-
-      // scattered state: out along the slice's own axis, spread in depth, turned edge-on about that axis like a fin
-      const axis = new THREE.Vector3(p.axis.x, p.axis.y, 0).normalize();
-      const tangent = new THREE.Vector3(-axis.y, axis.x, 0);
-      const out = (2.5 + rnd() * 5.5) * o.spread;
-      const scatterPos = home.clone()
-        .addScaledVector(axis, out)
-        .addScaledVector(tangent, (rnd() - 0.5) * 3 * o.spread)
-        .add(new THREE.Vector3(0, 0, (rnd() - 0.35) * 14 * o.spread));
-      const turn = THREE.MathUtils.degToRad(o.finTurn) * (0.75 + rnd() * 0.35) * (p.isSquare ? 1.4 : 1);
-      const q1 = new THREE.Quaternion().setFromAxisAngle(axis, turn);
-      const q2 = new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd() - 0.5) * 0.6, (rnd() - 0.5) * 0.6, (rnd() - 0.5) * 0.9));
-      const scatterQuat = q2.multiply(q1);
-
-      mesh.position.copy(scatterPos);
-      mesh.quaternion.copy(scatterQuat);
+      mesh.position.copy(home);
+      mesh.rotation.z = theta;
       pivot.add(mesh);
-      frags.push({ mesh, home, scatterPos, scatterQuat, order: p.order, push: new THREE.Vector3(), seed: rnd() * 100 });
+      frags.push({ mesh, home, theta, order: p.order, open: 0 });
     }
   }
   buildMeshes();
@@ -510,7 +506,7 @@ export function createGlassMark(el, options = {}) {
   el.addEventListener('pointermove', onMove, { passive: true });
   el.addEventListener('pointerleave', onLeave, { passive: true });
 
-  const qTmp = new THREE.Quaternion(), qId = new THREE.Quaternion(), vTmp = new THREE.Vector3(), mInv = new THREE.Matrix4();
+  const vTmp = new THREE.Vector3(), mInv = new THREE.Matrix4();
 
   function update(dt, time) {
     // 1. where progress wants to be
@@ -524,9 +520,9 @@ export function createGlassMark(el, options = {}) {
     const h = dt / steps;
     for (let i = 0; i < steps; i++) { const a = k * (target - progress) - c * velocity; velocity += a * h; progress += velocity * h; }
     if (reduced) { progress = 1; velocity = 0; }
-    const pc = Math.min(1.08, Math.max(-0.02, progress)); // a touch of overshoot is allowed: plates "click" in
+    const pc = clamp01(progress);
 
-    // 3. pointer: tilt the mark towards it, push nearby slices apart
+    // 3. pointer: tilt the mark towards it (the slats near it open, below)
     pointer.active += (pointer.aim - pointer.active) * Math.min(1, dt * 4);
     const hv = o.hover * pointer.active;
     tilt.x += ((-pointer.y * 7 * hv) - tilt.x) * Math.min(1, dt * 3);
@@ -546,37 +542,22 @@ export function createGlassMark(el, options = {}) {
       if (hit) { mInv.copy(pivot.matrixWorld).invert(); pointer.world.copy(hit).applyMatrix4(mInv); hasPointer = true; }
     }
 
-    // 4. each plate: its own staggered progress along the arc
-    const st = o.stagger;
+    // 4. each plate stays in place; its width (the gap's complement) follows its own staggered progress
+    const st = o.stagger, minW = o.minWidth, tw = THREE.MathUtils.degToRad(o.twist);
     let moving = Math.abs(velocity) > 1e-4 || Math.abs(target - progress) > 1e-4 || sway > 0 || hv > 0.001;
     for (const f of frags) {
-      const d = f.order * st;
-      // eased local progress; only the spring's own overshoot past 1 carries through (the plates "click" in)
-      const e = easeInOut(clamp01((pc - d) / (1 - st))) + Math.max(0, pc - 1);
-      // position
-      f.mesh.position.lerpVectors(f.scatterPos, f.home, e);
-      // gentle float while scattered, almost none once assembled
-      if (sway) {
-        const fl = (1 - Math.min(1, e)) * 0.6 + 0.04;
-        f.mesh.position.x += Math.sin(time * 0.6 + f.seed) * fl * sway;
-        f.mesh.position.y += Math.cos(time * 0.5 + f.seed * 1.7) * fl * sway;
-        f.mesh.position.z += Math.sin(time * 0.4 + f.seed * 0.7) * fl * 1.5 * sway;
-      }
-      // pointer push, radial from the pointer, falling off over ~4 units
-      let px = 0, py = 0, pz = 0;
+      const e = easeInOut(clamp01((pc - f.order * st) / (1 - st)));
+      // pointer: slats near it open up, falling off over ~3 units
+      let want = 0;
       if (hasPointer) {
         const dx = f.home.x - pointer.world.x, dy = f.home.y - pointer.world.y;
-        const dd = Math.sqrt(dx * dx + dy * dy) + 1e-4;
-        const fall = Math.exp(-(dd * dd) / 14) * hv;
-        px = (dx / dd) * fall * 0.9; py = (dy / dd) * fall * 0.9; pz = fall * 1.6;
+        want = Math.exp(-(dx * dx + dy * dy) / 9) * hv;
       }
-      f.push.x += (px - f.push.x) * Math.min(1, dt * 6);
-      f.push.y += (py - f.push.y) * Math.min(1, dt * 6);
-      f.push.z += (pz - f.push.z) * Math.min(1, dt * 6);
-      f.mesh.position.add(f.push);
-      // rotation: fin -> flat
-      f.mesh.quaternion.slerpQuaternions(f.scatterQuat, qId, Math.min(1, e));
-      if (f.push.z > 0.001) { qTmp.setFromAxisAngle(vTmp.set(-f.push.y, f.push.x, 0).normalize(), f.push.z * 0.18); f.mesh.quaternion.premultiply(qTmp); }
+      f.open += (want - f.open) * Math.min(1, dt * 6);
+      if (f.open > 1e-3) moving = true;
+      const w = (minW + (1 - minW) * e) * (1 - f.open * 0.55);
+      f.mesh.scale.set(Math.max(0.02, w), 1, 1);
+      f.mesh.rotation.set(0, tw * (1 - e), f.theta, 'ZYX');
     }
     return moving;
   }
@@ -631,11 +612,11 @@ export function createGlassMark(el, options = {}) {
     restart(p = 0) { t0 = performance.now(); progress = p; velocity = 0; wake(); },
     /** Change options live. Geometry options rebuild the plates. */
     set(next) {
-      const geoKeys = ['shape', 'slices', 'gap', 'depth', 'bevel', 'spread', 'finTurn'];
+      const geoKeys = ['shape', 'slices', 'gap', 'depth', 'bevel'];
       const rebuild = geoKeys.some(k => k in next && next[k] !== o[k]);
       const themeChange = 'theme' in next && next.theme !== o.theme;
       Object.assign(o, next);
-      rimU.value = o.rim; material.attenuationDistance = o.absorb; material.roughness = o.roughness; material.transmission = o.transmission; material.thickness = o.thickness; material.ior = o.ior;
+      rimU.value = o.rim; rimPowU.value = o.rimPower; faceU.value = o.faceLight; material.attenuationDistance = o.absorb; material.roughness = o.roughness; material.transmission = o.transmission; material.thickness = o.thickness; material.ior = o.ior;
       material.attenuationColor.set(o.tint); material.envMapIntensity = o.envIntensity;
       if (themeChange) {
         envRT.dispose(); envRT = buildEnvironment(renderer, o.theme); scene.environment = envRT.texture;

@@ -64,7 +64,7 @@
 <header class="lab-top">
   <div>
     <h1>Glass mark lab</h1>
-    <p>The Change iconmark sliced into glass plates, rendered in real time with Three.js. One engine (<code>js/glass-mark.js</code>) drives the hero crop, the scroll section and the pillar icons. Move your pointer over any of them.</p>
+    <p>The Change iconmark sliced into glass slats that close from open gaps to the solid mark, rendered in real time with Three.js. One engine (<code>js/glass-mark.js</code>) drives the hero crop, the scroll section and the pillar icons. Move your pointer over any of them.</p>
   </div>
   <p><a href="../index.html?hero=3d">Compare on the home page</a></p>
 </header>
@@ -81,13 +81,15 @@
   <label>Tilt (X) <output data-for="rotX"></output><input type="range" name="rotX" min="-60" max="60" step="1"></label>
   <label>Roll <output data-for="roll"></output><input type="range" name="roll" min="-90" max="90" step="1"></label>
   <label>Slices <output data-for="slices"></output><input type="range" name="slices" min="12" max="72" step="1"></label>
-  <label>Slit <output data-for="gap"></output><input type="range" name="gap" min="0.02" max="0.6" step="0.01"></label>
+  <label>Seam when solid <output data-for="gap"></output><input type="range" name="gap" min="0" max="0.3" step="0.005"></label>
   <label>Depth <output data-for="depth"></output><input type="range" name="depth" min="0.4" max="4" step="0.05"></label>
-  <label>Spread <output data-for="spread"></output><input type="range" name="spread" min="0.2" max="2.5" step="0.05"></label>
-  <label>Fin turn <output data-for="finTurn"></output><input type="range" name="finTurn" min="0" max="120" step="1"></label>
+  <label>Slat width when open <output data-for="minWidth"></output><input type="range" name="minWidth" min="0.02" max="0.9" step="0.01"></label>
+  <label>Twist when open <output data-for="twist"></output><input type="range" name="twist" min="0" max="90" step="1"></label>
   <label>Roughness <output data-for="roughness"></output><input type="range" name="roughness" min="0" max="0.6" step="0.01"></label>
   <label>Transmission <output data-for="transmission"></output><input type="range" name="transmission" min="0" max="1" step="0.01"></label>
-  <label>Edge light <output data-for="rim"></output><input type="range" name="rim" min="0" max="2" step="0.01"></label>
+  <label>Edge light <output data-for="rim"></output><input type="range" name="rim" min="0" max="3" step="0.01"></label>
+  <label>Face light <output data-for="faceLight"></output><input type="range" name="faceLight" min="0" max="1" step="0.01"></label>
+  <label>Edge sharpness <output data-for="rimPower"></output><input type="range" name="rimPower" min="1" max="10" step="0.1"></label>
   <label>Thickness <output data-for="thickness"></output><input type="range" name="thickness" min="0" max="5" step="0.05"></label>
   <label>IOR <output data-for="ior"></output><input type="range" name="ior" min="1" max="2.2" step="0.01"></label>
   <label>Reflections <output data-for="envIntensity"></output><input type="range" name="envIntensity" min="0" max="3" step="0.05"></label>
@@ -103,10 +105,10 @@
   </div>
 </form>
 
-<span class="lab-label">2 · Scroll: fragments to full logo</span>
+<span class="lab-label">2 · Scroll: open slats to the solid logo</span>
 <section class="lab-track" id="track">
   <div class="lab-stage">
-    <div class="lab-stage__copy"><h2>Change begins with fragments. <span>Insight, strategy and people, brought together into one clear shape.</span></h2></div>
+    <div class="lab-stage__copy"><h2>Change closes the gaps. <span>Insight, strategy and people, brought together into one clear shape.</span></h2></div>
     <div class="lab-stage__gl" id="scrollGl"></div>
     <p class="lab-stage__meter" id="meter">Scroll</p>
   </div>
@@ -157,7 +159,7 @@
       if (b.dataset.mode) { hero.set({ mode: b.dataset.mode }); if (b.dataset.mode === 'loop') hero.restart(0); }
       if (b.dataset.view) hero.set(VIEWS[b.dataset.view]);
       if ('copy' in b.dataset) {
-        const keys = ['shape','zoom','focusX','focusY','rotX','rotY','roll','slices','gap','depth','spread','finTurn','roughness','thickness','ior','envIntensity','glow','theme'];
+        const keys = ['shape','zoom','focusX','focusY','rotX','rotY','roll','slices','gap','depth','minWidth','twist','roughness','transmission','thickness','rim','rimPower','faceLight','ior','envIntensity','glow','theme'];
         const s = Object.fromEntries(keys.map(k => [k, hero.options[k]]));
         navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(s));
         b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy settings'), 1400);
