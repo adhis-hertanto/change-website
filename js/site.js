@@ -285,25 +285,37 @@
      stand on their own (never a child of a block already tagged). Text blocks are split into words; each word slides up
      out of a mask, one after another. Other blocks rise and fade in. Blocks entering together are staggered. Once done,
      the words are joined back into plain text. Parts with their own motion are left alone: the hero, intro band, sector
-     list, logo pile, line transitions, sticky media, statements, footer (it has the curtain reveal), drawers and sheets. */
+     list, logo pile, line transitions, sticky media, footer (it has the curtain reveal), drawers and sheets. Section
+     statements ([data-statement]) appear word by word like any heading. */
   (function appear() {
     if (rm || !('IntersectionObserver' in window)) return;
-    var SEL = 'main h1, main h2, main h3, main h4, main p, main .label, main li, main figure, main dl, main address, main blockquote, main img, main picture, main .pg-link, main .pg-wwd__media, main .pg-wwd-cta, main form, main button, main .btn, main a[class]';
-    var SKIP = '.pg-hs, .pg-who, .sc, .pg-xp, .pg-ln, .pg-contact, .dw, .pg-cxs, .pg-fab, .dt__rail, .dt__fl, .pg-wp__media, [data-statement], [hidden], [aria-hidden="true"]';
-    var TEXT = 'H1,H2,H3,H4,P,LI,ADDRESS,BLOCKQUOTE';
-    var NOSPLIT = 'img,svg,picture,video,canvas,iframe,div,ul,ol,dl,figure,p,h1,h2,h3,h4,button,input,select,textarea,form';
+    var SEL = 'main h1, main h2, main h3, main h4, main p, main .label, main li, main figure, main dl, main address, main blockquote, main dt, main dd, main img, main picture, main .pg-link, main .pg-wwd__media, main .pg-wwd-cta, main form, main button, main .btn, main a[class]';
+    var SKIP = '.pg-hs, .pg-who, .sc, .pg-xp, .pg-ln, .pg-contact, .dw, .pg-cxs, .pg-fab, .dt__rail, .dt__fl, .pg-wp__media, [hidden], [aria-hidden="true"]';
+    var TEXT = 'H1,H2,H3,H4,P,LI,DT,DD,ADDRESS,BLOCKQUOTE';
+    /* text blocks inside a container (card, list item, credits row): the container is not animated itself; its text appears word
+       by word and its media rise and fade */
+    var TEXTIN = 'h1,h2,h3,h4,p,li,dt,dd,.label,blockquote,address';
+    var NOSPLIT = 'img,picture,video,canvas,iframe,div,ul,ol,dl,figure,p,h1,h2,h3,h4,button,input,select,textarea,form';
     var DUR = 1300, WORD = 45, SPREAD = 650, BLOCK = 160, MAXWAIT = 1200, START = 300; // START: every block waits at least this long after entering
-    /* Wrap every word of the element's text (inline children kept) in .ap-w > .ap-wi. Returns the word spans. */
+    /* Wrap every word of the element's text (inline children kept) in .ap-w > .ap-wi; an inline icon (svg) counts as a
+       word, so it appears in its place in the sequence. Returns the word spans. */
     var split = function (el) {
       var words = [], texts = [];
       var walk = function (n) {
         for (var c = n.firstChild; c; c = c.nextSibling) {
           if (c.nodeType === 3) { if (/\S/.test(c.nodeValue)) texts.push(c); }
+          else if (c.nodeType === 1 && c.tagName.toLowerCase() === 'svg') texts.push(c);
           else if (c.nodeType === 1) walk(c);
         }
       };
       walk(el);
       texts.forEach(function (t) {
+        if (t.nodeType === 1) {
+          var sw = document.createElement('span'), si = document.createElement('span');
+          sw.className = 'ap-w'; si.className = 'ap-wi';
+          t.parentNode.replaceChild(sw, t); si.appendChild(t); sw.appendChild(si); words.push(sw);
+          return;
+        }
         var f = document.createDocumentFragment();
         t.nodeValue.split(/(\s+)/).forEach(function (part) {
           if (!part) return;
@@ -317,7 +329,11 @@
       return words;
     };
     var unsplit = function (el) {
-      $$('.ap-w', el).forEach(function (w) { w.parentNode.replaceChild(document.createTextNode(w.textContent), w); });
+      $$('.ap-w', el).forEach(function (w) {
+        var i = w.firstChild, par = w.parentNode;
+        while (i && i.firstChild) par.insertBefore(i.firstChild, w);
+        par.removeChild(w);
+      });
       el.normalize();
     };
     var els = [];
@@ -325,6 +341,7 @@
       if (el.closest(SKIP)) return;
       if (el.parentElement && el.parentElement.closest('[data-ap]')) return;
       var isText = (TEXT.indexOf(el.tagName) > -1 || el.classList.contains('label')) && !el.querySelector(NOSPLIT);
+      if (!isText && el.querySelector(TEXTIN)) return; /* a container: its parts are tagged on their own */
       if (isText && split(el).length) { el.setAttribute('data-ap', 'w'); }
       else el.setAttribute('data-ap', '');
       els.push(el);
@@ -354,12 +371,17 @@
             var ws = $$('.ap-w', el), step = Math.min(WORD, SPREAD / Math.max(ws.length - 1, 1));
             var spread = Math.round(step * (ws.length - 1));
             ws.forEach(function (w, i) { w.style.setProperty('--ap-d', Math.round(d + i * step) + 'ms'); });
+            /* a link inside the text (Learn More) draws its underline once its last word is in */
+            $$('a', el).forEach(function (l) {
+              var lw = $$('.ap-w', l), last = lw[lw.length - 1];
+              if (last) l.style.setProperty('--ap-d', last.style.getPropertyValue('--ap-d'));
+            });
             end += spread; gap += Math.round(spread * (rank(el) ? .25 : .5));
           } else el.style.setProperty('--ap-d', d + 'ms');
           next = now + d + gap;
           el.classList.add('is-ap');
           window.setTimeout(function () {
-            if (el.getAttribute('data-ap') === 'w') unsplit(el);
+            if (el.getAttribute('data-ap') === 'w') { unsplit(el); $$('a', el).forEach(function (l) { l.style.removeProperty('--ap-d'); }); }
             el.removeAttribute('data-ap'); el.classList.remove('is-ap'); el.style.removeProperty('--ap-d');
           }, end + 150);
         });
@@ -504,15 +526,6 @@
       var data = {}; fields.forEach(function (f) { data[f.name] = f.value; });
       sendForm(data);
     });
-  }
-
-  /* ---------- Section statement reveal ---------- */
-  var reveal = $$('[data-statement]');
-  if (!rm && 'IntersectionObserver' in window && reveal.length) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -10% 0px' });
-    reveal.forEach(function (el) { el.setAttribute('data-reveal', ''); io.observe(el); });
   }
 
   /* ---------- Page transition (curtain wipes up) ---------- */
