@@ -90,26 +90,37 @@
 .pg-nav__lines i:nth-child(2){bottom:0}
 .pg-nav__burger[aria-expanded="true"] .pg-nav__lines i:nth-child(1){transform:translateY(calc(4 * var(--px))) rotate(45deg)}
 .pg-nav__burger[aria-expanded="true"] .pg-nav__lines i:nth-child(2){transform:translateY(calc(-4 * var(--px))) rotate(-45deg)}
-/* mobile menu: a light card under the bar. Opening (js/site.js adds .is-open a frame after removing [hidden]) it unrolls
-   from the top (clip-path), then its links rise and fade in one after another like the page text (css/site.css .ap-wi);
-   closing it rolls back up quickly and js/site.js sets [hidden] once that is done. */
-.pg-nav__panel{position:fixed;z-index:51;top:calc(var(--nav-top) + var(--nav-h) + 8px);left:var(--nav-x);right:var(--nav-x);box-sizing:border-box;padding:var(--space-2) var(--space-6) var(--space-6);border:1px solid var(--border);border-radius:calc(6 * var(--px));background:#fff;color:var(--gray-950);box-shadow:var(--shadow-lift);
-  clip-path:inset(0 0 100% 0 round calc(6 * var(--px)));transition:clip-path 420ms cubic-bezier(.4,0,.2,1)}
-.pg-nav__panel.is-open{clip-path:inset(0 0 0 0 round calc(6 * var(--px)));transition:clip-path 700ms var(--ease-out-expo)}
+/* mobile menu: a full screen white page under the nav. The wordmark and the hamburger (now a close cross) stay on top of
+   it; the Get in touch button hides (html.is-menu-open, set by js/site.js). Big page links stacked from the top (the
+   current page has a square at the right end of its row), then at the bottom the legal links and a row with the LinkedIn
+   icon on the left and the email on the right.
+   Opening (js/site.js adds .is-open a frame after removing [hidden]) it unrolls from the top (clip-path), then its links
+   rise and fade in one after another like the page text (css/site.css .ap-wi); closing it rolls back up quickly and
+   js/site.js sets [hidden] once that is done. */
+.pg-nav__panel{position:fixed;z-index:50;inset:0;display:flex;flex-direction:column;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;
+  padding:calc(var(--nav-top) + var(--nav-h) + var(--space-10)) var(--nav-x) calc(var(--space-8) + env(safe-area-inset-bottom));background:#fff;color:var(--gray-950);
+  clip-path:inset(0 0 100% 0);transition:clip-path 420ms cubic-bezier(.4,0,.2,1)}
+.pg-nav__panel.is-open{clip-path:inset(0);transition:clip-path 800ms var(--ease-out-expo)}
 .pg-nav__panel[hidden]{display:none}
-.pg-nav__panel .pg-nav__list li,.pg-nav__panel .pg-nav__contact .pg-nav__link{opacity:0;transform:translateY(.45em);transition:opacity 200ms ease,transform 200ms ease}
-.pg-nav__panel.is-open .pg-nav__list li,.pg-nav__panel.is-open .pg-nav__contact .pg-nav__link{opacity:1;transform:none;
-  transition:transform 1300ms var(--ease-out-expo),opacity 1100ms cubic-bezier(.4,0,.2,1);transition-delay:calc(220ms + var(--i,0) * 60ms)}
+html.is-menu-open{overflow:hidden}
+html.is-menu-open .pg-nav__logo,html.is-menu-open .pg-nav__group{z-index:52}
+html.is-menu-open .pg-nav__logo .pg-nav__wordmark{filter:none}
+html.is-menu-open .pg-nav__cta{visibility:hidden}
+.pg-nav__list{list-style:none;margin:0;padding:0}
+.pg-nav__link{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:calc(4 * var(--px)) 0;color:inherit;text-decoration:none;font:400 calc(44 * var(--px))/1.1 var(--font-sans);letter-spacing:-0.03em}
+.pg-nav__link.is-current::after{content:"";width:calc(10 * var(--px));height:calc(10 * var(--px));background:currentColor;flex:none}
+.pg-nav__legal{display:grid;justify-items:start;gap:var(--space-3);margin-top:auto;padding-top:var(--space-10)}
+.pg-nav__legal a,.pg-nav__mail{color:inherit;text-decoration:none;font-size:var(--fs-body-l);line-height:1.3;letter-spacing:-0.01em}
+.pg-nav__foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-top:var(--space-10)}
+.pg-nav__in{display:inline-flex;align-items:center;justify-content:center;width:max(44px,calc(44 * var(--px)));height:max(44px,calc(44 * var(--px)));margin-left:calc(-8 * var(--px));color:inherit}
+.pg-nav__in .chg-icon{width:calc(32 * var(--px));height:calc(32 * var(--px))}
+.pg-nav__panel .pg-nav__list li,.pg-nav__panel .pg-nav__legal a,.pg-nav__panel .pg-nav__foot > *{opacity:0;transform:translateY(.45em);transition:opacity 200ms ease,transform 200ms ease}
+.pg-nav__panel.is-open .pg-nav__list li,.pg-nav__panel.is-open .pg-nav__legal a,.pg-nav__panel.is-open .pg-nav__foot > *{opacity:1;transform:none;
+  transition:transform 1300ms var(--ease-out-expo),opacity 1100ms cubic-bezier(.4,0,.2,1);transition-delay:calc(250ms + var(--i,0) * 60ms)}
 @media (prefers-reduced-motion:reduce){
   .pg-nav__panel,.pg-nav__panel.is-open{clip-path:none;transition:none}
-  .pg-nav__panel .pg-nav__list li,.pg-nav__panel .pg-nav__contact .pg-nav__link{opacity:1;transform:none;transition:none}
+  .pg-nav__panel .pg-nav__list li,.pg-nav__panel .pg-nav__legal a,.pg-nav__panel .pg-nav__foot > *{opacity:1;transform:none;transition:none}
 }
-.pg-nav__list{list-style:none;margin:0;padding:0}
-.pg-nav__link{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4) 0;color:inherit;text-decoration:none;font:400 calc(22 * var(--px))/1.15 var(--font-sans);letter-spacing:-0.025em}
-.pg-nav__link.is-current::before{content:"";width:calc(8 * var(--px));height:calc(8 * var(--px));background:currentColor;flex:none}
-.pg-nav__contact{display:grid;gap:var(--space-3);margin-top:var(--space-6)}
-.pg-nav__contact .pg-nav__link{padding:0;font-size:max(14px,calc(16 * var(--px)))}
-.pg-nav__contact .chg-icon{width:calc(16 * var(--px));height:calc(16 * var(--px))}
 @media (min-width:768px){.pg-nav__panel{display:none!important}}
 @media (max-width:767px){
   .pg-nav__inline{display:none}

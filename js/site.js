@@ -8,7 +8,7 @@
 
   /* ---------- Nav menu (mobile: the hamburger button in the nav pill opens the page list) ---------- */
   var menu = $('.pg-nav__burger'), panel = $('#pg-nav-panel'), menuT = 0;
-  if (panel) $$('.pg-nav__list li, .pg-nav__contact .pg-nav__link', panel).forEach(function (el, i) { el.style.setProperty('--i', i); });
+  if (panel) $$('.pg-nav__list li, .pg-nav__legal a, .pg-nav__foot > *', panel).forEach(function (el, i) { el.style.setProperty('--i', i); });
   /* open: show the panel, then add .is-open after a reflow so it unrolls and its links fade in (css/shared.css);
      close: drop .is-open and hide the panel once it has rolled up */
   function setMenu(open) {
@@ -16,13 +16,15 @@
     menu.setAttribute('aria-expanded', open ? 'true' : 'false');
     window.clearTimeout(menuT);
     if (open) {
+      root.classList.add('is-menu-open');
       panel.hidden = false;
       void panel.offsetWidth;
       panel.classList.add('is-open');
     } else {
       panel.classList.remove('is-open');
-      if (rm) panel.hidden = true;
-      else menuT = window.setTimeout(function () { panel.hidden = true; }, 420);
+      var done = function () { panel.hidden = true; root.classList.remove('is-menu-open'); };
+      if (rm) done();
+      else menuT = window.setTimeout(done, 420);
     }
   }
   if (menu && panel) {
@@ -32,6 +34,8 @@
       if (!panel.contains(e.target) && !menu.contains(e.target)) setMenu(false);
     });
     panel.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { setMenu(false); menu.focus(); } });
+    window.matchMedia('(min-width: 768px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
   }
 
   /* ---------- Nav: the mobile glass pill sits beside the button, so it needs the button's width (css/shared.css) ---------- */
