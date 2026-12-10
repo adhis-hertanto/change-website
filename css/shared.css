@@ -93,7 +93,7 @@
 /* mobile menu: a full screen white page under the nav. The wordmark and the hamburger (now a close cross) stay on top of
    it; the Get in touch button hides (html.is-menu-open, set by js/site.js). Big page links stacked from the top (the
    current page has a square at the right end of its row), then at the bottom the legal links and a row with the LinkedIn
-   icon on the left and the email on the right.
+   email on the left and the LinkedIn icon on the right.
    Opening (js/site.js adds .is-open a frame after removing [hidden]) it unrolls from the top (clip-path), then its links
    rise and fade in one after another like the page text (css/site.css .ap-wi); closing it rolls back up quickly and
    js/site.js sets [hidden] once that is done. */
@@ -112,7 +112,7 @@ html.is-menu-open .pg-nav__cta{visibility:hidden}
 .pg-nav__legal{display:grid;justify-items:start;gap:var(--space-3);margin-top:auto;padding-top:var(--space-10)}
 .pg-nav__legal a,.pg-nav__mail{color:inherit;text-decoration:none;font-size:var(--fs-body-l);line-height:1.3;letter-spacing:-0.01em}
 .pg-nav__foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-top:var(--space-10)}
-.pg-nav__in{display:inline-flex;align-items:center;justify-content:center;width:max(44px,calc(44 * var(--px)));height:max(44px,calc(44 * var(--px)));margin-left:calc(-8 * var(--px));color:inherit}
+.pg-nav__in{display:inline-flex;align-items:center;justify-content:center;width:max(44px,calc(44 * var(--px)));height:max(44px,calc(44 * var(--px)));margin-right:calc(-8 * var(--px));color:inherit}
 .pg-nav__in .chg-icon{width:calc(32 * var(--px));height:calc(32 * var(--px))}
 .pg-nav__panel .pg-nav__list li,.pg-nav__panel .pg-nav__legal a,.pg-nav__panel .pg-nav__foot > *{opacity:0;transform:translateY(.45em);transition:opacity 200ms ease,transform 200ms ease}
 .pg-nav__panel.is-open .pg-nav__list li,.pg-nav__panel.is-open .pg-nav__legal a,.pg-nav__panel.is-open .pg-nav__foot > *{opacity:1;transform:none;
