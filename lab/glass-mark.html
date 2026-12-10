@@ -87,8 +87,10 @@
   <label>Twist when open <output data-for="twist"></output><input type="range" name="twist" min="0" max="90" step="1"></label>
   <label>Roughness <output data-for="roughness"></output><input type="range" name="roughness" min="0" max="0.6" step="0.01"></label>
   <label>Transmission <output data-for="transmission"></output><input type="range" name="transmission" min="0" max="1" step="0.01"></label>
-  <label>Edge lines <output data-for="edges"></output><input type="range" name="edges" min="0" max="1" step="0.01"></label>
+  <label>Edge lines <output data-for="edges"></output><input type="range" name="edges" min="0" max="2" step="0.01"></label>
   <label>Edge glow <output data-for="rim"></output><input type="range" name="rim" min="0" max="3" step="0.01"></label>
+  <label>Panel light <output data-for="panelLight"></output><input type="range" name="panelLight" min="0" max="1.2" step="0.01"></label>
+  <label>Corner radius <output data-for="corner"></output><input type="range" name="corner" min="0" max="1.2" step="0.01"></label>
   <label>Face light <output data-for="faceLight"></output><input type="range" name="faceLight" min="0" max="1" step="0.01"></label>
   <label>Edge sharpness <output data-for="rimPower"></output><input type="range" name="rimPower" min="1" max="10" step="0.1"></label>
   <label>Thickness <output data-for="thickness"></output><input type="range" name="thickness" min="0" max="5" step="0.05"></label>
@@ -160,7 +162,7 @@
       if (b.dataset.mode) { hero.set({ mode: b.dataset.mode }); if (b.dataset.mode === 'loop') hero.restart(0); }
       if (b.dataset.view) hero.set(VIEWS[b.dataset.view]);
       if ('copy' in b.dataset) {
-        const keys = ['shape','zoom','focusX','focusY','rotX','rotY','roll','slices','gap','depth','minWidth','twist','roughness','transmission','thickness','edges','rim','rimPower','faceLight','ior','envIntensity','glow','theme'];
+        const keys = ['shape','zoom','focusX','focusY','rotX','rotY','roll','slices','gap','depth','minWidth','twist','roughness','transmission','thickness','edges','rim','rimPower','faceLight','panelLight','corner','ior','envIntensity','glow','theme'];
         const s = Object.fromEntries(keys.map(k => [k, hero.options[k]]));
         navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(s));
         b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy settings'), 1400);

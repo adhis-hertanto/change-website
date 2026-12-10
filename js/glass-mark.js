@@ -7,7 +7,7 @@
 
    How it is made
      The C comes straight from the brand SVG (assets/brand/change-icon-on-dark.svg). Its outline is cut into thin
-     radial slices around the C's centre, and every slice is extruded into a thin bevelled glass plate. The plates never
+     radial slices around the C's centre, and every slice is extruded into a thin glass card with rounded corners. The plates never
      leave their place: at progress 0 each is a narrow slat with wide gaps between, and as progress rises they widen
      until the gaps close and the C is solid (a hairline seam stays, like fluted glass). The square is cut into strips
      the same way and closes last.
@@ -52,8 +52,8 @@ const DEFAULTS = {
   slices: 60,           // radial cuts around a full turn (the C uses about 80% of them)
   gap: 0.03,            // seam left between plates when solid, logo units (the logo is 32 units across)
   depth: 3.2,           // plate depth, logo units: deep, so each slat reads as a tall glass card
-  bevel: 0,             // 0 = clean card edges (the outline lines below do the highlighting)
-  edges: 0.7,           // opacity of the thin bright outline on every plate edge (the reference look)
+  corner: 0.32,         // corner radius of each glass card, in its length-depth plane, logo units
+  edges: 0.75,          // strength of the thin bright line along each card's rounded outline (the reference look)
   theme: 'dark',        // dark (gray-950 field) | light (gray-100 field)
 
   // framing
@@ -66,14 +66,15 @@ const DEFAULTS = {
   roughness: 0.2,       // lightly frosted: faces show a soft fall-off of light rather than sharp reflections
   transmission: 1,
   thickness: 0.5,
-  rim: 0.35,            // Fresnel edge light: on a near-black field clear glass shows itself by its edges
+  rim: 0.12,            // Fresnel edge light: on a near-black field clear glass shows itself by its edges
   rimPower: 5,        // higher = thinner edge lines
-  faceLight: 0.05,      // soft light falling across the faces from above left, fading to dark lower right
+  faceLight: 0,         // optional soft light across the whole mark from above left (world space)
+  panelLight: 0.26,     // light passing through each card from the back, falling off to black at the front
   absorb: 6,            // attenuation distance: lower = denser, darker glass (the light field uses 2.6)
   ior: 1.45,
   tint: GRAY[400],      // attenuation colour: a cool neutral from the palette
   envIntensity: 0.7,
-  glow: 0.32,           // strength of the soft light on the field behind the glass
+  glow: 0.05,           // a breath of light on the field behind the glass (0 = flat gray-950)
 
   // motion
   mode: 'loop',         // loop | intro | scroll | manual
@@ -94,7 +95,7 @@ const DEFAULTS = {
 };
 
 // On the light field the glass needs to be denser and the edge light softer, or it washes out.
-const LIGHT = { tint: GRAY[600], absorb: 2.6, faceLight: 0.05, edges: 0.5, rim: 0.15, rimPower: 3, envIntensity: 1.1, glow: 0.7, roughness: 0.22 };
+const LIGHT = { tint: GRAY[600], absorb: 2.6, faceLight: 0.05, panelLight: 0, edges: 0.6, rim: 0.15, rimPower: 3, envIntensity: 1.1, glow: 0.7, roughness: 0.22 };
 
 export const PRESETS = {
   // Close crop on the upper arc and serif: abstract, but the C reads to anyone who knows it.
@@ -291,18 +292,17 @@ const SHAPES = {
 function buildEnvironment(renderer, theme) {
   const light = theme === 'light';
   const env = new THREE.Scene();
-  const room = new THREE.Mesh(new THREE.BoxGeometry(40, 40, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(light ? GRAY[400] : GRAY[950]), side: THREE.BackSide }));
+  const room = new THREE.Mesh(new THREE.BoxGeometry(40, 40, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(light ? GRAY[400] : GRAY[950]).multiplyScalar(light ? 1 : 0.4), side: THREE.BackSide }));
   env.add(room);
   // soft boxes are plain white planes brighter than 1: they become the highlights in the glass
   const box = (w, h, x, y, z, v) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1).multiplyScalar(v), side: THREE.DoubleSide }));
     m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m);
   };
-  box(26, 8, -2, 18, 4, 7);     // key: one big soft box overhead, the light falls off down each face
-  box(2, 30, 19, 2, 2, 6);      // strip right: thin bright edge lines
-  box(2, 30, -19, -2, 4, 2.5);  // fill strip left
-  box(24, 2, 0, -10, -18, 3);   // rim behind, low
-  box(30, 16, 2, 6, 19, light ? 2 : 0.45); // faint front panel: a hint of sheen on faces turned to camera
+  box(30, 12, 0, 12, -18, light ? 4 : 4.2); // key: one big soft box behind and above, the light comes through the glass
+  box(28, 1.2, 0, 19, 2, 6);    // thin strip overhead: a crisp line along upper edges
+  box(1.2, 26, 19, 0, -6, 2.5); // thin strip right, behind: a second, quieter edge line
+  box(30, 16, 2, 6, 19, light ? 2 : 0.25); // faint front fill: the solid C's face is not pure black
   const pm = new THREE.PMREMGenerator(renderer);
   const rt = pm.fromScene(env, 0.03);
   pm.dispose();
@@ -334,6 +334,7 @@ function buildBackdrop(theme) {
         '  float g=exp(-d*d*9.)*uGlow;',
         '  vec3 c=mix(uBase,uMid,clamp(g,0.,1.));',
         '  c=mix(c,uHi,clamp(g*g*.8,0.,1.));',
+        '  c*=mix(1.,.72,smoothstep(.3,.75,length(vUv-.5)));',   // a gentle vignette towards the corners
         '  c+=(h(gl_FragCoord.xy)-.5)/255.;',
         '  gl_FragColor=vec4(c,1.);',
         '  #include <colorspace_fragment>',
@@ -384,7 +385,7 @@ export function createGlassMark(el, options = {}) {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
   } catch (e) { return null; }
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const canvas = renderer.domElement;
   canvas.className = 'gm-canvas';
@@ -405,58 +406,91 @@ export function createGlassMark(el, options = {}) {
 
   const material = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, metalness: 0, roughness: o.roughness, transmission: o.transmission, thickness: o.thickness, ior: o.ior,
-    attenuationColor: new THREE.Color(o.tint), attenuationDistance: o.absorb, specularIntensity: 1, specularColor: 0xffffff,
-    clearcoat: 0.35, clearcoatRoughness: 0.12, envMapIntensity: o.envIntensity, side: THREE.FrontSide,
+    attenuationColor: new THREE.Color(o.tint), attenuationDistance: o.absorb, specularColor: 0xffffff,
+    clearcoat: 0, specularIntensity: 0.7, envMapIntensity: o.envIntensity, side: THREE.FrontSide,
   });
 
-  // Fresnel rim, added to the physical shader: brighter where a face turns away from the eye.
-  // Plus a face light: a soft fall-off across the whole mark in world space (vWorldPosition exists because the
-  // material uses transmission), so the light stays put while the mark sways, as in a studio.
-  const rimU = { value: o.rim }, rimPowU = { value: o.rimPower }, faceU = { value: o.faceLight }, radU = { value: 10 };
-  material.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uRim: rimU, uRimPow: rimPowU, uFace: faceU, uRad: radU });
-    sh.fragmentShader = 'uniform float uRim;\nuniform float uRimPow;\nuniform float uFace;\nuniform float uRad;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
-      'float gmFr = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), uRimPow);\n' +
-      'float gmT = dot(normalize(vec2(-0.55, 0.85)), vWorldPosition.xy) / uRad;\n' +
-      'float gmF = pow(smoothstep(-0.7, 1.05, gmT), 1.6) * uFace;\n' +
-      'outgoingLight += vec3(0.86, 0.88, 0.9) * (gmFr * uRim + gmF);\n#include <opaque_fragment>');
+  // Shader additions to the physical glass, all in the plate's own frame (x = width, the direction the gap closes;
+  // y = radial length; z = depth). Each vertex carries its plate's box (gmBox: centre y, half length, half depth,
+  // corner radius), so the fragment shader knows where it sits on its card:
+  //   rounded corners  a rounded-rectangle distance in the y-z plane; outside it is cut away
+  //   edge line        a ~1.5 px bright line along that rounded outline on the card's broad faces (the reference look);
+  //                    the thin end faces glow too while the slats are open (uOpen)
+  //   panel light      light passing through each card from the back, falling off to black towards the front
+  //   rim              a faint Fresnel term, and an optional world-space face light (faceLight)
+  const U = {
+    uRim: { value: o.rim }, uRimPow: { value: o.rimPower }, uFace: { value: o.faceLight }, uRad: { value: 10 },
+    uEdge: { value: o.edges }, uOpen: { value: 1 }, uPanel: { value: o.panelLight },
+    uLineCol: { value: o.theme === 'light' ? new THREE.Vector3(-0.5, -0.5, -0.47) : new THREE.Vector3(0.9, 0.92, 0.95) },
   };
-
-  // Edge lines: a 1 px outline on every hard edge of every plate, drawn additively so it reads as light caught in
-  // the edge of the glass. Light field: drawn dark instead.
-  const lineMat = new THREE.LineBasicMaterial({ color: o.theme === 'light' ? GRAY[600] : GRAY[200], transparent: true, opacity: o.edges, depthWrite: false, toneMapped: false });
-  if (o.theme !== 'light') lineMat.blending = THREE.AdditiveBlending;
+  material.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'attribute vec4 gmBox;\nvarying vec3 vGmP;\nvarying vec3 vGmN;\nvarying vec4 vGmBox;\nvarying float vGmS;\n' +
+      sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGmP = position; vGmN = normal; vGmBox = gmBox; vGmS = length(modelMatrix[0].xyz);');
+    sh.fragmentShader = [
+      'uniform float uRim; uniform float uRimPow; uniform float uFace; uniform float uRad;',
+      'uniform float uEdge; uniform float uOpen; uniform float uPanel; uniform vec3 uLineCol;',
+      'varying vec3 vGmP; varying vec3 vGmN; varying vec4 vGmBox; varying float vGmS;',
+      // vGmS: the plate's current width scale (0.07 open ... 1 solid). Corners are rounded only while it is a thin
+      // card; as it widens into the solid C they square up, so the logo stays exact.
+      'float gmThinness(){ return smoothstep(0.45, 0.15, vGmS); }',
+      'float gmSdf(){',
+      '  vec2 h = vGmBox.yz; float r = min(vGmBox.w * gmThinness(), min(h.x, h.y) * 0.95);',
+      '  vec2 d = abs(vec2(vGmP.y - vGmBox.x, vGmP.z)) - h + r;',
+      '  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;',
+      '}',
+    ].join('\n') + '\n' + sh.fragmentShader
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat gmSd = gmSdf();\nif (gmSd > 1e-4) discard;')
+      .replace('#include <opaque_fragment>', [
+        'float gmBroad = step(0.6, abs(vGmN.x));',
+        'float gmW = fwidth(gmSd) * 1.6 + 1e-5;',
+        'float gmLine = (1.0 - smoothstep(0.0, gmW, -gmSd)) * gmBroad;',
+        'float gmThin = (1.0 - gmBroad) * gmThinness() * 0.85;',
+        // front and back faces: a line along the plate's inner and outer ends, so the solid C is outlined in light
+        'float gmCap = step(0.6, abs(vGmN.z));',
+        'float gmEy = vGmBox.y - abs(vGmP.y - vGmBox.x);',
+        'float gmCapLine = (1.0 - smoothstep(0.0, fwidth(gmEy) * 1.6 + 1e-5, gmEy)) * gmCap * smoothstep(0.6, 0.95, vGmS) * 0.8;',
+        'float gmBack = clamp(0.5 - vGmP.z / (2.0 * vGmBox.z), 0.0, 1.0);',
+        'float gmPanel = pow(gmBack, 2.4) * uPanel;',
+        'float gmFr = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), uRimPow) * uRim;',
+        'float gmT = dot(normalize(vec2(-0.55, 0.85)), vWorldPosition.xy) / uRad;',
+        'float gmF = pow(smoothstep(-0.7, 1.05, gmT), 1.6) * uFace;',
+        'outgoingLight += uLineCol * uEdge * max(max(gmLine, gmThin), gmCapLine) + vec3(0.86, 0.88, 0.9) * (gmFr + gmF + gmPanel);',
+        '#include <opaque_fragment>',
+      ].join('\n'));
+  };
 
   let frags = [];      // { mesh, home: Vector3, theta (tangent angle), order, open (pointer, smoothed) }
   let radius = 10;
 
   function buildMeshes() {
-    for (const f of frags) { pivot.remove(f.mesh); f.mesh.geometry.dispose(); f.line.geometry.dispose(); }
+    for (const f of frags) { pivot.remove(f.mesh); f.mesh.geometry.dispose(); }
     frags = [];
     const make = typeof o.shape === 'function' ? o.shape : SHAPES[o.shape] || SHAPES.logo;
     const parts = make(o);
-    radius = parts.radius; radU.value = radius;
-    // bevelOffset pulls the bevel inside the outline, so solid plates meet at the seam and do not overlap
-    const b = o.bevel;
-    const extrude = { depth: o.depth, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b * 0.8, bevelOffset: -b * 0.8, bevelSegments: 4, curveSegments: 6, steps: 1 };
+    radius = parts.radius; U.uRad.value = radius;
+    const extrude = { depth: o.depth, bevelEnabled: false, curveSegments: 6, steps: 1 };
     for (const p of parts.frags) {
       const c = centroid(p.poly);
       // local frame: x along the plate's width (the tangent, the direction its gap closes), y along its radial axis
       const theta = Math.atan2(p.axis.x, -p.axis.y); // tangent = (-axis.y, axis.x) rotated so it is +x
       const ct = Math.cos(-theta), st = Math.sin(-theta);
-      const shape = new THREE.Shape(p.poly.map(v => { const x = v.x - c.x, y = v.y - c.y; return new THREE.Vector2(x * ct - y * st, x * st + y * ct); }));
-      const geo = new THREE.ExtrudeGeometry(shape, extrude);
+      const local = p.poly.map(v => { const x = v.x - c.x, y = v.y - c.y; return new THREE.Vector2(x * ct - y * st, x * st + y * ct); });
+      const geo = new THREE.ExtrudeGeometry(new THREE.Shape(local), extrude);
       geo.translate(0, 0, -o.depth / 2);
       geo.computeVertexNormals();
+      // the card's box in its y-z plane, for the corner cut, edge line and panel light
+      let y0 = Infinity, y1 = -Infinity;
+      for (const v of local) { y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+      const n = geo.attributes.position.count, box = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) box.set([(y0 + y1) / 2, (y1 - y0) / 2, o.depth / 2, o.corner], i * 4);
+      geo.setAttribute('gmBox', new THREE.BufferAttribute(box, 4));
       const mesh = new THREE.Mesh(geo, material);
-      const line = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), lineMat);
-      line.renderOrder = 2;
-      mesh.add(line);
       const home = new THREE.Vector3(c.x, c.y, p.z || 0);
       mesh.position.copy(home);
       mesh.rotation.z = theta;
       pivot.add(mesh);
-      frags.push({ mesh, line, home, theta, order: p.order, open: 0 });
+      frags.push({ mesh, home, theta, order: p.order, open: 0 });
     }
   }
   buildMeshes();
@@ -551,8 +585,8 @@ export function createGlassMark(el, options = {}) {
       if (hit) { mInv.copy(pivot.matrixWorld).invert(); pointer.world.copy(hit).applyMatrix4(mInv); hasPointer = true; }
     }
 
-    // edge lines: full while open, calmer once solid (the seams should whisper, not read as a wireframe)
-    lineMat.opacity = o.edges * (1 - 0.6 * pc);
+    // thin end faces glow while the slats are open, and go quiet as they close
+    U.uOpen.value = 1 - pc;
 
     // 4. each plate stays in place; its width (the gap's complement) follows its own staggered progress
     const st = o.stagger, minW = o.minWidth, tw = THREE.MathUtils.degToRad(o.twist);
@@ -624,12 +658,11 @@ export function createGlassMark(el, options = {}) {
     restart(p = 0) { t0 = performance.now(); progress = p; velocity = 0; wake(); },
     /** Change options live. Geometry options rebuild the plates. */
     set(next) {
-      const geoKeys = ['shape', 'slices', 'gap', 'depth', 'bevel'];
-      if ('edges' in next) lineMat.opacity = next.edges;
+      const geoKeys = ['shape', 'slices', 'gap', 'depth', 'corner'];
       const rebuild = geoKeys.some(k => k in next && next[k] !== o[k]);
       const themeChange = 'theme' in next && next.theme !== o.theme;
       Object.assign(o, next);
-      rimU.value = o.rim; rimPowU.value = o.rimPower; faceU.value = o.faceLight; material.attenuationDistance = o.absorb; material.roughness = o.roughness; material.transmission = o.transmission; material.thickness = o.thickness; material.ior = o.ior;
+      U.uRim.value = o.rim; U.uRimPow.value = o.rimPower; U.uFace.value = o.faceLight; U.uEdge.value = o.edges; U.uPanel.value = o.panelLight; material.attenuationDistance = o.absorb; material.roughness = o.roughness; material.transmission = o.transmission; material.thickness = o.thickness; material.ior = o.ior;
       material.attenuationColor.set(o.tint); material.envMapIntensity = o.envIntensity;
       if (themeChange) {
         envRT.dispose(); envRT = buildEnvironment(renderer, o.theme); scene.environment = envRT.texture;
@@ -646,8 +679,8 @@ export function createGlassMark(el, options = {}) {
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('scroll', onScroll);
       el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', onLeave);
-      for (const f of frags) { f.mesh.geometry.dispose(); f.line.geometry.dispose(); }
-      material.dispose(); lineMat.dispose(); backdrop.geometry.dispose(); backdrop.material.dispose(); envRT.dispose();
+      for (const f of frags) f.mesh.geometry.dispose();
+      material.dispose(); backdrop.geometry.dispose(); backdrop.material.dispose(); envRT.dispose();
       renderer.dispose(); canvas.remove(); el.removeAttribute('data-glass-mark');
     },
   };
