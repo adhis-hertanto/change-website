@@ -7,11 +7,23 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
   /* ---------- Nav menu (mobile: the hamburger button in the nav pill opens the page list) ---------- */
-  var menu = $('.pg-nav__burger'), panel = $('#pg-nav-panel');
+  var menu = $('.pg-nav__burger'), panel = $('#pg-nav-panel'), menuT = 0;
+  if (panel) $$('.pg-nav__list li, .pg-nav__contact .pg-nav__link', panel).forEach(function (el, i) { el.style.setProperty('--i', i); });
+  /* open: show the panel, then add .is-open after a reflow so it unrolls and its links fade in (css/shared.css);
+     close: drop .is-open and hide the panel once it has rolled up */
   function setMenu(open) {
     if (!menu || !panel) return;
     menu.setAttribute('aria-expanded', open ? 'true' : 'false');
-    panel.hidden = !open;
+    window.clearTimeout(menuT);
+    if (open) {
+      panel.hidden = false;
+      void panel.offsetWidth;
+      panel.classList.add('is-open');
+    } else {
+      panel.classList.remove('is-open');
+      if (rm) panel.hidden = true;
+      else menuT = window.setTimeout(function () { panel.hidden = true; }, 420);
+    }
   }
   if (menu && panel) {
     menu.addEventListener('click', function () { setMenu(menu.getAttribute('aria-expanded') !== 'true'); });
