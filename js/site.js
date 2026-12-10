@@ -335,7 +335,7 @@
   /* ---------- Appear on scroll (css/site.css) ----------
      Content blocks below the hero get [data-ap]: headings, paragraphs, labels, list items, figures, media and links that
      stand on their own (never a child of a block already tagged). Text blocks are split into words; each word slides up
-     out of a mask, one after another. Other blocks rise and fade in. Blocks entering together are staggered. Once done,
+     out of a mask, one after another. Other blocks (eyebrows included) rise and fade in. Blocks entering together are staggered. Once done,
      the words are joined back into plain text. Parts with their own motion are left alone: the hero, intro band, sector
      list, logo pile, line transitions, sticky media, footer (it has the curtain reveal), drawers and sheets. Section
      statements ([data-statement]) appear word by word like any heading. */
@@ -392,7 +392,9 @@
     $$(SEL).forEach(function (el) {
       if (el.closest(SKIP)) return;
       if (el.parentElement && el.parentElement.closest('[data-ap]')) return;
-      var isText = (TEXT.indexOf(el.tagName) > -1 || el.classList.contains('label')) && !el.querySelector(NOSPLIT);
+      /* eyebrows (.label) are not split: they are inline-flex pills, so the spaces between word spans would collapse until the
+         words are joined back; they rise and fade in whole */
+      var isText = TEXT.indexOf(el.tagName) > -1 && !el.classList.contains('label') && !el.querySelector(NOSPLIT);
       if (!isText && el.querySelector(TEXTIN)) return; /* a container: its parts are tagged on their own */
       if (isText && split(el).length) { el.setAttribute('data-ap', 'w'); }
       else el.setAttribute('data-ap', '');
