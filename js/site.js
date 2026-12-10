@@ -44,7 +44,7 @@
       var els = document.elementsFromPoint(x, y);
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
-        if (nav.contains(el)) continue;
+        if (nav.contains(el) || el.closest('.splash')) continue;   /* the splash covers the page only for a moment */
         for (; el && el.nodeType === 1; el = el.parentElement) {
           var m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
           if (m && (m.length < 4 || +m[3] > 0.5)) return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) < 128;
@@ -66,6 +66,7 @@
     window.addEventListener('scroll', request, { passive: true });
     window.addEventListener('resize', request);
     window.addEventListener('load', request);
+    document.addEventListener('chg:splashdone', request);   /* look again once the splash has wiped away */
     update();
   })();
 
