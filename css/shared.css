@@ -94,7 +94,7 @@
          <div class="pg-hs__right"><p class="chg-hero__lead pg-hs__lead">...</p></div></div>
        <div class="pg-hs__img" aria-hidden="true"><img src="assets/img/hero-<page>.jpg" alt=""></div>
      </header>
-   The heading reveals line by line on load (js/site.js adds .is-split and .is-in; reduced motion: visible at once). */
+   The heading, then the lead, appear word by word on load (js/site.js heroText; reduced motion: visible at once). */
 .pg-hs{position:relative;background:#fff;color:var(--gray-950)}
 .chg-root .pg-hs__hero{display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:var(--space-16);padding:calc(160 * var(--px)) var(--grid-margin-desktop) calc(192 * var(--px))}
 .chg-root .pg-hs__title{flex:1 1 auto;max-width:calc(860 * var(--px));margin:0;font-size:calc(66.24 * var(--px-d) + 40 * var(--px-m));line-height:1.02;letter-spacing:-0.035em;font-weight:400;color:var(--gray-950)}
@@ -111,12 +111,6 @@
   .chg-root .pg-hs__hero{flex-direction:column;align-items:flex-start;gap:var(--space-6);padding:calc(80 * var(--px)) var(--grid-margin-desktop) calc(80 * var(--px))}
   .pg-hs__right{width:100%}
 }
-/* headline line reveal: js/site.js wraps each word in .w and sets --l to its line; the words rise line by line.
-   The padding and negative margin keep ascenders and descenders from being clipped. */
-.pg-hs__title .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.1em 0 .16em;margin:-.1em 0 -.16em}
-.pg-hs__title .w > span{display:inline-block}
-.pg-hs__title.is-split .w > span{transform:translateY(112%)}
-.pg-hs__title.is-split.is-in .w > span{transform:none;transition:transform var(--duration-slow) var(--ease-out-expo);transition-delay:calc(var(--l,0) * var(--stagger-base))}
 
 /* ---------- Line transition: .pg-ln ----------
    Five dark strips on a white ground, getting thinner while the white gaps get thicker (board values: strips

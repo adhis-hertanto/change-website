@@ -22,51 +22,61 @@
     panel.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   }
 
-  /* ---------- Hero headline: line reveal on load ----------
-     Each word of .pg-hs__title is wrapped in <span class="w"><span>, the line each word sits on goes into --l,
-     and once the web font is ready the lines rise one after the other (css/shared.css).
-     The line numbers are re-measured when the width changes. Reduced motion: the text is simply visible. */
-  (function heroTitle() {
-    var h = $('.pg-hs__title');
+  /* ---------- Hero text: word appear on load ----------
+     The same look as the appear on scroll below (css/site.css .ap-w / .ap-wi): the words of .pg-hs__title, then those of
+     .pg-hs__lead, fade in and rise a little one after another. The heading starts 300ms after load (after the splash has
+     wiped away, and once the web font is ready); the lead follows when the heading is about half way. Afterwards the
+     word spans are joined back into plain text. Reduced motion: the text is simply visible. */
+  (function heroText() {
+    var h = $('.pg-hs__title'), lead = $('.pg-hs__lead');
     if (!h || rm) return;
-    var words = [];
-    (function split(node) {
-      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
-        if (n.nodeType === 3) {
-          var frag = document.createDocumentFragment();
-          n.nodeValue.split(/(\s+)/).forEach(function (t) {
-            if (!t) return;
-            if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(' ')); return; }
-            var w = document.createElement('span'), i = document.createElement('span');
-            w.className = 'w'; i.textContent = t; w.appendChild(i); frag.appendChild(w); words.push(w);
-          });
-          node.replaceChild(frag, n);
-        } else if (n.nodeType === 1) split(n);
+    var DUR = 1300, WORD = 45, SPREAD = 650, START = 300, GAP = 160;
+    var split = function (el) {
+      var words = [], texts = [];
+      (function walk(n) {
+        for (var c = n.firstChild; c; c = c.nextSibling) {
+          if (c.nodeType === 3) { if (/\S/.test(c.nodeValue)) texts.push(c); }
+          else if (c.nodeType === 1) walk(c);
+        }
+      })(el);
+      texts.forEach(function (t) {
+        var f = document.createDocumentFragment();
+        t.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { f.appendChild(document.createTextNode(part)); return; }
+          var w = document.createElement('span'), i = document.createElement('span');
+          w.className = 'ap-w'; i.className = 'ap-wi'; i.textContent = part;
+          w.appendChild(i); f.appendChild(w); words.push(w);
+        });
+        t.parentNode.replaceChild(f, t);
       });
-    })(h);
-    h.classList.add('is-split');
-    function lines() {
-      var top = null, l = -1;
-      words.forEach(function (w) {
-        var y = w.offsetTop;
-        if (top === null || Math.abs(y - top) > 2) { l++; top = y; }
-        w.style.setProperty('--l', l);
-      });
-    }
-    lines();
-    var go = function () { lines(); h.classList.add('is-in'); go = function () {}; };
+      return words;
+    };
+    var blocks = [h].concat(lead ? [lead] : []);
+    var t = START, end = 0;
+    blocks.forEach(function (el) {
+      el.setAttribute('data-hero-ap', '');
+      var ws = split(el), step = Math.min(WORD, SPREAD / Math.max(ws.length - 1, 1)), spread = step * (ws.length - 1);
+      ws.forEach(function (w, i) { w.style.setProperty('--ap-d', Math.round(t + i * step) + 'ms'); });
+      end = Math.max(end, t + spread + DUR);
+      t += GAP + spread * .5;
+    });
+    var go = function () {
+      go = function () {};
+      blocks.forEach(function (el) { el.classList.add('is-ap'); });
+      window.setTimeout(function () {
+        blocks.forEach(function (el) {
+          $$('.ap-w', el).forEach(function (w) { w.parentNode.replaceChild(document.createTextNode(w.textContent), w); });
+          el.normalize(); el.classList.remove('is-ap');
+        });
+      }, end + 150);
+    };
     var start = function () {
       var timer = window.setTimeout(function () { go(); }, 1500);
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { window.clearTimeout(timer); window.requestAnimationFrame(function () { go(); }); });
     };
     /* behind the splash, wait until it has wiped away */
     if (root.classList.contains('is-splash')) document.addEventListener('chg:splashdone', start, { once: true }); else start();
-    var rt = 0, lastW = window.innerWidth;
-    window.addEventListener('resize', function () {
-      if (window.innerWidth === lastW) return;
-      lastW = window.innerWidth;
-      window.clearTimeout(rt); rt = window.setTimeout(lines, 150);
-    });
   })();
 
   /* ---------- Line transition: [data-ln] strips scrubbed to scroll (css/shared.css) ----------

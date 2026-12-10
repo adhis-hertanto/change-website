@@ -12,10 +12,9 @@ img{max-width:100%}
 
 .skip:focus{top:8px}
 
-/* ---- load reveal: the hero heading reveals line by line (js/site.js, css/shared.css); the intro line rises ---- */
+/* ---- load reveal: the hero heading and lead appear word by word (js/site.js heroText, styles under Appear on scroll) ---- */
 @keyframes site-rise{from{opacity:0;transform:translateY(calc(24 * var(--px)))}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:no-preference){
-  .pg-hs__right{animation:site-rise var(--duration-slow) var(--ease-out-expo) 160ms both}
   .js [data-reveal]{opacity:0;transform:translateY(calc(24 * var(--px)));transition:opacity var(--duration-slow) var(--ease-out-expo),transform var(--duration-slow) var(--ease-out-expo)}
   .js [data-reveal].is-in{opacity:1;transform:none}
 }
@@ -53,7 +52,6 @@ img{max-width:100%}
   .splash.is-tag .splash__rest{transform:none}
   .splash__num{top:auto;bottom:calc(40 * var(--px));transform:none}
 }
-.is-splash .pg-hs__right{animation-play-state:paused}
 
 /* ---- Appear on scroll: js/site.js tags content blocks with [data-ap]. Text blocks ([data-ap="w"]) are split into words
    (.ap-w > .ap-wi), each fading in and rising a little with a per-word delay; other blocks rise and fade in. The
@@ -64,6 +62,8 @@ img{max-width:100%}
   .ap-w{display:inline-block}
   .ap-wi{display:inline-block;transform:translateY(.45em);opacity:0;transition:transform 1300ms var(--ease-out-expo),opacity 1100ms cubic-bezier(.4,0,.2,1);transition-delay:var(--ap-d,0ms)}
   .is-ap .ap-wi{transform:none;opacity:1}
+  /* hero text stays hidden until js/site.js has split it into words (no flash of the full text first) */
+  .js .pg-hs__title:not([data-hero-ap]),.js .pg-hs__lead:not([data-hero-ap]){opacity:0}
 }
 
 /* ---- Footer curtain reveal: js/site.js holds the footer content (.pg-contact__card) against the bottom of the viewport
