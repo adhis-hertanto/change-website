@@ -20,6 +20,8 @@ then open http://localhost:8000.
 | `clients.html` | Our Clients | Clients / Dark hero, plus Filter active and Filter sheet open |
 | `experiences.html` | Experiences | Experiences / Dark header |
 | `experience-sats.html` | Experience detail (Singapore Airport Terminal Services) | Experience detail (1440, 390 and Scrolled) |
+| `privacy-policy.html` | Privacy Policy | No board: the Experience detail layout |
+| `terms-of-use.html` | Terms of Use | No board: the Experience detail layout |
 
 The contact drawer (Contact / Drawer open) is on every page and opens from Get in touch in the nav and the footer. Experience cards on the Experiences page are plain links: SATS goes to `experience-sats.html`, the others are `href="#"` with `data-experience="<slug>"` until their pages exist. The old drawer link `experiences.html#sats` redirects to `experience-sats.html`. The Home Experiences circle for Singapore Airlines also opens `experience-sats.html` (the pile has no SATS circle).
 
@@ -130,6 +132,10 @@ Order: light header, intro band (`.pg-who`), Clients (`.pg-cx`: line transition,
 ## Experiences page
 
 Order: light header, Experiences (`.xg`: filter bar, 3 column card grid, pagination), footer. The filter bar `.xg__bar` has the search field, Sector / Country / Year dropdowns and Latest / Oldest sort (all from `data-sector`, `data-country`, `data-year` on each card) and the result count on the right. Cards `a.xg__card` (2 columns below 1024px, 1 on mobile) show a greyscale glass shade (`assets/img/glass-c-0N.png`, tinted per card), the client logo in a white tile (SATS has none, as on the board), name and chips. Pagination `.ex-pager` is built by js/experiences.js (9 per page; first, last and neighbouring pages with an ellipsis); with the current 9 cards there is a single page.
+
+## Legal pages
+
+`privacy-policy.html` and `terms-of-use.html` are copies of the Experience detail page (`body.page-experience-detail.page-legal`, css/experience-article.css and js/experience-article.js, so they get the light fluted corner graphic, the sticky anchor rail on desktop and the section pill and sheet on mobile). Each has a back link to Home, the page title as the headline, a credits row (Last updated, Applies to, Jurisdiction), eight sections and a Read next row linking to the other page. Nothing in the nav is marked current. The copy is sample wording for a Singapore studio (PDPA) and must be checked by the client's legal adviser before launch; update the Last updated date whenever it changes. Every Privacy Policy and Terms of Use link (footer base row, mobile menu) points at these pages, and on each page its own footer link carries `aria-current="page"`.
 
 ## Experience detail page
 
