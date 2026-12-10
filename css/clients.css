@@ -22,7 +22,10 @@ a{color:inherit}a:hover{color:inherit}
 .pg-cx__clear.is-on{color:var(--text-primary)}
 .pg-cx__pill:focus-visible,.pg-cx__clear:focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
 
-.pg-cx__grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border)}
+/* white behind the tiles (so nothing shows grey before they fade in); each cell draws the hairlines itself, a 1px shadow
+   that fills the 1px gaps around it */
+.pg-cx__grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--surface);border:1px solid var(--border)}
+.pg-cx__grid > li{box-shadow:0 0 0 1px var(--border)}
 .pg-cx__grid > li[hidden]{display:none}
 .pg-cx__tile{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:4 / 3;box-sizing:border-box;padding:var(--space-6);background:var(--surface);color:var(--text-primary);text-decoration:none;overflow:hidden;transition:background var(--duration-base) var(--ease-in-out)}
 .pg-cx__fill{background:var(--surface);aspect-ratio:4 / 3}
