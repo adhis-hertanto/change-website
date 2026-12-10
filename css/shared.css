@@ -245,3 +245,20 @@ canvas[data-pillar-art].is-drawn{opacity:1}
 /* 3D glass pillar marks (js/pillar-marks.js): once drawn, the frame drops the filters tuned for the PNG art */
 [data-glass-mark="on"]:is(.pg-wwd__media,.pg-wp__layer,.pg-wp__m){filter:none!important}
 .pg-wwd__media[data-glass-mark="on"]::after{display:none}
+
+/* ---- Primary button hover: a small white circle grows in to the left of the word and the label makes room for it.
+   The fill stays dark and the text stays white on hover (the nav CTA's white variant over dark sections turns dark too).
+   The dot is a ::before that is 0 wide at rest, so the resting button is unchanged. ---- */
+.pg-nav__cta,.ct-btn,.pg-cxs__apply,.chg-btn:not(.chg-btn--secondary){--dot:calc(6 * var(--px-d) + 6 * var(--px-m))}
+.pg-nav__cta::before,.ct-btn::before,.pg-cxs__apply::before,.chg-btn:not(.chg-btn--secondary)::before{content:"";flex:none;width:0;height:var(--dot);margin-right:calc(-1 * var(--btn-gap,0px));border-radius:50%;background:#fff;transform:scale(0);transition:width .45s var(--ease-out-expo),margin-right .45s var(--ease-out-expo),transform .45s var(--ease-out-expo)}
+.ct-btn{--btn-gap:var(--space-3)}
+.chg-btn{--btn-gap:var(--space-2)}
+.pg-cxs__apply{display:inline-flex;align-items:center;justify-content:center}
+@media (hover:hover){
+  .pg-nav__cta:hover,.pg-nav__cta[data-on="dark"]:hover{background:var(--gray-800);color:#fff}
+  .ct-btn:hover,.pg-cxs__apply:hover{background:var(--gray-800);color:#fff}
+  .chg-btn:not(.chg-btn--secondary):hover{--fg:#fff}
+  .pg-nav__cta:hover::before,.ct-btn:hover::before,.pg-cxs__apply:hover::before,.chg-btn:not(.chg-btn--secondary):hover::before{width:var(--dot);margin-right:calc(8 * var(--px-d) + 8 * var(--px-m));transform:scale(1)}
+  .ct-btn:hover::before,.chg-btn:not(.chg-btn--secondary):hover::before{margin-right:0}
+}
+@media (prefers-reduced-motion:reduce){.pg-nav__cta::before,.ct-btn::before,.pg-cxs__apply::before,.chg-btn::before{transition:none}}

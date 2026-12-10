@@ -13,10 +13,11 @@
 <link rel="stylesheet" href="css/contact-drawer.css">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/shared.css">
-<script>function r(){if(location.hash==='#sats')location.replace('experience-sats.html')}r();addEventListener('hashchange',r);(function(d){d.classList.add('js');try{if(sessionStorage.getItem('chg-curtain'))d.classList.add('is-arriving');else if(!sessionStorage.getItem('chg-splash')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('is-splash');setTimeout(function(){if(d.classList.contains('is-splash')){d.classList.remove('is-splash');document.dispatchEvent(new Event('chg:splashdone'))}},10000)}}catch(e){}})(document.documentElement)</script>
-<link rel="modulepreload" href="js/hero-mark.js?v=10">
-<link rel="modulepreload" href="js/glass-mark.js?v=10">
-<link rel="modulepreload" href="js/vendor/three.module.min.js">
+<script>function r(){if(location.hash==='#sats')location.replace('experience-sats.html')}r();addEventListener('hashchange',r);(function(d){d.classList.add('js');try{if(sessionStorage.getItem('chg-curtain'))d.classList.add('is-arriving');else if(!sessionStorage.getItem('chg-splash')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('is-splash');setTimeout(function(){var s=document.querySelector('.splash');if(d.classList.contains('is-splash')&&!(s&&s.classList.contains('is-land'))){try{sessionStorage.setItem('chg-splash','1')}catch(e){}if(s)s.classList.add('is-out');setTimeout(function(){d.classList.remove('is-splash');document.dispatchEvent(new Event('chg:splashdone'))},1000)}},10000)}}catch(e){}})(document.documentElement)</script>
+<link rel="preload" href="js/site.js" as="script" fetchpriority="high">
+<link rel="modulepreload" href="js/hero-mark.js?v=10" fetchpriority="low">
+<link rel="modulepreload" href="js/glass-mark.js?v=10" fetchpriority="low">
+<link rel="modulepreload" href="js/vendor/three.module.min.js" fetchpriority="low">
 </head>
 <body class="page-experiences">
 <div class="splash" aria-hidden="true"><div class="splash__words"><div class="splash__track" data-splash-track><span class="splash__w">Change</span></div></div><p class="splash__rest" data-splash-rest>begins with words.</p><p class="splash__num"><span data-splash-num>0</span>%</p></div>
@@ -86,7 +87,7 @@
 <aside class="dw dr" id="contact" data-drawer role="dialog" aria-modal="true" aria-labelledby="dr-h" tabindex="-1"><button class="dw__close" type="button" data-drawer-close aria-label="Close"><svg class="chg-icon" aria-hidden="true"><use href="#i-close"></use></svg></button><div class="dw__scroll"><h2 class="dr__h" id="dr-h">Let's create great things.</h2><p class="dr__sub">Got a project in mind, a wild idea, or just want to say hey? We’re all ears.</p><form class="ct-fields ct-fields--compact" aria-label="Contact form" data-contact-form novalidate><div class="ct-field"><label for="d-fn">First name<span aria-hidden="true">*</span></label><input id="d-fn" name="first_name" type="text" placeholder="First name" required aria-required="true"></div><div class="ct-field"><label for="d-ln">Last name<span aria-hidden="true">*</span></label><input id="d-ln" name="last_name" type="text" placeholder="Last name" required aria-required="true"></div><div class="ct-field ct-field--full"><label for="d-em">Email<span aria-hidden="true">*</span></label><input id="d-em" name="email" type="email" placeholder="name@company.com" required aria-required="true"></div><div class="ct-field"><label for="d-rg">Location<span aria-hidden="true">*</span></label><div class="ct-select"><select id="d-rg" name="location" required aria-required="true"><option value="">Select a location</option><option>Singapore</option><option>Penang</option><option>Saigon</option></select><svg class="chg-icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></div></div><div class="ct-field"><label for="d-sb">Subject<span aria-hidden="true">*</span></label><div class="ct-select"><select id="d-sb" name="subject" required aria-required="true"><option value="">Select a subject</option><option>Subject</option></select><svg class="chg-icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></div></div><div class="ct-field ct-field--full"><label for="d-msg">Message<span aria-hidden="true">*</span></label><textarea id="d-msg" name="message" rows="3" placeholder="Your message" required aria-required="true"></textarea></div><div class="ct-submit"><p class="ct-req"><span aria-hidden="true">*</span>Mandatory field</p><button class="ct-btn" type="submit"><svg class="chg-icon" aria-hidden="true"><use href="#i-return"></use></svg>Send message</button></div></form></div></aside>
 <div class="curtain" aria-hidden="true"></div>
 </div>
-<script src="js/site.js" defer></script>
+<script src="js/site.js" defer fetchpriority="high"></script>
 <script src="js/experiences.js" defer></script>
 <script type="module" src="js/hero-mark.js?v=10"></script>
 </body>

@@ -249,8 +249,8 @@
 
   /* ---------- Splash (first page of a visit, css/site.css) ----------
      The head script adds .is-splash. Left: "Change" in many languages scrolls up at a steady speed (a list of two cycles,
-     wrapped, so it never ends). Right: the count runs 0 to 100%, following the page load (images, fonts, the load
-     event) but never faster than about 1.6s. At 100% the word three rows below the centre becomes the English "Change",
+     wrapped, so it never ends). Right: the count runs 0 to 100%, following what the first screen needs (the fonts and the
+     images in the first viewport, at most 4s) but never faster than about 1.6s. At 100% the word three rows below the centre becomes the English "Change",
      the scroll eases out so that word stops in the centre row, the other words and the count fade, "begins with words."
      fades in after it, holds, then the screen wipes up and 'chg:splashdone' fires (the hero heading waits for it).
      Once per session. */
@@ -272,14 +272,19 @@
     var pos = 0;                                        /* scroll position in rows; row k is centred at pos = k */
     var place = function () { track.style.transform = 'translate3d(0,' + (-(pos + 0.5) * rowH()).toFixed(2) + 'px,0)'; };
 
-    var imgs = $$('img').filter(function (im) { return im.loading !== 'lazy'; });
-    var loaded = document.readyState === 'complete', fontsOk = !document.fonts, shown = 0, t0 = performance.now(), last = t0, MIN = 1600;
-    window.addEventListener('load', function () { loaded = true; });
+    /* Only what the first screen needs: the web fonts and the images in the first viewport (the hero poster). Not the
+       window load event, which also waits for the 3D library, every other image and the pillar art, and could keep a
+       first visit on a slow connection behind the splash until the head script's 10s safety cut. MAX caps the wait. */
+    var vh0 = window.innerHeight;
+    var imgs = $$('img').filter(function (im) { return im.loading !== 'lazy' && im.getBoundingClientRect().top < vh0; });
+    /* t0 is the navigation start, not when this file runs: if the file itself arrived late the count catches up at once */
+    var fontsOk = !document.fonts, shown = 0, t0 = 0, last = performance.now(), MIN = 1600, MAX = 4000;
     if (document.fonts) document.fonts.ready.then(function () { fontsOk = true; });
     var target = function () {
+      if (performance.now() - t0 > MAX) return 1;
       var done = imgs.filter(function (im) { return im.complete; }).length;
-      var f = (done / Math.max(1, imgs.length)) * 0.8 + (fontsOk ? 0.1 : 0) + (loaded ? 0.1 : 0);
-      return loaded ? 1 : Math.min(0.99, f);
+      if (done === imgs.length && fontsOk) return 1;
+      return Math.min(0.99, (done / Math.max(1, imgs.length)) * 0.85 + (fontsOk ? 0.1 : 0) + 0.05);
     };
 
     var landing = null;                                 /* { from, to, t0, dur } once the count reaches 100 */
@@ -302,10 +307,10 @@
           root.classList.remove('is-splash');
           document.dispatchEvent(new Event('chg:splashdone'));
         }, 1000);
-      }, 1700);
+      }, 1400);
     };
     var tick = function (now) {
-      if (!root.classList.contains('is-splash')) return;           /* the head script's safety timeout already ended it */
+      if (!root.classList.contains('is-splash') || el.classList.contains('is-out')) return;   /* the head script's safety cut took over */
       var dt = Math.min(.05, (now - last) / 1000); last = now;
       if (!landing) {
         pos += SPEED * dt;
