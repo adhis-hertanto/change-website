@@ -85,6 +85,7 @@ const DEFAULTS = {
   stiffness: 38,        // spring
   damping: 12,
   drift: 1,             // idle sway and float
+  rollSpeed: 0,         // continuous roll, degrees per second (0 = none; negative turns the other way). Off for reduced motion
   hover: 1,             // pointer tilt and local opening
   scrollTrack: null,    // scroll mode: the tall element whose scroll drives progress (default: the element itself)
   scrollFrom: 0.08,     // scroll mode: track progress where assembly starts ...
@@ -612,7 +613,7 @@ export function createGlassMark(el, options = {}) {
     pivot.rotation.set(
       THREE.MathUtils.degToRad(o.rotX + tilt.x + Math.sin(time * 0.21) * 2.2 * sway),
       THREE.MathUtils.degToRad(o.rotY + tilt.y + Math.sin(time * 0.17 + 1.3) * 3.2 * sway),
-      THREE.MathUtils.degToRad(o.roll + Math.sin(time * 0.13 + 0.4) * 1.2 * sway)
+      THREE.MathUtils.degToRad(o.roll + (reduced ? 0 : (time * o.rollSpeed) % 360) + Math.sin(time * 0.13 + 0.4) * 1.2 * sway)
     );
     pivot.updateMatrixWorld(true);
     let hasPointer = false;
