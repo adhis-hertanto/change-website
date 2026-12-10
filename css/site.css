@@ -56,13 +56,13 @@ img{max-width:100%}
 .is-splash .pg-hs__right{animation-play-state:paused}
 
 /* ---- Appear on scroll: js/site.js tags content blocks with [data-ap]. Text blocks ([data-ap="w"]) are split into words
-   (.ap-w mask > .ap-wi), each sliding up out of its mask with a per-word delay; other blocks rise and fade in. The
+   (.ap-w > .ap-wi), each fading in and rising a little with a per-word delay; other blocks rise and fade in. The
    attribute and the word spans are removed afterwards, so the element's own transitions return. ---- */
 @media (prefers-reduced-motion:no-preference){
   .js [data-ap=""]{opacity:0;transform:translateY(calc(40 * var(--px)));transition:opacity 1300ms var(--ease-out-expo),transform 1300ms var(--ease-out-expo);transition-delay:var(--ap-d,0ms)}
   .js [data-ap=""].is-ap{opacity:1;transform:none}
-  .ap-w{display:inline-block;overflow:hidden;vertical-align:top;padding-block:.14em;margin-block:-.14em}
-  .ap-wi{display:inline-block;transform:translateY(110%);opacity:0;transition:transform 1300ms var(--ease-out-expo),opacity 900ms var(--ease-out-quart);transition-delay:var(--ap-d,0ms)}
+  .ap-w{display:inline-block}
+  .ap-wi{display:inline-block;transform:translateY(.45em);opacity:0;transition:transform 1300ms var(--ease-out-expo),opacity 1100ms cubic-bezier(.4,0,.2,1);transition-delay:var(--ap-d,0ms)}
   .is-ap .ap-wi{transform:none;opacity:1}
 }
 

@@ -282,7 +282,7 @@
     var SKIP = '.pg-hs, .pg-who, .sc, .pg-xp, .pg-ln, .pg-contact, .dw, .pg-cxs, .pg-fab, .dt__rail, .dt__fl, .pg-wp__media, [data-statement], [hidden], [aria-hidden="true"]';
     var TEXT = 'H1,H2,H3,H4,P,LI,ADDRESS,BLOCKQUOTE';
     var NOSPLIT = 'img,svg,picture,video,canvas,iframe,div,ul,ol,dl,figure,p,h1,h2,h3,h4,button,input,select,textarea,form';
-    var DUR = 1300, WORD = 45, SPREAD = 650, BLOCK = 160;
+    var DUR = 1300, WORD = 45, SPREAD = 650, BLOCK = 160, MAXWAIT = 1200;
     /* Wrap every word of the element's text (inline children kept) in .ap-w > .ap-wi. Returns the word spans. */
     var split = function (el) {
       var words = [], texts = [];
@@ -320,23 +320,39 @@
       els.push(el);
     });
     if (!els.length) return;
+    /* Order: headings and labels first, then body text, then everything else (images, media, links). Blocks entering
+       together are sorted by section (or parent element outside sections, in page order), then by that rank, then by page order, and queued: each starts a little after the one before,
+       also across batches, so a paragraph never starts before the heading above it. The wait is capped. */
+    var rank = function (el) {
+      if (/^H[1-4]$/.test(el.tagName) || el.classList.contains('label')) return 0;
+      return el.getAttribute('data-ap') === 'w' ? 1 : 2;
+    };
+    var next = 0;
     var io = new IntersectionObserver(function (es) {
-      var n = 0;
-      es.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var el = en.target, d = Math.min(n++, 6) * BLOCK, end = d + DUR;
-        io.unobserve(el);
-        if (el.getAttribute('data-ap') === 'w') {
-          var ws = $$('.ap-w', el), step = Math.min(WORD, SPREAD / Math.max(ws.length - 1, 1));
-          ws.forEach(function (w, i) { w.style.setProperty('--ap-d', Math.round(d + i * step) + 'ms'); });
-          end += Math.round(step * (ws.length - 1));
-        } else el.style.setProperty('--ap-d', d + 'ms');
-        el.classList.add('is-ap');
-        window.setTimeout(function () {
-          if (el.getAttribute('data-ap') === 'w') unsplit(el);
-          el.removeAttribute('data-ap'); el.classList.remove('is-ap'); el.style.removeProperty('--ap-d');
-        }, end + 150);
-      });
+      var now = performance.now();
+      es.filter(function (en) { return en.isIntersecting; }).map(function (en) { return en.target; })
+        .sort(function (x, y) {
+          var gx = x.closest('section') || x.parentElement, gy = y.closest('section') || y.parentElement;
+          var before = function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; };
+          if (gx !== gy) return before(gx, gy);
+          return rank(x) - rank(y) || before(x, y);
+        })
+        .forEach(function (el) {
+          io.unobserve(el);
+          var d = Math.round(Math.min(Math.max(next - now, 0), MAXWAIT)), end = d + DUR, gap = BLOCK;
+          if (el.getAttribute('data-ap') === 'w') {
+            var ws = $$('.ap-w', el), step = Math.min(WORD, SPREAD / Math.max(ws.length - 1, 1));
+            var spread = Math.round(step * (ws.length - 1));
+            ws.forEach(function (w, i) { w.style.setProperty('--ap-d', Math.round(d + i * step) + 'ms'); });
+            end += spread; gap += Math.round(spread * (rank(el) ? .25 : .5));
+          } else el.style.setProperty('--ap-d', d + 'ms');
+          next = now + d + gap;
+          el.classList.add('is-ap');
+          window.setTimeout(function () {
+            if (el.getAttribute('data-ap') === 'w') unsplit(el);
+            el.removeAttribute('data-ap'); el.classList.remove('is-ap'); el.style.removeProperty('--ap-d');
+          }, end + 150);
+        });
     }, { rootMargin: '0px 0px -8% 0px' });
     els.forEach(function (el) { io.observe(el); });
   })();
