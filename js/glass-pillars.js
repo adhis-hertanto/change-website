@@ -12,13 +12,13 @@
 
    Usage (ES module):
      import { createPillarMark } from './glass-pillars.js';
-     createPillarMark(element, { shape: 'activation', theme: 'dark' });   // theme: dark | light
+     createPillarMark(element, { shape: 'activation', theme: 'dark' });   // theme: dark | light | grey
 */
 import * as THREE from './vendor/three.module.min.js';
-import { GRAY, buildEnvironment, buildBackdrop, supportsWebGL, clamp01, easeInOut, loopTarget } from './glass-mark.js';
+import { GRAY, buildEnvironment, buildBackdrop, supportsWebGL, clamp01, easeInOut, loopTarget } from './glass-mark.js?v=9';
 
 const DEFAULTS = {
-  shape: 'activation', theme: 'dark',
+  shape: 'activation', theme: 'dark', greyGlass: 'dark',
   mode: 'loop',        // loop | manual
   progress: 1,         // manual mode
   loopLow: 0.35,
@@ -184,12 +184,19 @@ export function createPillarMark(el, options = {}) {
   if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
   el.appendChild(canvas);
 
-  const dark = o.theme !== 'light';
+  // grey: a mid-grey field; the glass and its light follow greyGlass (dark: bright rims, light: soft dark edges)
+  const grey = o.theme === 'grey';
+  const look = grey ? o.greyGlass : o.theme;
+  const dark = look !== 'light';
   const scene = new THREE.Scene();
-  const envRT = buildEnvironment(renderer, o.theme);
+  const envRT = buildEnvironment(renderer, look);
   scene.environment = envRT.texture;
-  const backdrop = buildBackdrop(o.theme);
-  backdrop.material.uniforms.uGlow.value = dark ? 0.12 : 0.7;
+  const backdrop = buildBackdrop(look);
+  backdrop.material.uniforms.uGlow.value = grey ? 0.55 : dark ? 0.12 : 0.7;
+  if (grey) {
+    const u = backdrop.material.uniforms;
+    u.uBase.value.set(GRAY[500]); u.uMid.value.set(GRAY[400]); u.uHi.value.set(GRAY[300]);
+  }
   backdrop.material.uniforms.uLight.value.set(0.42, 0.62);
   scene.add(backdrop);
 
@@ -199,7 +206,7 @@ export function createPillarMark(el, options = {}) {
   scene.add(key);
   scene.add(new THREE.HemisphereLight(0xffffff, dark ? GRAY[950] : GRAY[300], dark ? 0.25 : 0.6));
 
-  const P = palette(o.theme);
+  const P = palette(look);
   const make = SCENES[o.shape] || SCENES.activation;
   const S = make(P);
   const pivot = new THREE.Group();

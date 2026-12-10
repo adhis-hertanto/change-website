@@ -22,12 +22,12 @@
 .pg-wp__layer{position:absolute;inset:0}
 .pg-wp__layer--2{clip-path:inset(calc((1 - var(--w2,0)) * 100%) 0 0 0)}
 .pg-wp__layer--3{clip-path:inset(calc((1 - var(--w3,0)) * 100%) 0 0 0)}
-/* Each pillar has its own tone so the wipe from one to the next reads clearly: 01 dark (the arch dimmed to
-   grey steps on black), 02 grey (as drawn), 03 white (high key, a soft grey core). The filter sits on the layer, so it
-   covers both the PNG poster and the looping canvas. Same treatment on Home (css/home.css). */
+/* Each pillar has its own tone so the wipe from one to the next reads clearly: 01 dark, 02 light, 03 grey. The 3D
+   pillar marks (js/pillar-marks.js) draw them in those tones; these filters tint the PNG and 2D loop underneath to
+   match until the 3D mark is on (css/shared.css then drops the filter). Same treatment on Home (css/home.css). */
 .pg-wp__layer--1,.pg-wp__item:nth-child(1) .pg-wp__m{filter:brightness(.32) contrast(1.15)}
-.pg-wp__layer--2,.pg-wp__item:nth-child(2) .pg-wp__m{filter:contrast(.9)}
-.pg-wp__layer--3,.pg-wp__item:nth-child(3) .pg-wp__m{filter:contrast(.35) brightness(1.7)}
+.pg-wp__layer--2,.pg-wp__item:nth-child(2) .pg-wp__m{filter:contrast(.35) brightness(1.7)}
+.pg-wp__layer--3,.pg-wp__item:nth-child(3) .pg-wp__m{filter:contrast(.9)}
 .pg-wp__layer img,.pg-wp__m img{display:block;width:100%;height:100%;object-fit:cover}
 /* the stepped arch narrows to a point at the bottom: keep it in the crop */
 .pg-wp__layer--1 img,.pg-wp__item:first-child .pg-wp__m img{object-position:center 100%}
