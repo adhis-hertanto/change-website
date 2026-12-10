@@ -24,7 +24,7 @@ const MOTION = {
 
 export const PAGES = {
   home: { zoom: 3.68, focusX: 0.4, focusY: -1.5, rotX: -60, rotY: -20, roll: -8, envIntensity: 0.95 },
-  'what-we-do': { zoom: 3.7, focusX: -0.3, focusY: 6.5, rotX: 11, rotY: 3, roll: -67, envIntensity: 0.7 },
+  'what-we-do': { zoom: 1, focusX: 0, focusY: 0, rotX: 10, rotY: -18, roll: 0, envIntensity: 0.7 },
 };
 
 export const settings = page => ({ ...GLASS, ...(PAGES[page] || PAGES.home), ...MOTION });
