@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass mark lab · Change</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/change.css">
+<style>
+  /* Lab page only: not part of the site. Tokens come from css/change.css. */
+  body{margin:0;background:var(--gray-950);color:var(--white);font-family:Figtree,system-ui,sans-serif}
+  .lab-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:40px 40px 24px}
+  .lab-top h1{margin:0;font-size:40px;line-height:1.05;letter-spacing:-.03em;font-weight:400}
+  .lab-top p{margin:8px 0 0;max-width:620px;color:var(--gray-400);font-size:16px;line-height:1.5}
+  .lab-top a{color:var(--white)}
+  .lab-label{display:block;margin:0 40px 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-500)}
+
+  /* 1. hero preview: same proportion as .pg-hs__img on desktop (1440 x 640) */
+  .lab-hero{position:relative;margin:0 40px;aspect-ratio:1440/640;max-height:78vh;border-radius:4px;overflow:hidden;background:var(--gray-950)}
+  .lab-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px 28px;margin:20px 40px 72px;padding:20px;border:1px solid var(--gray-800);border-radius:4px}
+  .lab-panel label{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:13px;color:var(--gray-300)}
+  .lab-panel output{font-variant-numeric:tabular-nums;color:var(--gray-500)}
+  .lab-panel input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--gray-300)}
+  .lab-panel select{grid-column:1/-1;background:var(--gray-900);color:var(--white);border:1px solid var(--gray-700);padding:6px;border-radius:4px;font:inherit}
+  .lab-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+  .lab-btns button{background:var(--gray-900);color:var(--white);border:1px solid var(--gray-700);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+  .lab-btns button:hover{background:var(--gray-800)}
+  .lab-btns button[aria-pressed=true]{background:var(--white);color:var(--gray-950)}
+
+  /* 2. scroll: a tall track; the stage sticks while scroll drives progress */
+  .lab-track{position:relative;height:320vh}
+  .lab-stage{position:sticky;top:0;height:100vh;overflow:hidden}
+  .lab-stage__gl{position:absolute;inset:0}
+  .lab-stage__copy{position:absolute;left:40px;right:40px;top:9vh;z-index:1;pointer-events:none;max-width:560px}
+  .lab-stage__copy h2{margin:0;font-size:clamp(32px,4.6vw,66px);line-height:1.02;letter-spacing:-.035em;font-weight:400}
+  .lab-stage__copy h2 span{color:var(--gray-500)}
+  .lab-stage__meter{position:absolute;left:40px;bottom:32px;z-index:1;font-size:13px;color:var(--gray-500);font-variant-numeric:tabular-nums}
+
+  /* 3. pillar icons */
+  .lab-icons{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 40px 40px}
+  .lab-icon{border:1px solid var(--gray-800);border-radius:4px;overflow:hidden}
+  .lab-icon__gl{position:relative;aspect-ratio:1/1}
+  .lab-icon__txt{padding:16px 18px 20px}
+  .lab-icon__txt h3{margin:0 0 4px;font-size:20px;font-weight:500;letter-spacing:-.01em}
+  .lab-icon__txt p{margin:0;font-size:14px;line-height:1.5;color:var(--gray-400)}
+  .lab-icons--light .lab-icon{border-color:var(--gray-200);background:var(--white);color:var(--gray-950)}
+  .lab-icons--light .lab-icon__txt p{color:var(--gray-600)}
+  .lab-foot{padding:24px 40px 80px;color:var(--gray-500);font-size:14px}
+  .lab-nogl{display:none;margin:0 40px 24px;padding:12px 16px;border:1px solid var(--gray-700);border-radius:4px;color:var(--gray-300)}
+  @media (max-width:767px){
+    .lab-top,.lab-panel,.lab-hero,.lab-icons,.lab-label{margin-left:20px;margin-right:20px}
+    .lab-top{padding:24px 0 16px;flex-direction:column;align-items:flex-start}
+    .lab-hero{aspect-ratio:390/380}
+    .lab-icons{grid-template-columns:1fr}
+    .lab-stage__copy,.lab-stage__meter{left:20px;right:20px}
+  }
+</style>
+</head>
+<body>
+<header class="lab-top">
+  <div>
+    <h1>Glass mark lab</h1>
+    <p>The Change iconmark sliced into glass plates, rendered in real time with Three.js. One engine (<code>js/glass-mark.js</code>) drives the hero crop, the scroll section and the pillar icons. Move your pointer over any of them.</p>
+  </div>
+  <p><a href="../index.html?hero=3d">Compare on the home page</a></p>
+</header>
+<p class="lab-nogl" id="nogl">WebGL is not available in this browser, so the glass mark cannot render here.</p>
+
+<span class="lab-label">1 · Hero crop (zoomed in, abstract)</span>
+<div class="lab-hero" id="hero"></div>
+<form class="lab-panel" id="panel" onsubmit="return false">
+  <label>Progress <output data-for="progress"></output><input type="range" name="progress" min="0" max="1" step="0.001"></label>
+  <label>Zoom <output data-for="zoom"></output><input type="range" name="zoom" min="0.8" max="4" step="0.01"></label>
+  <label>Focus X <output data-for="focusX"></output><input type="range" name="focusX" min="-10" max="10" step="0.1"></label>
+  <label>Focus Y <output data-for="focusY"></output><input type="range" name="focusY" min="-10" max="10" step="0.1"></label>
+  <label>Turn (Y) <output data-for="rotY"></output><input type="range" name="rotY" min="-70" max="70" step="1"></label>
+  <label>Tilt (X) <output data-for="rotX"></output><input type="range" name="rotX" min="-60" max="60" step="1"></label>
+  <label>Roll <output data-for="roll"></output><input type="range" name="roll" min="-90" max="90" step="1"></label>
+  <label>Slices <output data-for="slices"></output><input type="range" name="slices" min="12" max="72" step="1"></label>
+  <label>Slit <output data-for="gap"></output><input type="range" name="gap" min="0.02" max="0.6" step="0.01"></label>
+  <label>Depth <output data-for="depth"></output><input type="range" name="depth" min="0.4" max="4" step="0.05"></label>
+  <label>Spread <output data-for="spread"></output><input type="range" name="spread" min="0.2" max="2.5" step="0.05"></label>
+  <label>Fin turn <output data-for="finTurn"></output><input type="range" name="finTurn" min="0" max="120" step="1"></label>
+  <label>Roughness <output data-for="roughness"></output><input type="range" name="roughness" min="0" max="0.6" step="0.01"></label>
+  <label>Transmission <output data-for="transmission"></output><input type="range" name="transmission" min="0" max="1" step="0.01"></label>
+  <label>Edge light <output data-for="rim"></output><input type="range" name="rim" min="0" max="2" step="0.01"></label>
+  <label>Thickness <output data-for="thickness"></output><input type="range" name="thickness" min="0" max="5" step="0.05"></label>
+  <label>IOR <output data-for="ior"></output><input type="range" name="ior" min="1" max="2.2" step="0.01"></label>
+  <label>Reflections <output data-for="envIntensity"></output><input type="range" name="envIntensity" min="0" max="3" step="0.05"></label>
+  <label>Field glow <output data-for="glow"></output><input type="range" name="glow" min="0" max="1.2" step="0.01"></label>
+  <label>Shape <select name="shape"><option value="logo">Change iconmark</option><option value="activation">Activation (ring + square)</option><option value="culture">Culture (3 stacked discs)</option><option value="brand">Brand (2 rings)</option></select></label>
+  <label>Field <select name="theme"><option value="dark">Dark (gray-950)</option><option value="light">Light (gray-100)</option></select></label>
+  <div class="lab-btns">
+    <button type="button" data-mode="loop">Loop</button>
+    <button type="button" data-mode="manual">Manual</button>
+    <button type="button" data-view="hero">Hero crop</button>
+    <button type="button" data-view="full">Full mark</button>
+    <button type="button" data-copy>Copy settings</button>
+  </div>
+</form>
+
+<span class="lab-label">2 · Scroll: fragments to full logo</span>
+<section class="lab-track" id="track">
+  <div class="lab-stage">
+    <div class="lab-stage__copy"><h2>Change begins with fragments. <span>Insight, strategy and people, brought together into one clear shape.</span></h2></div>
+    <div class="lab-stage__gl" id="scrollGl"></div>
+    <p class="lab-stage__meter" id="meter">Scroll</p>
+  </div>
+</section>
+
+<span class="lab-label" style="margin-top:72px">3 · Pillar icons, dark field</span>
+<div class="lab-icons" id="iconsDark">
+  <article class="lab-icon"><div class="lab-icon__gl" data-icon="activation"></div><div class="lab-icon__txt"><h3>Change Activation</h3><p>A ring and a square: the C closed into a loop, with the full stop as the moment of action.</p></div></article>
+  <article class="lab-icon"><div class="lab-icon__gl" data-icon="culture"></div><div class="lab-icon__txt"><h3>Culture Transformation</h3><p>Three discs stacked: layers of an organisation moving as one.</p></div></article>
+  <article class="lab-icon"><div class="lab-icon__gl" data-icon="brand"></div><div class="lab-icon__txt"><h3>Brand Shared Expression</h3><p>Two rings overlapping: one voice, shared by many.</p></div></article>
+</div>
+<span class="lab-label">Pillar icons, light field</span>
+<div class="lab-icons lab-icons--light" id="iconsLight">
+  <article class="lab-icon"><div class="lab-icon__gl" data-icon="activation"></div><div class="lab-icon__txt"><h3>Change Activation</h3><p>Same engine on gray-100.</p></div></article>
+  <article class="lab-icon"><div class="lab-icon__gl" data-icon="culture"></div><div class="lab-icon__txt"><h3>Culture Transformation</h3><p>Same engine on gray-100.</p></div></article>
+  <article class="lab-icon"><div class="lab-icon__gl" data-icon="brand"></div><div class="lab-icon__txt"><h3>Brand Shared Expression</h3><p>Same engine on gray-100.</p></div></article>
+</div>
+<p class="lab-foot">Lab page for tuning only (noindex, not linked from the site).</p>
+
+<script type="module">
+  import { createGlassMark, PRESETS, supportsWebGL } from '../js/glass-mark.js';
+  if (!supportsWebGL()) document.getElementById('nogl').style.display = 'block';
+
+  // 1. hero with live controls
+  const hero = createGlassMark(document.getElementById('hero'), { ...PRESETS.hero });
+  const form = document.getElementById('panel');
+  const VIEWS = { hero: PRESETS.hero, full: { zoom: 1, focusX: 0, focusY: 0, rotX: 10, rotY: -18, roll: 0 } };
+  function sync() {
+    if (!hero) return;
+    for (const inp of form.querySelectorAll('input,select')) {
+      const v = inp.name === 'progress' ? hero.progress : hero.options[inp.name];
+      if (v === undefined) continue;
+      inp.value = v;
+      const out = form.querySelector(`output[data-for="${inp.name}"]`);
+      if (out) out.textContent = typeof v === 'number' ? (+v).toFixed(v % 1 ? 2 : 0) : v;
+    }
+    form.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(hero.options.mode === b.dataset.mode)));
+  }
+  if (hero) {
+    form.addEventListener('input', e => {
+      const t = e.target; if (!t.name) return;
+      if (t.name === 'progress') hero.setProgress(+t.value);
+      else hero.set({ [t.name]: t.tagName === 'SELECT' ? t.value : +t.value });
+      sync();
+    });
+    form.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.mode) { hero.set({ mode: b.dataset.mode }); if (b.dataset.mode === 'loop') hero.restart(0); }
+      if (b.dataset.view) hero.set(VIEWS[b.dataset.view]);
+      if ('copy' in b.dataset) {
+        const keys = ['shape','zoom','focusX','focusY','rotX','rotY','roll','slices','gap','depth','spread','finTurn','roughness','thickness','ior','envIntensity','glow','theme'];
+        const s = Object.fromEntries(keys.map(k => [k, hero.options[k]]));
+        navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(s));
+        b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy settings'), 1400);
+      }
+      sync();
+    });
+    sync();
+    setInterval(() => { const p = form.elements.progress; if (document.activeElement !== p) { p.value = hero.progress; form.querySelector('output[data-for=progress]').textContent = hero.progress.toFixed(2); } }, 120);
+  }
+
+  window.__lab = { hero };
+
+  // 2. scroll
+  const track = document.getElementById('track');
+  const sm = createGlassMark(document.getElementById('scrollGl'), { ...PRESETS.scroll, scrollTrack: track });
+  const meter = document.getElementById('meter');
+  if (sm) setInterval(() => { meter.textContent = 'Progress ' + Math.round(Math.min(1, Math.max(0, sm.progress)) * 100) + '%'; }, 100);
+
+  // 3. icons
+  document.querySelectorAll('#iconsDark [data-icon]').forEach(el => createGlassMark(el, { ...PRESETS.icon, shape: el.dataset.icon }));
+  document.querySelectorAll('#iconsLight [data-icon]').forEach(el => createGlassMark(el, { ...PRESETS.icon, shape: el.dataset.icon, theme: 'light' }));
+</script>
+</body>
+</html>

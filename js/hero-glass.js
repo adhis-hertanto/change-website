@@ -334,6 +334,8 @@
     if (reduce.matches) return;
     var boxes = document.querySelectorAll('.pg-hs__img');
     for (var i = 0; i < boxes.length; i++) {
+      if (boxes[i].hasAttribute('data-glass-mark-hero') && document.documentElement.getAttribute('data-hero') === '3d') continue; // js/hero-mark.js draws this one
+
       var h = new Hero(boxes[i]);
       heroes.push(h);
       h.boot();

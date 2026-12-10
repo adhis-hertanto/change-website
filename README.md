@@ -165,3 +165,10 @@ Also open:
 - Contact form backend. The form validates and then opens the visitor's mail app (see `sendForm()` in `js/site.js`).
 - Link targets that have no page yet: the Home Experiences circles open `experiences.html` for now, except Singapore Airlines, which opens `experience-sats.html` (each circle carries `data-experience`; point them at their pages once those exist); the Clients tile for Singapore Airlines still links to `experiences.html#singapore-airlines`, Insights items, LinkedIn, Privacy Policy and Terms of Use point to `#`.
 - A cropped Petrosains logo (the current file is a full page, scaled up and set to black).
+
+## Glass mark (3D, in progress)
+
+`js/glass-mark.js` renders the Change iconmark as glass plates that assemble from fragments, in real time with Three.js (vendored as one ES module, `js/vendor/three.min.js`, r187 with SVGLoader; no build step). One value, progress 0 to 1, drives it from a timeline, scroll position or code; the pointer tilts the mark and pushes nearby plates apart. Neutral palette only. Reduced motion shows one still frame of the full logo; without WebGL the element keeps its fallback.
+
+- `lab/glass-mark.html`: tuning page with sliders (hero crop, scroll section, pillar icons on dark and light fields). "Copy settings" copies the current values as JSON for `PRESETS` in `js/glass-mark.js`.
+- Home hero comparison: `index.html?hero=3d` draws the glass mark in the hero (via `js/hero-mark.js`); `index.html?hero=current` keeps the fluted PNG loop. With either parameter a switch appears bottom left. Without a parameter the home page is unchanged.
